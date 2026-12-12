@@ -169,8 +169,8 @@ export struct HomePage {
   build() {
     Scroll() {
       Column() {
-        // 顶部 Hero（紧凑，含 UTC 时间）
-        Row() {
+        // 顶部 Hero（自适应：标题优先收缩省略，时钟固定右侧不被挤出）
+        Row({ space: 8 }) {
           Row({ space: 8 }) {
             Text(I18n.t('home.app_name'))
               .fontSize(22)
@@ -185,9 +185,11 @@ export struct HomePage {
               .backgroundColor($r('app.color.accent_soft'))
               .borderRadius(10)
               .padding({ left: 8, right: 8, top: 2, bottom: 2 })
+              .maxLines(1)
+              .flexShrink(0)
           }
-
-          Blank()
+          .layoutWeight(1)
+          .constraintSize({ minWidth: 0 })
 
           HomeUtcClock()
         }
@@ -468,7 +470,6 @@ export struct HomePage {
     .scrollBar(BarState.Off)
     .edgeEffect(EdgeEffect.Spring)
     .align(Alignment.TopStart)
-    .edgeEffect(EdgeEffect.Spring)
     .onVisibleAreaChange([0.0, 1.0], (visible: boolean, _ratio: number) => {
       // 切回首页标签时刷新统计/最近通联（其他页面新增 QSO 后能立即看到）
       if (visible) {
@@ -511,12 +512,17 @@ struct HomeUtcClock {
         .fontSize(10)
         .fontColor($r('app.color.text_tertiary'))
         .fontFamily('monospace')
+        .maxLines(1)
+        .textOverflow({ overflow: TextOverflow.Ellipsis })
       Text(this.utcTime)
         .fontSize(18)
         .fontWeight(FontWeight.Bold)
         .fontColor($r('app.color.text_primary'))
         .fontFamily('monospace')
+        .maxLines(1)
+        .textOverflow({ overflow: TextOverflow.Ellipsis })
     }
     .alignItems(HorizontalAlign.End)
+    .flexShrink(0)
   }
 }

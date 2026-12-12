@@ -75,7 +75,6 @@ export struct CategoryPage {
     .height('100%')
     .scrollBar(BarState.Off)
     .edgeEffect(EdgeEffect.Spring)
-    .edgeEffect(EdgeEffect.Spring)
     .align(Alignment.TopStart)
   }
 }

@@ -735,6 +735,7 @@ export struct RadioPage {
         }
         .width('100%')
         .height('100%')
+        .edgeEffect(EdgeEffect.Spring)
       } else {
         Column({ space: 12 }) {
           Text('🧪')

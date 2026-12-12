@@ -54,6 +54,7 @@ export struct PrivacyGate {
       .backgroundColor($r('app.color.card_bg'))
       .borderRadius(12)
       .align(Alignment.TopStart)
+      .edgeEffect(EdgeEffect.Spring)
 
       // ===== 按钮 =====
       Row({ space: 12 }) {
