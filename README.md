@@ -3,7 +3,7 @@
 **业余无线电全能工具箱** —— 一个为 HarmonyOS（鸿蒙）打造的 HAM 一站式 App：数字通联（FT8 深度解码）、11 类竞赛模式（标准交换码 + Cabrillo 导出）、通联地图、卫星追踪、SSTV、QSL 与日志同步，覆盖通联、观测、记录、户外激活等 24 项功能。
 
 ![HarmonyOS](https://img.shields.io/badge/HarmonyOS-NEXT%2FAPI12+-0a0a0a?logo=harmonyos)
-![Version](https://img.shields.io/badge/version-v1.1.0-blue)
+![Version](https://img.shields.io/badge/version-v1.1.1-blue)
 ![License](https://img.shields.io/badge/ft8__lib-MIT-green)
 
 ## 📸 界面预览
@@ -116,6 +116,7 @@ HamLink
 
 | 版本 | 主要内容 |
 |---|---|
+| v1.1.1 | 商店审核体验修复：全部页面系统 FADE 转场（≥250ms）、列表/滚动区弹簧边界反馈、标签切换动效；分层应用图标（前景/背景分离，适配系统主题与圆角遮罩）；RBN 监测改用官方现行端口 7000（旧 7300/7373 已停用）+ telnet CRLF 登录；地图图层/竞赛录入/FT8 设置等宽行窄窗口横向滚动，首页标题省略自适应分屏与竖屏 |
 | v1.1.0 | 竞赛大版本：11 类主流赛事按官方规则定制交换码（CQ 分区 / 序号 001 起 / Maidenhead 网格 / ITU 分区 / 州省+功率 / 类别+分区 / Sweepstakes 复合码）；竞赛会话管理（类型 + 起止时间、按窗口统计与单独导出）；Cabrillo v3 导出（UTC/kHz/标准 CONTEST 标识/LOCATION 与邮寄地址，系统保存对话框选路径）；竞赛页操作逻辑重构（类型·会话·导出一张卡）；日志页竞赛筛选；通联日志多选批量删除；新增 CQ VHF / IARU HF / ARRL 10m / ARRL VHF 赛事 |
 | v1.0.3 | 数字通联大版本：FT8 双遍深度解码（可开关）+ 奇偶时隙交替发射（30s 节奏）；FT4/FT2 模式框架预留；数字/CW/卫星页新增 QSO 快捷记录浮窗（自动补全 DXCC/时间）；底部 5 标签导航（自适应宽屏限宽居中）；首页 wavelog 化（最近通联/传播条件/统计）；频谱页固定控制栏+刷新频率可调；SSTV 解码图保存相册；地图滚动性能根因修复 |
 | v1.0.2 | 新增 SSTV 慢扫描电视功能组：全模式编码器（Martin/Scottie/Robot/Wrasse/PD）、实时解码器（FFT VIS 自动识别 + Goertzel 逐像素还原 + 手动锁定）、实时频谱分析器；设置页新增「实验功能」分组（CAT 控制开关，默认关闭，持久化） |
