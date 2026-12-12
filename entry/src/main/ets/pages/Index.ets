@@ -152,53 +152,60 @@ struct Index {
     Stack() {
       Navigation(this.index) {
         Column() {
-          Tabs({ barPosition: BarPosition.End, controller: this.tabsCtl }) {
-            TabContent() {
-              HomePage()
-            }
+          // 主题切换时按主题版本重建标签内容（ForEach key 变化触发重挂载，确保所有页面使用新配色）
+          ForEach([this.themeVer], (v: number) => {
+            Column() {
+              Tabs({ barPosition: BarPosition.End, controller: this.tabsCtl, index: this.currentTab }) {
+                TabContent() {
+                  HomePage()
+                }
 
-            TabContent() {
-              CategoryPage({ category: 'comm' })
-            }
+                TabContent() {
+                  CategoryPage({ category: 'comm' })
+                }
 
-            TabContent() {
-              CategoryPage({ category: 'obs' })
-            }
+                TabContent() {
+                  CategoryPage({ category: 'obs' })
+                }
 
-            TabContent() {
-              CategoryPage({ category: 'record' })
-            }
+                TabContent() {
+                  CategoryPage({ category: 'record' })
+                }
 
-            TabContent() {
-              CategoryPage({ category: 'more' })
-            }
-          }
-          .width('100%')
-          .layoutWeight(1)
-          .barHeight(0)
-          .scrollable(false)
-          .animationDuration(250)
-          .onChange((idx: number) => {
-            this.currentTab = idx;
-          })
+                TabContent() {
+                  CategoryPage({ category: 'more' })
+                }
+              }
+              .width('100%')
+              .layoutWeight(1)
+              .barHeight(0)
+              .scrollable(false)
+              .animationDuration(250)
+              .onChange((idx: number) => {
+                this.currentTab = idx;
+              })
 
-          // ===== 自适应底部标签栏（手机全宽均分，宽屏限宽居中） =====
-          Column() {
-            Row() {
-              this.tabBarItem(0, '🏠', '首页')
-              this.tabBarItem(1, '📡', '通联')
-              this.tabBarItem(2, '🌍', '观测')
-              this.tabBarItem(3, '📒', '记录')
-              this.tabBarItem(4, '🧰', '更多')
+              // ===== 自适应底部标签栏（手机全宽均分，宽屏限宽居中） =====
+              Column() {
+                Row() {
+                  this.tabBarItem(0, '🏠', '首页')
+                  this.tabBarItem(1, '📡', '通联')
+                  this.tabBarItem(2, '🌍', '观测')
+                  this.tabBarItem(3, '📒', '记录')
+                  this.tabBarItem(4, '🧰', '更多')
+                }
+                .width('100%')
+                .constraintSize({ maxWidth: 720 })
+                .height(56)
+              }
+              .width('100%')
+              .alignItems(HorizontalAlign.Center)
+              .backgroundColor(Theme.color('page_bg'))
+              .border({ width: { top: 1 }, color: Theme.color('border') })
             }
             .width('100%')
-            .constraintSize({ maxWidth: 720 })
-            .height(56)
-          }
-          .width('100%')
-          .alignItems(HorizontalAlign.Center)
-          .backgroundColor(Theme.color('page_bg'))
-          .border({ width: { top: 1 }, color: Theme.color('border') })
+            .height('100%')
+          }, (v: number) => 'theme_' + v.toString())
         }
         .width('100%')
         .height('100%')

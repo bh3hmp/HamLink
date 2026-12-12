@@ -23,6 +23,7 @@ export struct SettingsPage {
   @State dxccInfo: string = '';
   @State qsoCount: number = 0;
   @State showAbout: boolean = false;
+  @State activeTheme: string = Theme.current();
   /** 跟随 AppStorage('app_lang')，语言切换时触发本页重新渲染 */
   @StorageProp('app_lang') appLang: string = 'zh';
   /** 实验功能开关：CAT 控制 */
@@ -70,7 +71,9 @@ export struct SettingsPage {
 
   private pickTheme(id: string): void {
     const ctx = this.getUIContext().getHostContext() as common.UIAbilityContext;
+    // 先应用主题色板，再更新本地状态触发重绘（顺序反了会用旧色板重建）
     Theme.setTheme(id, ctx);
+    this.activeTheme = id;
   }
 
   build() {
@@ -90,15 +93,15 @@ export struct SettingsPage {
                     .backgroundColor(opt.accent)
                   Text(opt.name)
                     .fontSize(11)
-                    .fontColor(Theme.current() === opt.id
+                    .fontColor(this.activeTheme === opt.id
                       ? Theme.color('accent') : Theme.color('text_secondary'))
                 }
                 .padding({ left: 12, right: 12, top: 10, bottom: 10 })
                 .borderRadius(12)
                 .backgroundColor(Theme.color('fill_bg'))
                 .border({
-                  width: Theme.current() === opt.id ? 2 : 1,
-                  color: Theme.current() === opt.id ? opt.accent : Theme.color('border')
+                  width: this.activeTheme === opt.id ? 2 : 1,
+                  color: this.activeTheme === opt.id ? opt.accent : Theme.color('border')
                 })
                 .onClick(() => { this.pickTheme(opt.id); })
               }, (opt: ThemeOption) => opt.id)
