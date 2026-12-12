@@ -36,6 +36,12 @@ function buildReverseMap(): Record<string, string> {
 }
 const MORSE_REVERSE: Record<string, string> = buildReverseMap();
 
+/** 摩斯序列 → 字符（未知序列返回 <..-> 形式） */
+export function morseChar(code: string): string {
+  const ch = MORSE_REVERSE[code];
+  return ch !== undefined ? ch : '<' + code + '>';
+}
+
 /** 块大小（样本数）：128 样本 @ 12kHz ≈ 10.67ms */
 const BLOCK_SIZE = 128;
 /** 块时长（毫秒） */

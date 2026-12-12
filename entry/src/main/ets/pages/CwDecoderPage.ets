@@ -1,13 +1,13 @@
 /**
- * CW 音频解码页（v0.9.0 新增）
- * 用手机麦克风采集音频，实时解码摩尔斯电码（CW）
- * Goertzel 700Hz（可调）带通提取侧音，自适应阈值与 WPM（5~40 WPM）
+ * CW 音频解码页（v0.9.0 新增，v1.1.2 多信号版）
+ * 用手机麦克风采集音频，自动识别 CW 音调频率，同时解码多个不同频率的 CW 信号
+ * 自适应阈值与 WPM（5~40 WPM）
  * 使用方式：靠近电台扬声器，或对着播放 CW 侧音的音源
  */
 import { audio } from '@kit.AudioKit';
 import { abilityAccessCtrl, common, Permissions } from '@kit.AbilityKit';
 import { pasteboard } from '@kit.BasicServicesKit';
-import { CwDecoderEngine } from '../common/CwDecoder';
+import { CwMultiDecoderEngine, CwChannelInfo } from '../common/CwMultiDecoder';
 import { I18n } from '../common/I18n';
 import { QuickQsoSheet } from '../components/QuickQsoSheet';
 
@@ -15,12 +15,8 @@ import { QuickQsoSheet } from '../components/QuickQsoSheet';
 export struct CwDecoderPage {
   @State running: boolean = false;
   @State statusText: string = '未开始';
-  @State decoded: string = '';
-  @State freq: number = 700;
-  @State level: number = 0;
-  @State wpm: number = 0;
-  @State keyDown: boolean = false;
-  private engine: CwDecoderEngine | null = null;
+  @State channels: CwChannelInfo[] = [];
+  private engine: CwMultiDecoderEngine | null = null;
   private capturer: audio.AudioCapturer | null = null;
   private uiTimer: number = -1;
   /** 48kHz 采集回退（软件 4:1 降采样到 12kHz） */
@@ -58,13 +54,8 @@ export struct CwDecoderPage {
       this.statusText = '未获得麦克风权限';
       return;
     }
-    this.engine = new CwDecoderEngine(this.freq);
-    this.engine.onText((delta: string) => {
-      this.decoded += delta;
-      if (this.decoded.length > 1500) {
-        this.decoded = this.decoded.slice(this.decoded.length - 1000);
-      }
-    });
+    this.engine = new CwMultiDecoderEngine();
+    this.channels = [];
     const opts: audio.AudioCapturerOptions = {
       streamInfo: {
         samplingRate: audio.AudioSamplingRate.SAMPLE_RATE_12000,
@@ -117,9 +108,10 @@ export struct CwDecoderPage {
     this.statusText = this.downsample48 ? '监听中 · 麦克风（48k↓12k）' : '监听中…';
     this.uiTimer = setInterval(() => {
       if (this.engine !== null) {
-        this.level = this.engine.getLevel();
-        this.wpm = this.engine.getWpm();
-        this.keyDown = this.engine.isKeyDown();
+        this.channels = this.engine.getChannels();
+        if (this.running && this.channels.length > 0 && !this.statusText.startsWith('监听中 ·')) {
+          this.statusText = '监听中 · 麦克风' + (this.downsample48 ? '（48k↓12k）' : '');
+        }
       }
       // 12kHz 采集 4 秒零回调 → 自动回退 48kHz + 降采样
       if (!this.downsample48 && !this.micFallbackDone && this.heardChunks === 0 &&
@@ -230,6 +222,7 @@ export struct CwDecoderPage {
       this.capturer = null;
     }
     this.engine = null;
+    this.channels = [];
     this.downsample48 = false;
     this.heardChunks = 0;
     this.micFallbackDone = false;
@@ -237,16 +230,29 @@ export struct CwDecoderPage {
   }
 
   private copyDecoded(): void {
-    if (this.decoded === '') {
+    let all = '';
+    for (const ch of this.channels) {
+      if (ch.text !== '') {
+        all += `[${ch.freq.toString()}Hz] ${ch.text}\n`;
+      }
+    }
+    if (all === '') {
       this.toast('暂无解码内容');
       return;
     }
-    const data = pasteboard.createData(pasteboard.MIMETYPE_TEXT_PLAIN, this.decoded);
+    const data = pasteboard.createData(pasteboard.MIMETYPE_TEXT_PLAIN, all);
     pasteboard.getSystemPasteboard().setData(data).then(() => {
       this.toast('已复制到剪贴板');
     }).catch(() => {
       this.toast('复制失败');
     });
+  }
+
+  private clearAll(): void {
+    if (this.engine !== null) {
+      this.engine.clearTexts();
+    }
+    this.channels = [];
   }
 
   build() {
@@ -263,52 +269,16 @@ export struct CwDecoderPage {
               .fontSize(14)
               .fontColor($r('app.color.text_secondary'))
               .layoutWeight(1)
-            Text(this.wpm > 0 ? this.wpm.toString() + ' WPM' : '-- WPM')
-              .fontSize(14)
-              .fontWeight(FontWeight.Bold)
+            Text('自动识别 ' + this.channels.length.toString() + ' 个信号')
+              .fontSize(12)
               .fontColor($r('app.color.accent'))
           }
           .width('100%')
 
-          // 电平条
-          Row({ space: 8 }) {
-            Text('信号')
-              .fontSize(11).fontColor($r('app.color.text_tertiary'))
-            Progress({ value: this.level, total: 100, type: ProgressType.Linear })
-              .layoutWeight(1)
-              .color(this.keyDown ? $r('app.color.success') : $r('app.color.accent'))
-            Text(this.level.toString() + '%')
-              .fontSize(11).fontColor($r('app.color.text_tertiary'))
-              .width(38)
-          }
-          .width('100%')
-        }
-        .width('100%')
-        .padding(14)
-        .borderRadius(12)
-        .backgroundColor($r('app.color.card_bg'))
-        .alignItems(HorizontalAlign.Start)
-
-        // ===== 侧音频率 =====
-        Column({ space: 6 }) {
-          Row({ space: 8 }) {
-            Text('侧音频率')
-              .fontSize(13).fontColor($r('app.color.text_secondary'))
-            Text(this.freq.toString() + ' Hz')
-              .fontSize(13).fontWeight(FontWeight.Bold).fontColor($r('app.color.accent'))
-            Blank()
-            Text('与电台差拍音调一致')
-              .fontSize(10).fontColor($r('app.color.text_tertiary'))
-          }
-          .width('100%')
-          Slider({ value: this.freq, min: 400, max: 1000, step: 25 })
+          Text('频率自动识别与跟踪（300~1300 Hz，最多同时解码 4 个 CW 信号），无需手动对频')
+            .fontSize(11)
+            .fontColor($r('app.color.text_tertiary'))
             .width('100%')
-            .onChange((v: number) => {
-              this.freq = Math.round(v / 25) * 25;
-              if (this.engine !== null) {
-                this.engine.setFreq(this.freq);
-              }
-            })
         }
         .width('100%')
         .padding(14)
@@ -316,10 +286,10 @@ export struct CwDecoderPage {
         .backgroundColor($r('app.color.card_bg'))
         .alignItems(HorizontalAlign.Start)
 
-        // ===== 解码文本 =====
-        Column({ space: 6 }) {
+        // ===== 多频道解码 =====
+        Column({ space: 8 }) {
           Row({ space: 8 }) {
-            Text('📻 解码内容')
+            Text('📻 多信号解码')
               .fontSize(14).fontWeight(FontWeight.Bold).fontColor($r('app.color.text_primary'))
               .layoutWeight(1)
             Text('复制')
@@ -333,25 +303,64 @@ export struct CwDecoderPage {
               .padding({ left: 10, right: 10, top: 4, bottom: 4 })
               .borderRadius(10)
               .border({ width: 1, color: $r('app.color.danger') })
-              .onClick(() => { this.decoded = ''; })
+              .onClick(() => { this.clearAll(); })
           }
           .width('100%')
-          Scroll() {
-            Column() {
-              Text(this.decoded === '' ? '（等待信号…）' : this.decoded)
-                .fontSize(18)
-                .fontFamily('monospace')
-                .fontColor(this.decoded === ''
-                  ? $r('app.color.text_tertiary') : $r('app.color.accent_light2'))
-                .width('100%')
-                .textAlign(TextAlign.LEFT)
+
+          if (this.channels.length === 0) {
+            Text(this.running ? '（等待信号…自动扫描 300~1300 Hz）' : '（未开始）')
+              .fontSize(15)
+              .fontColor($r('app.color.text_tertiary'))
+              .width('100%')
+              .padding({ top: 10, bottom: 10 })
+          } else {
+            Scroll() {
+              Column({ space: 8 }) {
+                ForEach(this.channels, (ch: CwChannelInfo) => {
+                  Column({ space: 5 }) {
+                    Row({ space: 8 }) {
+                      Text(ch.freq.toString() + ' Hz')
+                        .fontSize(13)
+                        .fontWeight(FontWeight.Bold)
+                        .fontFamily('monospace')
+                        .fontColor($r('app.color.accent'))
+                      Text(ch.wpm.toString() + ' WPM')
+                        .fontSize(11)
+                        .fontColor($r('app.color.text_secondary'))
+                      Blank()
+                      Text(ch.level.toString() + '%')
+                        .fontSize(11)
+                        .fontColor($r('app.color.text_tertiary'))
+                    }
+                    .width('100%')
+
+                    Progress({ value: ch.level, total: 100, type: ProgressType.Linear })
+                      .width('100%')
+                      .color(ch.keyDown ? $r('app.color.success') : $r('app.color.accent'))
+
+                    Text(ch.text === '' ? '（解码中…）' : ch.text)
+                      .fontSize(16)
+                      .fontFamily('monospace')
+                      .fontColor(ch.text === '' ? $r('app.color.text_tertiary')
+                        : $r('app.color.accent_light2'))
+                      .width('100%')
+                      .textAlign(TextAlign.LEFT)
+                  }
+                  .width('100%')
+                  .padding(10)
+                  .borderRadius(10)
+                  .backgroundColor($r('app.color.fill_bg'))
+                  .alignItems(HorizontalAlign.Start)
+                }, (ch: CwChannelInfo) => ch.id.toString())
+              }
+              .width('100%')
             }
+            .height(280)
+            .width('100%')
+            .align(Alignment.TopStart)
+            .scrollBar(BarState.Auto)
+            .edgeEffect(EdgeEffect.Spring)
           }
-          .height(180)
-          .width('100%')
-          .align(Alignment.TopStart)
-          .scrollBar(BarState.Auto)
-          .edgeEffect(EdgeEffect.Spring)
         }
         .width('100%')
         .padding(14)
@@ -378,7 +387,9 @@ export struct CwDecoderPage {
             .fontSize(13).fontWeight(FontWeight.Bold).fontColor($r('app.color.text_secondary'))
           Text('· 将手机靠近电台扬声器，或用另一设备播放 CW 音频')
             .fontSize(11).fontColor($r('app.color.text_disabled'))
-          Text('· 调整侧音频率使其与差拍音调一致，电平条出现明显起伏即已对准')
+          Text('· 频率自动识别并跟踪（300~1300 Hz），无需手动对频')
+            .fontSize(11).fontColor($r('app.color.text_disabled'))
+          Text('· 可同时解码最多 4 个不同频率的 CW 信号，每个信号独立显示频率/速度/文本')
             .fontSize(11).fontColor($r('app.color.text_disabled'))
           Text('· 速度自适应（5~40 WPM），无需手动设定')
             .fontSize(11).fontColor($r('app.color.text_disabled'))
