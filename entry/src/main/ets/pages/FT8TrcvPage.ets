@@ -1618,12 +1618,13 @@ export struct FT8TrcvPage {
               .fontColor(C_TEXT)
               .height(28)
               .onSelect((idx: number) => {
-                this.audioSource = idx;
-                this.saveSettings();
                 if (idx === 1 && !this.mgr.isConnected()) {
                   this.radioConnected = false;
-                  this.toast('请先在「电台」页连接 ICOM WLAN');
+                  this.toast('电台未连接，继续使用麦克风');
+                  return;
                 }
+                this.audioSource = idx;
+                this.saveSettings();
               })
           }
           Row({ space: 4 }) {

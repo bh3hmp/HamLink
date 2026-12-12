@@ -23,6 +23,11 @@ export struct CwDecoderPage {
   private engine: CwDecoderEngine | null = null;
   private capturer: audio.AudioCapturer | null = null;
   private uiTimer: number = -1;
+  /** 48kHz 采集回退（软件 4:1 降采样到 12kHz） */
+  private downsample48: boolean = false;
+  private heardChunks: number = 0;
+  private micStartedMs: number = 0;
+  private micFallbackDone: boolean = false;
 
   aboutToDisappear(): void {
     this.stopDecode();
@@ -72,28 +77,139 @@ export struct CwDecoderPage {
         capturerFlags: 0
       }
     };
+    // 优先 12kHz 原生采集；部分设备（平板等）不支持 12kHz 时回退 48kHz + 软件降采样
+    this.downsample48 = false;
     try {
       this.capturer = await audio.createAudioCapturer(opts);
+    } catch (_e12k) {
+      try {
+        this.capturer = await audio.createAudioCapturer(this.micOptions48k());
+        this.downsample48 = true;
+      } catch (e48k) {
+        this.statusText = '麦克风启动失败: ' + (e48k as Error).message;
+        this.capturer = null;
+        this.engine = null;
+        return;
+      }
+    }
+    // 官方推荐顺序：先注册 readData 监听，再 start
+    this.capturer.on('readData', (buffer: ArrayBuffer) => {
+      this.onAudioData(buffer);
+    });
+    try {
       await this.capturer.start();
-    } catch (e) {
-      this.statusText = '麦克风启动失败: ' + (e as Error).message;
+    } catch (eStart) {
+      this.statusText = '麦克风启动失败: ' + (eStart as Error).message;
+      try {
+        this.capturer.off('readData');
+        await this.capturer.release();
+      } catch (_eRel) {
+        // 忽略释放错误
+      }
       this.capturer = null;
       this.engine = null;
       return;
     }
     this.running = true;
-    this.statusText = '监听中…';
+    this.heardChunks = 0;
+    this.micStartedMs = Date.now();
+    this.micFallbackDone = this.downsample48;
+    this.statusText = this.downsample48 ? '监听中 · 麦克风（48k↓12k）' : '监听中…';
     this.uiTimer = setInterval(() => {
       if (this.engine !== null) {
         this.level = this.engine.getLevel();
         this.wpm = this.engine.getWpm();
         this.keyDown = this.engine.isKeyDown();
       }
-    }, 200);
-    this.capturer.on('readData', (buffer: ArrayBuffer) => {
-      if (this.engine !== null) {
-        this.engine.feed(buffer);
+      // 12kHz 采集 4 秒零回调 → 自动回退 48kHz + 降采样
+      if (!this.downsample48 && !this.micFallbackDone && this.heardChunks === 0 &&
+        Date.now() - this.micStartedMs > 4000) {
+        this.micFallbackDone = true;
+        this.restartMicAt48k();
       }
+    }, 200);
+  }
+
+  /** 48kHz 单声道采集参数（12k 不可用时的回退） */
+  private micOptions48k(): audio.AudioCapturerOptions {
+    const opts: audio.AudioCapturerOptions = {
+      streamInfo: {
+        samplingRate: audio.AudioSamplingRate.SAMPLE_RATE_48000,
+        channels: audio.AudioChannel.CHANNEL_1,
+        sampleFormat: audio.AudioSampleFormat.SAMPLE_FORMAT_S16LE,
+        encodingType: audio.AudioEncodingType.ENCODING_TYPE_RAW
+      },
+      capturerInfo: {
+        source: audio.SourceType.SOURCE_TYPE_MIC,
+        capturerFlags: 0
+      }
+    };
+    return opts;
+  }
+
+  private onAudioData(buf: ArrayBuffer): void {
+    this.heardChunks++;
+    if (this.engine === null) {
+      return;
+    }
+    if (this.downsample48) {
+      this.engine.feed(this.downsample4(new Uint8Array(buf)));
+    } else {
+      this.engine.feed(buf);
+    }
+  }
+
+  /** 48kHz s16le → 12kHz：4:1 盒式平均降采样（自带低通效果） */
+  private downsample4(src: Uint8Array): ArrayBuffer {
+    const copy = new Uint8Array(src.length);
+    copy.set(src);
+    const evenLen = copy.length - (copy.length % 2);
+    const samples = new Int16Array(copy.buffer, 0, Math.floor(evenLen / 2));
+    const outLen = Math.floor(samples.length / 4);
+    const out = new Int16Array(outLen);
+    for (let i = 0; i < outLen; i++) {
+      const b = i * 4;
+      out[i] = Math.round((samples[b] + samples[b + 1] + samples[b + 2] + samples[b + 3]) / 4);
+    }
+    return out.buffer;
+  }
+
+  /** 12k 采集能创建但无数据流时，切换到 48k + 降采样 */
+  private restartMicAt48k(): void {
+    if (this.capturer === null) {
+      return;
+    }
+    const old = this.capturer;
+    this.capturer = null;
+    old.off('readData');
+    old.stop().then(() => {
+      old.release().catch((_e: Error): void => {
+        // 忽略释放错误
+      });
+    }).catch((_e: Error): void => {
+      old.release().catch((_e2: Error): void => {
+        // 忽略释放错误
+      });
+    });
+    audio.createAudioCapturer(this.micOptions48k()).then((cap: audio.AudioCapturer) => {
+      if (!this.running) {
+        cap.release();
+        return;
+      }
+      this.capturer = cap;
+      this.downsample48 = true;
+      cap.on('readData', (buffer: ArrayBuffer) => {
+        this.onAudioData(buffer);
+      });
+      cap.start().then(() => {
+        this.heardChunks = 0;
+        this.micStartedMs = Date.now();
+        this.statusText = '监听中 · 麦克风（48k↓12k）';
+      }).catch((e: Error) => {
+        this.statusText = '麦克风启动失败: ' + e.message;
+      });
+    }).catch((e: Error) => {
+      this.statusText = '麦克风启动失败: ' + e.message;
     });
   }
 
@@ -114,6 +230,9 @@ export struct CwDecoderPage {
       this.capturer = null;
     }
     this.engine = null;
+    this.downsample48 = false;
+    this.heardChunks = 0;
+    this.micFallbackDone = false;
     this.statusText = '已停止';
   }
 
