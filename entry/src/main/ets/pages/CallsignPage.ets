@@ -1,3 +1,4 @@
+import { Theme } from '../common/Theme';
 /**
  * 呼号数据库（v0.4 增强版）
  * 数据源：HamQTH API（在线查询）+ 本地 SQLite 缓存（离线可用）
@@ -28,6 +29,7 @@ interface CachedCall {
 
 @Component
 export struct CallsignPage {
+  @StorageProp('theme_ver') themeVer: number = 0;
   @State callsign: string = '';
   @State user: string = '';
   @State pass: string = '';
@@ -281,66 +283,66 @@ export struct CallsignPage {
 
         Button(this.loading ? '查询中…' : '查询')
           .width('100%')
-          .backgroundColor($r('app.color.accent'))
+          .backgroundColor(Theme.color('accent'))
           .onClick(() => { this.doLookup(); })
 
         if (this.error !== '') {
-          Text(this.error).fontColor($r('app.color.danger')).fontSize(14)
+          Text(this.error).fontColor(Theme.color('danger')).fontSize(14)
         }
 
         // ===== 查询结果 =====
         if (this.result !== null) {
           Column({ space: 6 }) {
             Text(this.result.callsign)
-              .fontSize(24).fontWeight(FontWeight.Bold).fontColor($r('app.color.success'))
+              .fontSize(24).fontWeight(FontWeight.Bold).fontColor(Theme.color('success'))
             if (this.result.name !== '') {
-              Text('姓名: ' + this.result.name).fontSize(13).fontColor($r('app.color.text_primary'))
+              Text('姓名: ' + this.result.name).fontSize(13).fontColor(Theme.color('text_primary'))
             }
             if (this.result.addr !== '') {
-              Text('地址: ' + this.result.addr).fontSize(13).fontColor($r('app.color.text_secondary'))
+              Text('地址: ' + this.result.addr).fontSize(13).fontColor(Theme.color('text_secondary'))
             }
             if (this.result.country !== '') {
-              Text('国家: ' + this.result.country).fontSize(13).fontColor($r('app.color.text_primary'))
+              Text('国家: ' + this.result.country).fontSize(13).fontColor(Theme.color('text_primary'))
             }
             if (this.result.grid !== '') {
-              Text('网格: ' + this.result.grid).fontSize(13).fontColor($r('app.color.warning'))
+              Text('网格: ' + this.result.grid).fontSize(13).fontColor(Theme.color('warning'))
             }
             if (this.distInfo !== '') {
-              Text(this.distInfo).fontSize(13).fontColor($r('app.color.purple'))
+              Text(this.distInfo).fontSize(13).fontColor(Theme.color('purple'))
             }
             if (this.result.dxccName !== '') {
-              Divider().color($r('app.color.border')).margin({ top: 4, bottom: 4 })
-              Text(`DXCC: ${this.result.dxccName}`).fontSize(12).fontColor($r('app.color.text_secondary'))
+              Divider().color(Theme.color('border')).margin({ top: 4, bottom: 4 })
+              Text(`DXCC: ${this.result.dxccName}`).fontSize(12).fontColor(Theme.color('text_secondary'))
               Text(`CQ: ${this.result.cqZone.toString()} · ITU: ${this.result.ituZone.toString()} · ${this.result.continent}`)
-                .fontSize(12).fontColor($r('app.color.text_secondary'))
+                .fontSize(12).fontColor(Theme.color('text_secondary'))
             }
-            Text('来源: ' + this.result.updated).fontSize(10).fontColor($r('app.color.text_tertiary'))
+            Text('来源: ' + this.result.updated).fontSize(10).fontColor(Theme.color('text_tertiary'))
           }
           .width('100%')
           .padding(16)
           .borderRadius(12)
-          .backgroundColor($r('app.color.card_bg'))
+          .backgroundColor(Theme.color('card_bg'))
           .alignItems(HorizontalAlign.Start)
         }
 
         // ===== 查询历史 =====
         if (this.history.length > 0) {
           Column({ space: 6 }) {
-            Text('📋 查询历史（点击可快速查看）').fontSize(13).fontWeight(FontWeight.Bold).fontColor($r('app.color.text_secondary'))
+            Text('📋 查询历史（点击可快速查看）').fontSize(13).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_secondary'))
             ForEach(this.history, (item: CachedCall) => {
               Row({ space: 8 }) {
                 Text(item.callsign)
-                  .fontSize(14).fontWeight(FontWeight.Bold).fontColor($r('app.color.accent'))
+                  .fontSize(14).fontWeight(FontWeight.Bold).fontColor(Theme.color('accent'))
                 Text(item.dxccName !== '' ? item.dxccName : item.country)
-                  .fontSize(12).fontColor($r('app.color.text_secondary'))
+                  .fontSize(12).fontColor(Theme.color('text_secondary'))
                   .layoutWeight(1)
                 Text(item.grid !== '' ? item.grid : '')
-                  .fontSize(11).fontColor($r('app.color.warning'))
+                  .fontSize(11).fontColor(Theme.color('warning'))
               }
               .width('100%')
               .padding(8)
               .borderRadius(8)
-              .backgroundColor($r('app.color.page_bg'))
+              .backgroundColor(Theme.color('page_bg'))
               .onClick(() => {
                 this.callsign = item.callsign;
                 this.result = item;
@@ -350,7 +352,7 @@ export struct CallsignPage {
           }
           .width('100%')
           .padding(12)
-          .backgroundColor($r('app.color.card_bg'))
+          .backgroundColor(Theme.color('card_bg'))
           .borderRadius(10)
           .alignItems(HorizontalAlign.Start)
         }

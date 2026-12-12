@@ -1,3 +1,4 @@
+import { Theme } from '../common/Theme';
 /**
  * UtcClock — UTC 时间工具
  * 业余无线电通联标准使用 UTC 时间
@@ -274,15 +275,15 @@ export class UtcClock {
   /** 判断当前传播条件颜色 */
   static propagationColor(kIndex: number): ResourceColor {
     if (kIndex <= 2) {
-      return $r('app.color.success');
+      return Theme.color('success');
     } else if (kIndex <= 3) {
-      return $r('app.color.accent_light2');
+      return Theme.color('accent_light2');
     } else if (kIndex <= 4) {
-      return $r('app.color.warning');
+      return Theme.color('warning');
     } else if (kIndex <= 5) {
-      return $r('app.color.orange');
+      return Theme.color('orange');
     } else {
-      return $r('app.color.danger');
+      return Theme.color('danger');
     }
   }
 

@@ -1,3 +1,4 @@
+import { Theme } from '../common/Theme';
 /**
  * HamLink 首页仪表盘（v0.7）
  * Hero（含 UTC）→ 通联地图卡（wavelog 风格，WorldMapCanvas）→ 分组功能磁贴
@@ -18,6 +19,7 @@ import { FeatureItem, buildQuickItems } from '../common/FeatureCatalog';
 
 @Component
 export struct HomePage {
+  @StorageProp('theme_ver') themeVer: number = 0;
   @Consume('index') stack: NavPathStack;
   @State qsos: QsoFull[] = [];
   @State homeLat: number = 0;
@@ -73,15 +75,15 @@ export struct HomePage {
   private kColor(): ResourceColor {
     const k = Number(this.solar.k);
     if (Number.isNaN(k)) {
-      return $r('app.color.text_secondary');
+      return Theme.color('text_secondary');
     }
     if (k >= 5) {
-      return $r('app.color.danger');
+      return Theme.color('danger');
     }
     if (k >= 4) {
-      return $r('app.color.warning');
+      return Theme.color('warning');
     }
-    return $r('app.color.success');
+    return Theme.color('success');
   }
 
   /** 传播状态一句话评估 */
@@ -178,11 +180,11 @@ export struct HomePage {
               .maxLines(1)
               .textOverflow({ overflow: TextOverflow.Ellipsis })
               .layoutWeight(1)
-              .fontColor($r('app.color.text_primary'))
+              .fontColor(Theme.color('text_primary'))
             Text(this.appVersion)
               .fontSize(11)
-              .fontColor($r('app.color.accent'))
-              .backgroundColor($r('app.color.accent_soft'))
+              .fontColor(Theme.color('accent'))
+              .backgroundColor(Theme.color('accent_soft'))
               .borderRadius(10)
               .padding({ left: 8, right: 8, top: 2, bottom: 2 })
               .maxLines(1)
@@ -205,13 +207,13 @@ export struct HomePage {
               Text(I18n.t('home.map_card'))
                 .fontSize(15)
                 .fontWeight(FontWeight.Bold)
-                .fontColor($r('app.color.text_primary'))
+                .fontColor(Theme.color('text_primary'))
             }
             Blank()
             Text(this.qsos.length.toString() + I18n.t('home.qso_unit')
               + this.gridCount.toString() + I18n.t('home.grid_unit'))
               .fontSize(11)
-              .fontColor($r('app.color.text_secondary'))
+              .fontColor(Theme.color('text_secondary'))
           }
           .width('100%')
 
@@ -233,13 +235,13 @@ export struct HomePage {
 
           Text(I18n.t('map.attribution'))
             .fontSize(9)
-            .fontColor($r('app.color.text_tertiary'))
+            .fontColor(Theme.color('text_tertiary'))
             .width('100%')
             .textAlign(TextAlign.Center)
 
           Text(I18n.t('home.expand_map'))
             .fontSize(12)
-            .fontColor($r('app.color.accent'))
+            .fontColor(Theme.color('accent'))
             .alignSelf(ItemAlign.End)
             .onClick(() => {
               this.stack.pushPathByName('map', null);
@@ -248,8 +250,8 @@ export struct HomePage {
         .width('100%')
         .padding(12)
         .borderRadius(16)
-        .backgroundColor($r('app.color.card_bg'))
-        .border({ width: 1, color: $r('app.color.border') })
+        .backgroundColor(Theme.color('card_bg'))
+        .border({ width: 1, color: Theme.color('border') })
         .constraintSize({ maxWidth: 720 })
         .alignSelf(ItemAlign.Center)
         .margin({ bottom: 20 })
@@ -263,16 +265,16 @@ export struct HomePage {
               Text(it.name)
                 .fontSize(13)
                 .fontWeight(FontWeight.Medium)
-                .fontColor($r('app.color.text_primary'))
+                .fontColor(Theme.color('text_primary'))
               Text(it.desc)
                 .fontSize(10)
-                .fontColor($r('app.color.text_tertiary'))
+                .fontColor(Theme.color('text_tertiary'))
             }
             .width('48.5%')
             .padding({ top: 14, bottom: 12, left: 8, right: 8 })
             .borderRadius(14)
-            .backgroundColor($r('app.color.card_bg'))
-            .border({ width: 1, color: $r('app.color.border') })
+            .backgroundColor(Theme.color('card_bg'))
+            .border({ width: 1, color: Theme.color('border') })
             .alignItems(HorizontalAlign.Center)
             .margin({ bottom: 10 })
             .onClick(() => {
@@ -293,18 +295,18 @@ export struct HomePage {
             Text('传播条件')
               .fontSize(15)
               .fontWeight(FontWeight.Bold)
-              .fontColor($r('app.color.text_primary'))
+              .fontColor(Theme.color('text_primary'))
             Blank()
             Text('⟳')
               .fontSize(13)
-              .fontColor($r('app.color.text_secondary'))
+              .fontColor(Theme.color('text_secondary'))
               .padding({ left: 6, right: 6 })
               .onClick(() => {
                 this.refreshSolar();
               })
             Text('详情 ›')
               .fontSize(11)
-              .fontColor($r('app.color.accent'))
+              .fontColor(Theme.color('accent'))
               .onClick(() => {
                 this.stack.pushPathByName('propagation', null);
               })
@@ -316,11 +318,11 @@ export struct HomePage {
             Column({ space: 2 }) {
               Text('SFI')
                 .fontSize(10)
-                .fontColor($r('app.color.text_tertiary'))
+                .fontColor(Theme.color('text_tertiary'))
               Text(this.solar.sfi)
                 .fontSize(16)
                 .fontWeight(FontWeight.Bold)
-                .fontColor($r('app.color.accent'))
+                .fontColor(Theme.color('accent'))
                 .fontFamily('monospace')
             }
             .layoutWeight(1)
@@ -329,7 +331,7 @@ export struct HomePage {
             Column({ space: 2 }) {
               Text('K 指数')
                 .fontSize(10)
-                .fontColor($r('app.color.text_tertiary'))
+                .fontColor(Theme.color('text_tertiary'))
               Text(this.solar.k)
                 .fontSize(16)
                 .fontWeight(FontWeight.Bold)
@@ -342,11 +344,11 @@ export struct HomePage {
             Column({ space: 2 }) {
               Text('A 指数')
                 .fontSize(10)
-                .fontColor($r('app.color.text_tertiary'))
+                .fontColor(Theme.color('text_tertiary'))
               Text(this.solar.a)
                 .fontSize(16)
                 .fontWeight(FontWeight.Bold)
-                .fontColor($r('app.color.text_secondary'))
+                .fontColor(Theme.color('text_secondary'))
                 .fontFamily('monospace')
             }
             .layoutWeight(1)
@@ -355,7 +357,7 @@ export struct HomePage {
             Column({ space: 2 }) {
               Text('状态')
                 .fontSize(10)
-                .fontColor($r('app.color.text_tertiary'))
+                .fontColor(Theme.color('text_tertiary'))
               Text(this.solarMood())
                 .fontSize(16)
                 .fontWeight(FontWeight.Bold)
@@ -369,8 +371,8 @@ export struct HomePage {
         .width('100%')
         .padding(12)
         .borderRadius(16)
-        .backgroundColor($r('app.color.card_bg'))
-        .border({ width: 1, color: $r('app.color.border') })
+        .backgroundColor(Theme.color('card_bg'))
+        .border({ width: 1, color: Theme.color('border') })
         .constraintSize({ maxWidth: 720 })
         .alignSelf(ItemAlign.Center)
         .margin({ bottom: 14 })
@@ -383,14 +385,14 @@ export struct HomePage {
             Text('最近通联')
               .fontSize(15)
               .fontWeight(FontWeight.Bold)
-              .fontColor($r('app.color.text_primary'))
+              .fontColor(Theme.color('text_primary'))
             Blank()
             Text(`${this.qsos.length} 通联 · ${this.gridCount} 网格 · ${this.dxccCount} DXCC`)
               .fontSize(10)
-              .fontColor($r('app.color.text_secondary'))
+              .fontColor(Theme.color('text_secondary'))
             Text('查看全部 ›')
               .fontSize(11)
-              .fontColor($r('app.color.accent'))
+              .fontColor(Theme.color('accent'))
               .margin({ left: 8 })
               .onClick(() => {
                 this.stack.pushPathByName('log', null);
@@ -401,7 +403,7 @@ export struct HomePage {
           if (this.recentQsos.length === 0) {
             Text('暂无通联记录，去「通联」标签开始吧')
               .fontSize(12)
-              .fontColor($r('app.color.text_tertiary'))
+              .fontColor(Theme.color('text_tertiary'))
               .width('100%')
               .textAlign(TextAlign.Center)
               .padding({ top: 10, bottom: 10 })
@@ -414,7 +416,7 @@ export struct HomePage {
                   Text(q.callsign)
                     .fontSize(14)
                     .fontWeight(FontWeight.Medium)
-                    .fontColor($r('app.color.text_primary'))
+                    .fontColor(Theme.color('text_primary'))
                     .fontFamily('monospace')
                   if (this.displayCountry(q) !== '') {
                     Text(this.displayCountry(q))
@@ -427,25 +429,25 @@ export struct HomePage {
                 .alignItems(HorizontalAlign.Start)
                 Text(q.band)
                   .fontSize(11)
-                  .fontColor($r('app.color.accent'))
+                  .fontColor(Theme.color('accent'))
                   .width(44)
                 Text(q.mode)
                   .fontSize(11)
-                  .fontColor($r('app.color.text_secondary'))
+                  .fontColor(Theme.color('text_secondary'))
                   .width(52)
                 Text(q.grid)
                   .fontSize(10)
-                  .fontColor($r('app.color.text_tertiary'))
+                  .fontColor(Theme.color('text_tertiary'))
                   .fontFamily('monospace')
                   .layoutWeight(1)
                 Text(q.qsoDate)
                   .fontSize(10)
-                  .fontColor($r('app.color.text_tertiary'))
+                  .fontColor(Theme.color('text_tertiary'))
                   .fontFamily('monospace')
               }
               .width('100%')
               .padding({ top: 5, bottom: 5 })
-              .border({ width: { bottom: 1 }, color: $r('app.color.border') })
+              .border({ width: { bottom: 1 }, color: Theme.color('border') })
               .onClick(() => {
                 this.stack.pushPathByName('log', null);
               })
@@ -455,8 +457,8 @@ export struct HomePage {
         .width('100%')
         .padding(12)
         .borderRadius(16)
-        .backgroundColor($r('app.color.card_bg'))
-        .border({ width: 1, color: $r('app.color.border') })
+        .backgroundColor(Theme.color('card_bg'))
+        .border({ width: 1, color: Theme.color('border') })
         .constraintSize({ maxWidth: 720 })
         .alignSelf(ItemAlign.Center)
         .margin({ bottom: 14 })
@@ -466,7 +468,7 @@ export struct HomePage {
     }
     .width('100%')
     .height('100%')
-    .backgroundColor($r('app.color.page_bg'))
+    .backgroundColor(Theme.color('page_bg'))
     .scrollBar(BarState.Off)
     .edgeEffect(EdgeEffect.Spring)
     .align(Alignment.TopStart)
@@ -482,6 +484,7 @@ export struct HomePage {
 /** 顶部 UTC 时钟（独立组件：每秒刷新只重建自身两行文本，不牵连首页整页） */
 @Component
 struct HomeUtcClock {
+  @StorageProp('theme_ver') themeVer: number = 0;
   @State utcTime: string = '';
   @State utcDate: string = '';
   private timerId: number = -1;
@@ -510,14 +513,14 @@ struct HomeUtcClock {
     Column({ space: 2 }) {
       Text('UTC ' + this.utcDate)
         .fontSize(10)
-        .fontColor($r('app.color.text_tertiary'))
+        .fontColor(Theme.color('text_tertiary'))
         .fontFamily('monospace')
         .maxLines(1)
         .textOverflow({ overflow: TextOverflow.Ellipsis })
       Text(this.utcTime)
         .fontSize(18)
         .fontWeight(FontWeight.Bold)
-        .fontColor($r('app.color.text_primary'))
+        .fontColor(Theme.color('text_primary'))
         .fontFamily('monospace')
         .maxLines(1)
         .textOverflow({ overflow: TextOverflow.Ellipsis })

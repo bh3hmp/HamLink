@@ -1,3 +1,4 @@
+import { Theme } from '../common/Theme';
 /**
  * 竞赛日历页（v0.5.1 新增）
  * 内置全年主要业余无线电竞赛日程
@@ -89,10 +90,10 @@ const CONTESTS: ContestEvent[] = [
 
 /** 模式颜色 */
 function modeColor(mode: string): ResourceColor {
-  if (mode === 'CW') return $r('app.color.accent_light2');
-  if (mode === 'SSB') return $r('app.color.success');
-  if (mode === 'DIGI') return $r('app.color.warning');
-  return $r('app.color.purple_light');
+  if (mode === 'CW') return Theme.color('accent_light2');
+  if (mode === 'SSB') return Theme.color('success');
+  if (mode === 'DIGI') return Theme.color('warning');
+  return Theme.color('purple_light');
 }
 
 /** 月份中文名 */
@@ -100,6 +101,7 @@ const MONTH_ZH: string[] = ['全部', '1月', '2月', '3月', '4月', '5月', '6
 
 @Component
 export struct ContestCalendarPage {
+  @StorageProp('theme_ver') themeVer: number = 0;
   @State selectedMonth: number = 0;  // 0=全部
   @State filteredContests: ContestEvent[] = [];
   @State reminderNames: string[] = [];
@@ -177,7 +179,7 @@ export struct ContestCalendarPage {
           Blank()
           Text(this.filteredContests.length.toString() + ' 场')
             .fontSize(12)
-            .fontColor($r('app.color.text_secondary'))
+            .fontColor(Theme.color('text_secondary'))
             .margin({ left: 8 })
         }
         .width('100%')
@@ -189,8 +191,8 @@ export struct ContestCalendarPage {
             ForEach(MONTH_ZH, (m: string, idx: number) => {
               Text(m)
                 .fontSize(12)
-                .fontColor(this.selectedMonth === idx ? '#ffffff' : $r('app.color.text_secondary'))
-                .backgroundColor(this.selectedMonth === idx ? $r('app.color.success_strong') : $r('app.color.fill_bg'))
+                .fontColor(this.selectedMonth === idx ? '#ffffff' : Theme.color('text_secondary'))
+                .backgroundColor(this.selectedMonth === idx ? Theme.color('success_strong') : Theme.color('fill_bg'))
                 .padding({ top: 4, bottom: 4, left: 10, right: 10 })
                 .borderRadius(12)
                 .onClick(() => {
@@ -215,12 +217,12 @@ export struct ContestCalendarPage {
                 Text(c.name)
                   .fontSize(14)
                   .fontWeight(FontWeight.Bold)
-                  .fontColor($r('app.color.text_primary'))
+                  .fontColor(Theme.color('text_primary'))
                   .layoutWeight(1)
                 Text(this.hasReminder(c.name) ? '🔔' : '🔕')
                   .fontSize(15)
                   .fontColor(this.hasReminder(c.name)
-                    ? $r('app.color.accent') : $r('app.color.text_disabled'))
+                    ? Theme.color('accent') : Theme.color('text_disabled'))
                   .width(26)
                   .textAlign(TextAlign.Center)
                   .onClick(() => {
@@ -238,53 +240,53 @@ export struct ContestCalendarPage {
               Row({ space: 12 }) {
                 Column() {
                   Text('开始')
-                    .fontSize(9).fontColor($r('app.color.text_tertiary'))
+                    .fontSize(9).fontColor(Theme.color('text_tertiary'))
                   Text(c.startDate)
-                    .fontSize(12).fontColor($r('app.color.accent_light'))
+                    .fontSize(12).fontColor(Theme.color('accent_light'))
                     .fontFamily('monospace')
                 }
                 Column() {
                   Text('时长')
-                    .fontSize(9).fontColor($r('app.color.text_tertiary'))
+                    .fontSize(9).fontColor(Theme.color('text_tertiary'))
                   Text(c.duration.toString() + 'h')
-                    .fontSize(12).fontColor($r('app.color.warning'))
+                    .fontSize(12).fontColor(Theme.color('warning'))
                 }
                 Column() {
                   Text('频段')
-                    .fontSize(9).fontColor($r('app.color.text_tertiary'))
+                    .fontSize(9).fontColor(Theme.color('text_tertiary'))
                   Text(c.bands)
-                    .fontSize(11).fontColor($r('app.color.text_secondary'))
+                    .fontSize(11).fontColor(Theme.color('text_secondary'))
                 }
                 Column() {
                   Text('主办方')
-                    .fontSize(9).fontColor($r('app.color.text_tertiary'))
+                    .fontSize(9).fontColor(Theme.color('text_tertiary'))
                   Text(c.sponsor)
-                    .fontSize(11).fontColor($r('app.color.text_secondary'))
+                    .fontSize(11).fontColor(Theme.color('text_secondary'))
                 }
               }
               .width('100%')
 
               Row({ space: 8 }) {
                 Text(c.weekend)
-                  .fontSize(10).fontColor($r('app.color.text_secondary'))
+                  .fontSize(10).fontColor(Theme.color('text_secondary'))
                 Text('Cabrillo: ' + c.cabrilloType)
-                  .fontSize(10).fontColor($r('app.color.text_tertiary'))
+                  .fontSize(10).fontColor(Theme.color('text_tertiary'))
                   .fontFamily('monospace')
               }
               .width('100%')
 
               if (c.note !== '') {
                 Text(c.note)
-                  .fontSize(10).fontColor($r('app.color.text_secondary'))
+                  .fontSize(10).fontColor(Theme.color('text_secondary'))
                   .width('100%')
               }
             }
             .width('100%')
             .padding(12)
-            .backgroundColor($r('app.color.card_bg'))
+            .backgroundColor(Theme.color('card_bg'))
             .borderRadius(10)
             .borderWidth(1)
-            .borderColor($r('app.color.border'))
+            .borderColor(Theme.color('border'))
           }, (c: ContestEvent) => c.name + c.startDate)
         }
         .padding({ left: 16, right: 16, bottom: 20 })
@@ -293,7 +295,7 @@ export struct ContestCalendarPage {
     }
     .width('100%')
     .height('100%')
-    .backgroundColor($r('app.color.page_bg'))
+    .backgroundColor(Theme.color('page_bg'))
     .scrollBar(BarState.Off)
     .edgeEffect(EdgeEffect.Spring)
   }

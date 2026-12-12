@@ -1,3 +1,4 @@
+import { Theme } from '../common/Theme';
 /**
  * HamLink 主入口（底部标签导航 · 自适应版）
  * Navigation 承载路由栈；首页内容为 5 个底部 Tab：
@@ -16,6 +17,7 @@ import { QsoAnalyzer } from '../common/QsoAnalyzer';
 @Entry
 @Component
 struct Index {
+  @StorageProp('theme_ver') themeVer: number = 0;
   /** 路由栈：同时以 'index' 提供，供各子页面 @Consume 使用 */
   @Provide('index') index: NavPathStack = new NavPathStack();
   @State ready: boolean = false;
@@ -86,7 +88,7 @@ struct Index {
       },
       secondaryButton: {
         value: '上传并退出',
-        fontColor: $r('app.color.accent'),
+        fontColor: Theme.color('accent'),
         action: (): void => {
           this.uploadAndExit();
         }
@@ -136,7 +138,7 @@ struct Index {
         .fontSize(10)
         .maxLines(1)
         .fontWeight(this.currentTab === idx ? FontWeight.Medium : FontWeight.Normal)
-        .fontColor(this.currentTab === idx ? $r('app.color.accent') : $r('app.color.text_secondary'))
+        .fontColor(this.currentTab === idx ? Theme.color('accent') : Theme.color('text_secondary'))
     }
     .layoutWeight(1)
     .height(56)
@@ -195,15 +197,15 @@ struct Index {
           }
           .width('100%')
           .alignItems(HorizontalAlign.Center)
-          .backgroundColor($r('app.color.page_bg'))
-          .border({ width: { top: 1 }, color: $r('app.color.border') })
+          .backgroundColor(Theme.color('page_bg'))
+          .border({ width: { top: 1 }, color: Theme.color('border') })
         }
         .width('100%')
         .height('100%')
       }
       .mode(NavigationMode.Stack)
       .hideTitleBar(true)
-      .backgroundColor($r('app.color.page_bg'))
+      .backgroundColor(Theme.color('page_bg'))
 
       if (this.ready && !this.privacyAgreed) {
         PrivacyGate({

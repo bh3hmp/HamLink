@@ -631,6 +631,7 @@ class SpectrumAnalyzerCore {
 
 @Component
 export struct spectrum_analyzer {
+  @StorageProp('theme_ver') themeVer: number = 0;
   private uiContext: UIContext = this.getUIContext();
   private promptAction: PromptAction = this.uiContext.getPromptAction();
   private context = this.getUIContext().getHostContext() as common.UIAbilityContext;

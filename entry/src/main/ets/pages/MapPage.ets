@@ -1,3 +1,4 @@
+import { Theme } from '../common/Theme';
 /**
  * 地图通联页（薄壳）
  * 绘制逻辑全部在 components/WorldMapCanvas（components/WorldMap.ets）
@@ -17,6 +18,7 @@ const SAT_NAMES: string[] = SatelliteService.getSatellites().map((s): string => 
 
 @Component
 export struct MapPage {
+  @StorageProp('theme_ver') themeVer: number = 0;
   @State qsos: QsoFull[] = [];
   @State dxSpots: DxSpot[] = [];
   @State homeLat: number = 39.9042;
@@ -77,39 +79,39 @@ export struct MapPage {
         Row({ space: 10 }) {
         Row({ space: 4 }) {
           Toggle({ type: ToggleType.Checkbox, isOn: this.showQso })
-            .selectedColor($r('app.color.accent'))
+            .selectedColor(Theme.color('accent'))
             .onChange((on: boolean) => { this.showQso = on; })
-          Text('QSO').fontSize(11).fontColor($r('app.color.text_secondary'))
+          Text('QSO').fontSize(11).fontColor(Theme.color('text_secondary'))
         }
         Row({ space: 4 }) {
           Toggle({ type: ToggleType.Checkbox, isOn: this.showDx })
             .selectedColor('#ff6b35')
             .onChange((on: boolean) => { this.showDx = on; })
-          Text('DX').fontSize(11).fontColor($r('app.color.text_secondary'))
+          Text('DX').fontSize(11).fontColor(Theme.color('text_secondary'))
         }
         Row({ space: 4 }) {
           Toggle({ type: ToggleType.Checkbox, isOn: this.showSat })
-            .selectedColor($r('app.color.success'))
+            .selectedColor(Theme.color('success'))
             .onChange((on: boolean) => { this.showSat = on; })
-          Text('卫星').fontSize(11).fontColor($r('app.color.text_secondary'))
+          Text('卫星').fontSize(11).fontColor(Theme.color('text_secondary'))
         }
         Row({ space: 4 }) {
           Toggle({ type: ToggleType.Checkbox, isOn: this.showGrids })
-            .selectedColor($r('app.color.success'))
+            .selectedColor(Theme.color('success'))
             .onChange((on: boolean) => { this.showGrids = on; })
-          Text('网格').fontSize(11).fontColor($r('app.color.text_secondary'))
+          Text('网格').fontSize(11).fontColor(Theme.color('text_secondary'))
         }
         Row({ space: 4 }) {
           Toggle({ type: ToggleType.Checkbox, isOn: this.showGreatCircle })
-            .selectedColor($r('app.color.accent'))
+            .selectedColor(Theme.color('accent'))
             .onChange((on: boolean) => { this.showGreatCircle = on; })
-          Text('大圆').fontSize(11).fontColor($r('app.color.text_secondary'))
+          Text('大圆').fontSize(11).fontColor(Theme.color('text_secondary'))
         }
         Row({ space: 4 }) {
           Toggle({ type: ToggleType.Checkbox, isOn: this.showTerminator })
             .selectedColor('#f5c542')
             .onChange((on: boolean) => { this.showTerminator = on; })
-          Text('昼夜').fontSize(11).fontColor($r('app.color.text_secondary'))
+          Text('昼夜').fontSize(11).fontColor(Theme.color('text_secondary'))
         }
         }
         .constraintSize({ minWidth: '100%' })
@@ -121,7 +123,7 @@ export struct MapPage {
       // 卫星选择
       if (this.showSat) {
         Row({ space: 8 }) {
-          Text('卫星:').fontSize(12).fontColor($r('app.color.text_secondary'))
+          Text('卫星:').fontSize(12).fontColor(Theme.color('text_secondary'))
           Select(SAT_NAMES.map((n: string): SelectOption => {
             return { value: n };
           }))
@@ -137,7 +139,7 @@ export struct MapPage {
       if (this.loading) {
         Text('加载中…')
           .fontSize(14)
-          .fontColor($r('app.color.text_secondary'))
+          .fontColor(Theme.color('text_secondary'))
           .padding(40)
       } else {
         // 世界通联地图
@@ -171,13 +173,13 @@ export struct MapPage {
 
         Text('拖动平移 · 双指缩放 · 双击放大 · 点击查看详情')
           .fontSize(10)
-          .fontColor($r('app.color.text_tertiary'))
+          .fontColor(Theme.color('text_tertiary'))
           .width('100%')
           .textAlign(TextAlign.Center)
 
         Text(I18n.t('map.attribution'))
           .fontSize(9)
-          .fontColor($r('app.color.text_tertiary'))
+          .fontColor(Theme.color('text_tertiary'))
           .width('100%')
           .textAlign(TextAlign.Center)
 
@@ -187,7 +189,7 @@ export struct MapPage {
             Row({ space: 4 }) {
               Circle({ width: 8, height: 8 })
                 .fill(BAND_COLORS[band])
-              Text(band).fontSize(10).fontColor($r('app.color.text_secondary'))
+              Text(band).fontSize(10).fontColor(Theme.color('text_secondary'))
             }
             .margin({ right: 8, bottom: 4 })
           }, (band: string) => band)
@@ -202,13 +204,13 @@ export struct MapPage {
               Text(this.selectedPoint.label)
                 .fontSize(18).fontWeight(FontWeight.Bold).fontColor(this.selectedPoint.color)
             }
-            Text(this.selectedPoint.detail).fontSize(12).fontColor($r('app.color.text_primary'))
+            Text(this.selectedPoint.detail).fontSize(12).fontColor(Theme.color('text_primary'))
             Text('坐标: ' + this.selectedPoint.lat.toFixed(2) + '°, ' + this.selectedPoint.lon.toFixed(2) + '°')
-              .fontSize(11).fontColor($r('app.color.text_secondary'))
+              .fontSize(11).fontColor(Theme.color('text_secondary'))
           }
           .width('100%')
           .padding(12)
-          .backgroundColor($r('app.color.card_bg'))
+          .backgroundColor(Theme.color('card_bg'))
           .borderRadius(10)
           .alignItems(HorizontalAlign.Start)
         }

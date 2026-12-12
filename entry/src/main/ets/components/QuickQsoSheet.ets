@@ -16,6 +16,7 @@ function qqPad2(n: number): string {
 
 @Component
 export struct QuickQsoSheet {
+  @StorageProp('theme_ver') themeVer: number = 0;
   /** 预填模式（如 FT8 / CW / FM） */
   @Prop presetMode: string = 'SSB';
   /** 预填频率 MHz（0 表示留空手填） */

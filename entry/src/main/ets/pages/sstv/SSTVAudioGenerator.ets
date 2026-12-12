@@ -287,6 +287,7 @@ class SSTVModeParams {
 
 @Component
 export struct sstv_full {
+  @StorageProp('theme_ver') themeVer: number = 0;
   private uiContext: UIContext = this.getUIContext();
   private promptAction: PromptAction = this.uiContext.getPromptAction();
 

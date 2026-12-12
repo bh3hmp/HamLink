@@ -1,3 +1,4 @@
+import { Theme } from '../common/Theme';
 /**
  * 传播预测（v0.4 增强版）
  * 数据源：hamqsl.com / NOAA SWPC
@@ -24,6 +25,7 @@ interface StatData {
 
 @Component
 export struct PropagationPage {
+  @StorageProp('theme_ver') themeVer: number = 0;
   @State sfi: number = 0;
   @State aIdx: number = 0;
   @State kIdx: number = 0;
@@ -91,8 +93,8 @@ export struct PropagationPage {
   }
 
   private evalBand(band: string, day: string, night: string): BandCondition {
-    const colorMap: Record<string, Resource> = {
-      'good': $r('app.color.success'), 'fair': $r('app.color.warning'), 'poor': $r('app.color.danger')
+    const colorMap: Record<string, ResourceColor> = {
+      'good': Theme.color('success'), 'fair': Theme.color('warning'), 'poor': Theme.color('danger')
     };
     const labelMap: Record<string, string> = {
       'good': '良好', 'fair': '一般', 'poor': '差'
@@ -101,8 +103,8 @@ export struct PropagationPage {
       band: band,
       day: labelMap[day] || day,
       night: labelMap[night] || night,
-      dayColor: colorMap[day] || $r('app.color.text_secondary'),
-      nightColor: colorMap[night] || $r('app.color.text_secondary')
+      dayColor: colorMap[day] || Theme.color('text_secondary'),
+      nightColor: colorMap[night] || Theme.color('text_secondary')
     };
   }
 
@@ -125,15 +127,15 @@ export struct PropagationPage {
   StatCell(data: StatData) {
     Column() {
       Text(data.value)
-        .fontSize(22).fontWeight(FontWeight.Bold).fontColor($r('app.color.accent'))
-      Text(data.label).fontSize(11).fontColor($r('app.color.text_secondary')).margin({ top: 2 })
+        .fontSize(22).fontWeight(FontWeight.Bold).fontColor(Theme.color('accent'))
+      Text(data.label).fontSize(11).fontColor(Theme.color('text_secondary')).margin({ top: 2 })
       if (data.sub !== '') {
-        Text(data.sub).fontSize(10).fontColor($r('app.color.success')).margin({ top: 1 })
+        Text(data.sub).fontSize(10).fontColor(Theme.color('success')).margin({ top: 1 })
       }
     }
     .layoutWeight(1)
     .padding(12)
-    .backgroundColor($r('app.color.card_bg'))
+    .backgroundColor(Theme.color('card_bg'))
     .borderRadius(10)
     .alignItems(HorizontalAlign.Center)
   }
@@ -151,7 +153,7 @@ export struct PropagationPage {
         .width('100%')
 
         if (this.error !== '') {
-          Text(this.error).fontColor($r('app.color.danger')).fontSize(14)
+          Text(this.error).fontColor(Theme.color('danger')).fontSize(14)
         }
 
         // ===== 太阳活动指标 =====
@@ -197,7 +199,7 @@ export struct PropagationPage {
         Text(this.condText())
           .fontSize(15)
           .padding(10)
-          .backgroundColor($r('app.color.card_bg'))
+          .backgroundColor(Theme.color('card_bg'))
           .borderRadius(8)
           .width('100%')
 
@@ -207,53 +209,53 @@ export struct PropagationPage {
             Text('📊 各频段传播预测').fontSize(15).fontWeight(FontWeight.Bold)
             // 表头
             Row() {
-              Text('频段').fontSize(12).fontColor($r('app.color.text_secondary')).width('25%')
-              Text('白天').fontSize(12).fontColor($r('app.color.text_secondary')).layoutWeight(1).textAlign(TextAlign.Center)
-              Text('夜间').fontSize(12).fontColor($r('app.color.text_secondary')).layoutWeight(1).textAlign(TextAlign.Center)
+              Text('频段').fontSize(12).fontColor(Theme.color('text_secondary')).width('25%')
+              Text('白天').fontSize(12).fontColor(Theme.color('text_secondary')).layoutWeight(1).textAlign(TextAlign.Center)
+              Text('夜间').fontSize(12).fontColor(Theme.color('text_secondary')).layoutWeight(1).textAlign(TextAlign.Center)
             }
             .width('100%')
             .padding({ bottom: 4 })
 
             ForEach(this.bandConditions, (bc: BandCondition) => {
               Row() {
-                Text(bc.band).fontSize(14).fontWeight(FontWeight.Bold).fontColor($r('app.color.text_primary')).width('25%')
+                Text(bc.band).fontSize(14).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary')).width('25%')
                 Text(bc.day).fontSize(13).fontColor(bc.dayColor).layoutWeight(1).textAlign(TextAlign.Center)
                 Text(bc.night).fontSize(13).fontColor(bc.nightColor).layoutWeight(1).textAlign(TextAlign.Center)
               }
               .width('100%')
               .padding({ top: 6, bottom: 6 })
               .borderRadius(6)
-              .backgroundColor($r('app.color.page_bg'))
+              .backgroundColor(Theme.color('page_bg'))
             }, (bc: BandCondition) => bc.band)
           }
           .width('100%')
           .padding(14)
-          .backgroundColor($r('app.color.card_bg'))
+          .backgroundColor(Theme.color('card_bg'))
           .borderRadius(12)
           .alignItems(HorizontalAlign.Start)
         }
 
         // ===== 说明 =====
         Column({ space: 4 }) {
-          Text('💡 预测依据').fontSize(12).fontWeight(FontWeight.Bold).fontColor($r('app.color.text_secondary'))
+          Text('💡 预测依据').fontSize(12).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_secondary'))
           Text('• SFI > 150：高波段（15-10m）开放概率大')
-            .fontSize(11).fontColor($r('app.color.text_secondary'))
+            .fontSize(11).fontColor(Theme.color('text_secondary'))
           Text('• SFI < 70：低波段为主，高波段关闭')
-            .fontSize(11).fontColor($r('app.color.text_secondary'))
+            .fontSize(11).fontColor(Theme.color('text_secondary'))
           Text('• K ≥ 5：地磁暴，HF 全频段可能中断')
-            .fontSize(11).fontColor($r('app.color.text_secondary'))
+            .fontSize(11).fontColor(Theme.color('text_secondary'))
           Text('• 夜间 160-80m 通常好于日间，日间 20-10m 通常好于夜间')
-            .fontSize(11).fontColor($r('app.color.text_secondary'))
+            .fontSize(11).fontColor(Theme.color('text_secondary'))
         }
         .width('100%')
         .padding(12)
-        .backgroundColor($r('app.color.card_bg'))
+        .backgroundColor(Theme.color('card_bg'))
         .borderRadius(10)
         .alignItems(HorizontalAlign.Start)
 
         Text('数据源: hamqsl.com / NOAA SWPC · 更新: ' + (this.updated === '' ? '-' : this.updated))
           .fontSize(11)
-          .fontColor($r('app.color.text_secondary'))
+          .fontColor(Theme.color('text_secondary'))
       }
       .padding(16)
     }

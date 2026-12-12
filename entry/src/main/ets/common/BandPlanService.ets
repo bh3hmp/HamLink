@@ -1,3 +1,4 @@
+import { Theme } from '../common/Theme';
 /**
  * BandPlanService — IARU 业余无线电频段计划
  * 覆盖 HF / VHF / UHF 全频段
@@ -341,20 +342,20 @@ export class BandPlanService {
   /** 获取模式颜色 */
   static modeColor(mode: BandSegmentType): ResourceColor {
     switch (mode) {
-      case 'cw': return $r('app.color.accent_light2');
-      case 'ssb': return $r('app.color.success');
-      case 'ft8': return $r('app.color.warning');
-      case 'data': return $r('app.color.purple_light');
-      case 'fm': return $r('app.color.danger');
-      case 'rtty': return $r('app.color.purple_light');
-      case 'psk': return $r('app.color.purple_light');
-      case 'sstv': return $r('app.color.orange');
-      case 'am': return $r('app.color.text_secondary');
-      case 'beacon': return $r('app.color.orange');
-      case 'satellite': return $r('app.color.purple');
-      case 'repeater': return $r('app.color.danger');
-      case 'digi': return $r('app.color.purple_light');
-      default: return $r('app.color.text_secondary');
+      case 'cw': return Theme.color('accent_light2');
+      case 'ssb': return Theme.color('success');
+      case 'ft8': return Theme.color('warning');
+      case 'data': return Theme.color('purple_light');
+      case 'fm': return Theme.color('danger');
+      case 'rtty': return Theme.color('purple_light');
+      case 'psk': return Theme.color('purple_light');
+      case 'sstv': return Theme.color('orange');
+      case 'am': return Theme.color('text_secondary');
+      case 'beacon': return Theme.color('orange');
+      case 'satellite': return Theme.color('purple');
+      case 'repeater': return Theme.color('danger');
+      case 'digi': return Theme.color('purple_light');
+      default: return Theme.color('text_secondary');
     }
   }
 

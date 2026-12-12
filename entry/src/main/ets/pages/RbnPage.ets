@@ -1,3 +1,4 @@
+import { Theme } from '../common/Theme';
 /**
  * RBN 信号监测页（v0.7.3 新增）
  * 实时接收 Reverse Beacon Network 的 CW/RTTY Skimmer spot
@@ -13,6 +14,7 @@ const BANDS: string[] = ['ALL', '160m', '80m', '40m', '30m', '20m', '17m', '15m'
 
 @Component
 export struct RbnPage {
+  @StorageProp('theme_ver') themeVer: number = 0;
   @State modeIdx: number = 0;
   @State callsign: string = '';
   @State connected: boolean = false;
@@ -105,15 +107,15 @@ export struct RbnPage {
       '10m': '#ff7b72', '6m': '#7ee787', 'Other': '#8b949e'
     };
     const v = map[band];
-    return v !== undefined ? v : $r('app.color.text_secondary');
+    return v !== undefined ? v : Theme.color('text_secondary');
   }
 
   /** SNR 颜色 */
   private snrColor(snr: number): ResourceColor {
-    if (snr >= 20) return $r('app.color.success');
-    if (snr >= 10) return $r('app.color.accent_light2');
-    if (snr >= 0) return $r('app.color.warning');
-    return $r('app.color.danger');
+    if (snr >= 20) return Theme.color('success');
+    if (snr >= 10) return Theme.color('accent_light2');
+    if (snr >= 0) return Theme.color('warning');
+    return Theme.color('danger');
   }
 
   build() {
@@ -123,15 +125,15 @@ export struct RbnPage {
         Column({ space: 8 }) {
           Row({ space: 8 }) {
             Text('模式')
-              .fontSize(13).fontColor($r('app.color.text_secondary'))
+              .fontSize(13).fontColor(Theme.color('text_secondary'))
             ForEach(RbnService.SERVERS, (srv: RbnServer, idx: number) => {
               Text(srv.name)
                 .fontSize(12)
-                .fontColor(this.modeIdx === idx ? '#ffffff' : $r('app.color.text_secondary'))
+                .fontColor(this.modeIdx === idx ? '#ffffff' : Theme.color('text_secondary'))
                 .padding({ left: 12, right: 12, top: 6, bottom: 6 })
                 .borderRadius(12)
-                .backgroundColor(this.modeIdx === idx ? $r('app.color.accent') : $r('app.color.page_bg'))
-                .border({ width: 1, color: $r('app.color.border') })
+                .backgroundColor(this.modeIdx === idx ? Theme.color('accent') : Theme.color('page_bg'))
+                .border({ width: 1, color: Theme.color('border') })
                 .onClick(() => {
                   if (this.connected) {
                     this.getUIContext().getPromptAction().showToast({ message: '请先断开当前连接' });
@@ -143,7 +145,7 @@ export struct RbnPage {
             Blank()
             Text(this.statusMsg)
               .fontSize(11)
-              .fontColor(this.connected ? $r('app.color.success') : $r('app.color.text_tertiary'))
+              .fontColor(this.connected ? Theme.color('success') : Theme.color('text_tertiary'))
           }
           .width('100%')
 
@@ -156,11 +158,11 @@ export struct RbnPage {
               .layoutWeight(1)
             if (this.connected) {
               Button('断开')
-                .backgroundColor($r('app.color.danger'))
+                .backgroundColor(Theme.color('danger'))
                 .onClick(() => { this.doDisconnect(); })
             } else {
               Button('连接')
-                .backgroundColor($r('app.color.success_strong'))
+                .backgroundColor(Theme.color('success_strong'))
                 .onClick(() => { this.doConnect(); })
             }
           }
@@ -169,48 +171,48 @@ export struct RbnPage {
         .width('100%')
         .padding(14)
         .borderRadius(12)
-        .backgroundColor($r('app.color.card_bg'))
+        .backgroundColor(Theme.color('card_bg'))
         .alignItems(HorizontalAlign.Start)
 
         // ===== 我的信号统计 =====
         if (this.callsign.trim() !== '') {
           Column({ space: 6 }) {
             Text('📡 ' + this.callsign + ' 近 10 分钟被抄收')
-              .fontSize(14).fontWeight(FontWeight.Bold).fontColor($r('app.color.text_primary'))
+              .fontSize(14).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary'))
               .width('100%')
             Row({ space: 10 }) {
               Column() {
                 Text(this.mineCount.toString())
-                  .fontSize(22).fontWeight(FontWeight.Bold).fontColor($r('app.color.accent'))
+                  .fontSize(22).fontWeight(FontWeight.Bold).fontColor(Theme.color('accent'))
                 Text('侦听台数')
-                  .fontSize(10).fontColor($r('app.color.text_secondary'))
+                  .fontSize(10).fontColor(Theme.color('text_secondary'))
               }
               .layoutWeight(1)
               Column() {
                 Text(this.mineCount > 0 ? this.mineAvgSnr.toString() + ' dB' : '-')
                   .fontSize(22).fontWeight(FontWeight.Bold).fontColor(this.snrColor(this.mineAvgSnr))
                 Text('平均 SNR')
-                  .fontSize(10).fontColor($r('app.color.text_secondary'))
+                  .fontSize(10).fontColor(Theme.color('text_secondary'))
               }
               .layoutWeight(1)
               Column() {
                 Text(this.mineBestSnr > -99 ? this.mineBestSnr.toString() + ' dB' : '-')
-                  .fontSize(22).fontWeight(FontWeight.Bold).fontColor($r('app.color.success'))
+                  .fontSize(22).fontWeight(FontWeight.Bold).fontColor(Theme.color('success'))
                 Text('最佳 SNR')
-                  .fontSize(10).fontColor($r('app.color.text_secondary'))
+                  .fontSize(10).fontColor(Theme.color('text_secondary'))
               }
               .layoutWeight(1)
             }
             .width('100%')
             if (this.mineCount === 0 && this.connected) {
               Text('尚未被抄收 — 发 CQ 试试，或检查天线/功率')
-                .fontSize(11).fontColor($r('app.color.text_tertiary'))
+                .fontSize(11).fontColor(Theme.color('text_tertiary'))
             }
           }
           .width('100%')
           .padding(14)
           .borderRadius(12)
-          .backgroundColor($r('app.color.card_bg'))
+          .backgroundColor(Theme.color('card_bg'))
           .alignItems(HorizontalAlign.Center)
         }
 
@@ -218,22 +220,22 @@ export struct RbnPage {
         Row({ space: 6 }) {
           Text(this.onlyMine ? '✅ 只看自己' : '只看自己')
             .fontSize(12)
-            .fontColor(this.onlyMine ? '#ffffff' : $r('app.color.text_secondary'))
+            .fontColor(this.onlyMine ? '#ffffff' : Theme.color('text_secondary'))
             .padding({ left: 10, right: 10, top: 5, bottom: 5 })
             .borderRadius(12)
-            .backgroundColor(this.onlyMine ? $r('app.color.accent') : $r('app.color.card_bg'))
-            .border({ width: 1, color: $r('app.color.border') })
+            .backgroundColor(this.onlyMine ? Theme.color('accent') : Theme.color('card_bg'))
+            .border({ width: 1, color: Theme.color('border') })
             .onClick(() => { this.onlyMine = !this.onlyMine; })
           Scroll() {
             Row({ space: 6 }) {
               ForEach(BANDS, (b: string) => {
                 Text(b)
                   .fontSize(12)
-                  .fontColor(this.filterBand === b ? '#ffffff' : $r('app.color.text_secondary'))
+                  .fontColor(this.filterBand === b ? '#ffffff' : Theme.color('text_secondary'))
                   .padding({ left: 10, right: 10, top: 5, bottom: 5 })
                   .borderRadius(12)
-                  .backgroundColor(this.filterBand === b ? $r('app.color.accent') : $r('app.color.card_bg'))
-                  .border({ width: 1, color: $r('app.color.border') })
+                  .backgroundColor(this.filterBand === b ? Theme.color('accent') : Theme.color('card_bg'))
+                  .border({ width: 1, color: Theme.color('border') })
                   .onClick(() => { this.filterBand = b; })
               }, (b: string) => b)
             }
@@ -256,7 +258,7 @@ export struct RbnPage {
                     .fontSize(14)
                     .fontWeight(FontWeight.Bold)
                     .fontColor(s.dxCall === this.callsign.trim().toUpperCase()
-                      ? $r('app.color.accent') : $r('app.color.text_primary'))
+                      ? Theme.color('accent') : Theme.color('text_primary'))
                     .layoutWeight(1)
                   Text(s.snrDb.toString() + ' dB')
                     .fontSize(12)
@@ -264,7 +266,7 @@ export struct RbnPage {
                     .fontColor(this.snrColor(s.snrDb))
                   Text(s.time)
                     .fontSize(10)
-                    .fontColor($r('app.color.text_tertiary'))
+                    .fontColor(Theme.color('text_tertiary'))
                     .fontFamily('monospace')
                 }
                 .width('100%')
@@ -278,15 +280,15 @@ export struct RbnPage {
                     .borderRadius(4)
                   Text((s.frequency / 1000).toFixed(1) + ' MHz')
                     .fontSize(11)
-                    .fontColor($r('app.color.text_secondary'))
+                    .fontColor(Theme.color('text_secondary'))
                     .fontFamily('monospace')
                   Text('by ' + s.spotter)
                     .fontSize(11)
-                    .fontColor($r('app.color.purple'))
+                    .fontColor(Theme.color('purple'))
                   if (s.spotterCountry !== '') {
                     Text(s.spotterCountry)
                       .fontSize(10)
-                      .fontColor($r('app.color.text_tertiary'))
+                      .fontColor(Theme.color('text_tertiary'))
                       .layoutWeight(1)
                       .maxLines(1)
                       .textOverflow({ overflow: TextOverflow.Ellipsis })
@@ -296,12 +298,12 @@ export struct RbnPage {
                   if (s.wpm > 0) {
                     Text(s.wpm.toString() + ' WPM')
                       .fontSize(10)
-                      .fontColor($r('app.color.text_tertiary'))
+                      .fontColor(Theme.color('text_tertiary'))
                   }
                   if (s.message !== '') {
                     Text(s.message)
                       .fontSize(10)
-                      .fontColor($r('app.color.warning'))
+                      .fontColor(Theme.color('warning'))
                       .maxLines(1)
                   }
                 }
@@ -311,26 +313,26 @@ export struct RbnPage {
               .padding(10)
               .borderRadius(8)
               .backgroundColor(s.dxCall === this.callsign.trim().toUpperCase()
-                ? $r('app.color.accent_soft') : $r('app.color.card_bg'))
-              .border({ width: 1, color: $r('app.color.border') })
+                ? Theme.color('accent_soft') : Theme.color('card_bg'))
+              .border({ width: 1, color: Theme.color('border') })
             }, (s: RbnSpot) => s.timestamp.toString() + s.dxCall)
           }
           .width('100%')
         } else {
           Column({ space: 6 }) {
             Text('🛰️ RBN 反向信标网络')
-              .fontSize(14).fontColor($r('app.color.text_secondary'))
+              .fontSize(14).fontColor(Theme.color('text_secondary'))
             Text('· 全球 CW/RTTY Skimmer 自动侦听网络')
-              .fontSize(12).fontColor($r('app.color.text_disabled'))
+              .fontSize(12).fontColor(Theme.color('text_disabled'))
             Text('· 连接后实时显示被侦听台抄收的 CQ 呼叫')
-              .fontSize(12).fontColor($r('app.color.text_disabled'))
+              .fontSize(12).fontColor(Theme.color('text_disabled'))
             Text('· 自己发 CQ 后可在此看到信号被哪些台听到（SNR/WPM）')
-              .fontSize(12).fontColor($r('app.color.text_disabled'))
+              .fontSize(12).fontColor(Theme.color('text_disabled'))
             Text('· 用于评估天线效果、发报质量与传播状况')
-              .fontSize(12).fontColor($r('app.color.text_disabled'))
+              .fontSize(12).fontColor(Theme.color('text_disabled'))
             if (!this.connected) {
               Button('🔌 连接 RBN')
-                .backgroundColor($r('app.color.accent'))
+                .backgroundColor(Theme.color('accent'))
                 .margin({ top: 6 })
                 .onClick(() => { this.doConnect(); })
             }
@@ -338,7 +340,7 @@ export struct RbnPage {
           .width('100%')
           .padding(20)
           .borderRadius(12)
-          .backgroundColor($r('app.color.card_bg'))
+          .backgroundColor(Theme.color('card_bg'))
           .alignItems(HorizontalAlign.Start)
         }
       }

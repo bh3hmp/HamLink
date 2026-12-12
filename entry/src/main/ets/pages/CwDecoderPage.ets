@@ -1,3 +1,4 @@
+import { Theme } from '../common/Theme';
 /**
  * CW 音频解码页（v0.9.0 新增，v1.1.2 多信号版）
  * 用手机麦克风采集音频，自动识别 CW 音调频率，同时解码多个不同频率的 CW 信号
@@ -13,6 +14,7 @@ import { QuickQsoSheet } from '../components/QuickQsoSheet';
 
 @Component
 export struct CwDecoderPage {
+  @StorageProp('theme_ver') themeVer: number = 0;
   @State running: boolean = false;
   @State statusText: string = '未开始';
   @State channels: CwChannelInfo[] = [];
@@ -264,45 +266,45 @@ export struct CwDecoderPage {
           Row({ space: 8 }) {
             Text(this.running ? '●' : '○')
               .fontSize(14)
-              .fontColor(this.running ? $r('app.color.success') : $r('app.color.text_tertiary'))
+              .fontColor(this.running ? Theme.color('success') : Theme.color('text_tertiary'))
             Text(this.statusText)
               .fontSize(14)
-              .fontColor($r('app.color.text_secondary'))
+              .fontColor(Theme.color('text_secondary'))
               .layoutWeight(1)
             Text('自动识别 ' + this.channels.length.toString() + ' 个信号')
               .fontSize(12)
-              .fontColor($r('app.color.accent'))
+              .fontColor(Theme.color('accent'))
           }
           .width('100%')
 
           Text('频率自动识别与跟踪（300~1300 Hz，最多同时解码 4 个 CW 信号），无需手动对频')
             .fontSize(11)
-            .fontColor($r('app.color.text_tertiary'))
+            .fontColor(Theme.color('text_tertiary'))
             .width('100%')
         }
         .width('100%')
         .padding(14)
         .borderRadius(12)
-        .backgroundColor($r('app.color.card_bg'))
+        .backgroundColor(Theme.color('card_bg'))
         .alignItems(HorizontalAlign.Start)
 
         // ===== 多频道解码 =====
         Column({ space: 8 }) {
           Row({ space: 8 }) {
             Text('📻 多信号解码')
-              .fontSize(14).fontWeight(FontWeight.Bold).fontColor($r('app.color.text_primary'))
+              .fontSize(14).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary'))
               .layoutWeight(1)
             Text('复制')
-              .fontSize(12).fontColor($r('app.color.accent'))
+              .fontSize(12).fontColor(Theme.color('accent'))
               .padding({ left: 10, right: 10, top: 4, bottom: 4 })
               .borderRadius(10)
-              .border({ width: 1, color: $r('app.color.accent') })
+              .border({ width: 1, color: Theme.color('accent') })
               .onClick(() => { this.copyDecoded(); })
             Text('清空')
-              .fontSize(12).fontColor($r('app.color.danger'))
+              .fontSize(12).fontColor(Theme.color('danger'))
               .padding({ left: 10, right: 10, top: 4, bottom: 4 })
               .borderRadius(10)
-              .border({ width: 1, color: $r('app.color.danger') })
+              .border({ width: 1, color: Theme.color('danger') })
               .onClick(() => { this.clearAll(); })
           }
           .width('100%')
@@ -310,7 +312,7 @@ export struct CwDecoderPage {
           if (this.channels.length === 0) {
             Text(this.running ? '（等待信号…自动扫描 300~1300 Hz）' : '（未开始）')
               .fontSize(15)
-              .fontColor($r('app.color.text_tertiary'))
+              .fontColor(Theme.color('text_tertiary'))
               .width('100%')
               .padding({ top: 10, bottom: 10 })
           } else {
@@ -323,33 +325,33 @@ export struct CwDecoderPage {
                         .fontSize(13)
                         .fontWeight(FontWeight.Bold)
                         .fontFamily('monospace')
-                        .fontColor($r('app.color.accent'))
+                        .fontColor(Theme.color('accent'))
                       Text(ch.wpm.toString() + ' WPM')
                         .fontSize(11)
-                        .fontColor($r('app.color.text_secondary'))
+                        .fontColor(Theme.color('text_secondary'))
                       Blank()
                       Text(ch.level.toString() + '%')
                         .fontSize(11)
-                        .fontColor($r('app.color.text_tertiary'))
+                        .fontColor(Theme.color('text_tertiary'))
                     }
                     .width('100%')
 
                     Progress({ value: ch.level, total: 100, type: ProgressType.Linear })
                       .width('100%')
-                      .color(ch.keyDown ? $r('app.color.success') : $r('app.color.accent'))
+                      .color(ch.keyDown ? Theme.color('success') : Theme.color('accent'))
 
                     Text(ch.text === '' ? '（解码中…）' : ch.text)
                       .fontSize(16)
                       .fontFamily('monospace')
-                      .fontColor(ch.text === '' ? $r('app.color.text_tertiary')
-                        : $r('app.color.accent_light2'))
+                      .fontColor(ch.text === '' ? Theme.color('text_tertiary')
+                        : Theme.color('accent_light2'))
                       .width('100%')
                       .textAlign(TextAlign.LEFT)
                   }
                   .width('100%')
                   .padding(10)
                   .borderRadius(10)
-                  .backgroundColor($r('app.color.fill_bg'))
+                  .backgroundColor(Theme.color('fill_bg'))
                   .alignItems(HorizontalAlign.Start)
                 }, (ch: CwChannelInfo) => ch.id.toString())
               }
@@ -365,43 +367,43 @@ export struct CwDecoderPage {
         .width('100%')
         .padding(14)
         .borderRadius(12)
-        .backgroundColor($r('app.color.card_bg'))
+        .backgroundColor(Theme.color('card_bg'))
         .alignItems(HorizontalAlign.Start)
 
         // ===== 开始/停止 =====
         if (this.running) {
           Button('⏹ 停止解码')
             .width('100%')
-            .backgroundColor($r('app.color.danger'))
+            .backgroundColor(Theme.color('danger'))
             .onClick(() => { this.stopDecode(); })
         } else {
           Button('🎙 开始解码')
             .width('100%')
-            .backgroundColor($r('app.color.accent'))
+            .backgroundColor(Theme.color('accent'))
             .onClick(() => { this.startDecode(); })
         }
 
         // ===== 使用说明 =====
         Column({ space: 6 }) {
           Text('💡 使用提示')
-            .fontSize(13).fontWeight(FontWeight.Bold).fontColor($r('app.color.text_secondary'))
+            .fontSize(13).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_secondary'))
           Text('· 将手机靠近电台扬声器，或用另一设备播放 CW 音频')
-            .fontSize(11).fontColor($r('app.color.text_disabled'))
+            .fontSize(11).fontColor(Theme.color('text_disabled'))
           Text('· 频率自动识别并跟踪（300~1300 Hz），无需手动对频')
-            .fontSize(11).fontColor($r('app.color.text_disabled'))
+            .fontSize(11).fontColor(Theme.color('text_disabled'))
           Text('· 可同时解码最多 4 个不同频率的 CW 信号，每个信号独立显示频率/速度/文本')
-            .fontSize(11).fontColor($r('app.color.text_disabled'))
+            .fontSize(11).fontColor(Theme.color('text_disabled'))
           Text('· 速度自适应（5~40 WPM），无需手动设定')
-            .fontSize(11).fontColor($r('app.color.text_disabled'))
+            .fontSize(11).fontColor(Theme.color('text_disabled'))
           Text('· 支持标准字符与 AR/KN/SK 等通信用语；无法识别的序列以 <..-> 显示')
-            .fontSize(11).fontColor($r('app.color.text_disabled'))
+            .fontSize(11).fontColor(Theme.color('text_disabled'))
           Text('· 可配合「摩斯电码训练器」页生成的音频进行练习')
-            .fontSize(11).fontColor($r('app.color.text_disabled'))
+            .fontSize(11).fontColor(Theme.color('text_disabled'))
         }
         .width('100%')
         .padding(14)
         .borderRadius(12)
-        .backgroundColor($r('app.color.card_bg'))
+        .backgroundColor(Theme.color('card_bg'))
         .alignItems(HorizontalAlign.Start)
       }
       .padding(16)

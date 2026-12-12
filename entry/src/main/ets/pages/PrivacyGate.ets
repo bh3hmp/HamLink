@@ -1,9 +1,11 @@
+import { Theme } from '../common/Theme';
 /**
  * 首启动隐私政策弹窗（上架合规）
  * 华为应用市场审核要求：应用首次启动需展示隐私政策，用户同意后方可使用
  */
 @Component
 export struct PrivacyGate {
+  @StorageProp('theme_ver') themeVer: number = 0;
   onAgree: () => void = () => {};
   onDecline: () => void = () => {};
 
@@ -14,17 +16,17 @@ export struct PrivacyGate {
         Text('业余无线电工具箱')
           .fontSize(22)
           .fontWeight(FontWeight.Bold)
-          .fontColor($r('app.color.text_primary'))
+          .fontColor(Theme.color('text_primary'))
         Text('HamLink')
           .fontSize(13)
-          .fontColor($r('app.color.accent'))
+          .fontColor(Theme.color('accent'))
       }
       .margin({ top: 40 })
 
       Text('隐私政策摘要')
         .fontSize(15)
         .fontWeight(FontWeight.Bold)
-        .fontColor($r('app.color.text_primary'))
+        .fontColor(Theme.color('text_primary'))
         .alignSelf(ItemAlign.Start)
 
       // ===== 政策正文 =====
@@ -51,7 +53,7 @@ export struct PrivacyGate {
       .layoutWeight(1)
       .width('100%')
       .padding(14)
-      .backgroundColor($r('app.color.card_bg'))
+      .backgroundColor(Theme.color('card_bg'))
       .borderRadius(12)
       .align(Alignment.TopStart)
       .edgeEffect(EdgeEffect.Spring)
@@ -60,14 +62,14 @@ export struct PrivacyGate {
       Row({ space: 12 }) {
         Button('不同意并退出')
           .fontSize(14)
-          .fontColor($r('app.color.text_secondary'))
-          .backgroundColor($r('app.color.card_bg'))
+          .fontColor(Theme.color('text_secondary'))
+          .backgroundColor(Theme.color('card_bg'))
           .layoutWeight(1)
           .onClick(() => { this.onDecline(); })
         Button('同意并继续')
           .fontSize(14)
           .fontWeight(FontWeight.Medium)
-          .backgroundColor($r('app.color.accent'))
+          .backgroundColor(Theme.color('accent'))
           .layoutWeight(1)
           .onClick(() => { this.onAgree(); })
       }
@@ -76,13 +78,13 @@ export struct PrivacyGate {
 
       Text('点击「同意并继续」表示您已阅读并同意上述隐私政策')
         .fontSize(11)
-        .fontColor($r('app.color.text_tertiary'))
+        .fontColor(Theme.color('text_tertiary'))
         .margin({ bottom: 12 })
     }
     .width('100%')
     .height('100%')
     .padding({ left: 20, right: 20 })
-    .backgroundColor($r('app.color.page_bg'))
+    .backgroundColor(Theme.color('page_bg'))
     .alignItems(HorizontalAlign.Center)
   }
 
@@ -92,10 +94,10 @@ export struct PrivacyGate {
       Text(title)
         .fontSize(13)
         .fontWeight(FontWeight.Bold)
-        .fontColor($r('app.color.text_primary'))
+        .fontColor(Theme.color('text_primary'))
       Text(body)
         .fontSize(12)
-        .fontColor($r('app.color.text_secondary'))
+        .fontColor(Theme.color('text_secondary'))
         .lineHeight(18)
     }
     .width('100%')

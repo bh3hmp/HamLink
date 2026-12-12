@@ -1,3 +1,4 @@
+import { Theme } from '../common/Theme';
 /**
  * SotaPotaService — SOTA/POTA/IOTA 激活管理
  * 管理户外激活记录、关联QSO、计算积分
@@ -205,10 +206,10 @@ export class SotaPotaService {
 
   /** 类型颜色 */
   static typeColor(t: ActivationType): ResourceColor {
-    if (t === 'sota') return $r('app.color.success');
-    if (t === 'pota') return $r('app.color.warning');
-    if (t === 'iota') return $r('app.color.accent_light2');
-    return $r('app.color.text_secondary');
+    if (t === 'sota') return Theme.color('success');
+    if (t === 'pota') return Theme.color('warning');
+    if (t === 'iota') return Theme.color('accent_light2');
+    return Theme.color('text_secondary');
   }
 
   /** 类型中文描述 */

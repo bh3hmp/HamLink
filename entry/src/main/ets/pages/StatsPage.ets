@@ -1,3 +1,4 @@
+import { Theme } from '../common/Theme';
 /**
  * 统计分析页（v0.4.2 优化版）
  * 使用 DbService 统一数据库服务
@@ -12,6 +13,7 @@ import { I18n } from '../common/I18n';
 
 @Component
 export struct StatsPage {
+  @StorageProp('theme_ver') themeVer: number = 0;
   @State stats: QsoStats | null = null;
   @State homeGrid: string = '';
   @State loading: boolean = true;
@@ -51,14 +53,14 @@ export struct StatsPage {
     Column() {
       Text(value)
         .fontSize(28).fontWeight(FontWeight.Bold).fontColor(color)
-      Text(title).fontSize(12).fontColor($r('app.color.text_secondary')).margin({ top: 4 })
+      Text(title).fontSize(12).fontColor(Theme.color('text_secondary')).margin({ top: 4 })
       if (sub !== '') {
-        Text(sub).fontSize(10).fontColor($r('app.color.text_secondary')).margin({ top: 2 })
+        Text(sub).fontSize(10).fontColor(Theme.color('text_secondary')).margin({ top: 2 })
       }
     }
     .layoutWeight(1)
     .padding(16)
-    .backgroundColor($r('app.color.card_bg'))
+    .backgroundColor(Theme.color('card_bg'))
     .borderRadius(12)
     .alignItems(HorizontalAlign.Center)
   }
@@ -98,12 +100,12 @@ export struct StatsPage {
         .width('100%')
 
         if (this.loading) {
-          Text('加载中…').fontSize(14).fontColor($r('app.color.text_secondary')).margin({ top: 40 })
+          Text('加载中…').fontSize(14).fontColor(Theme.color('text_secondary')).margin({ top: 40 })
         } else if (this.stats === null) {
           Column({ space: 8 }) {
             Text('📭').fontSize(48)
-            Text('暂无通联数据').fontSize(16).fontColor($r('app.color.text_secondary'))
-            Text('先在日志页录入 QSO，或从 Wavelog 同步导入').fontSize(12).fontColor($r('app.color.text_secondary'))
+            Text('暂无通联数据').fontSize(16).fontColor(Theme.color('text_secondary'))
+            Text('先在日志页录入 QSO，或从 Wavelog 同步导入').fontSize(12).fontColor(Theme.color('text_secondary'))
           }
           .width('100%')
           .margin({ top: 60 })
@@ -111,39 +113,39 @@ export struct StatsPage {
         } else {
           // 核心指标卡片
           Row({ space: 10 }) {
-            this.StatCard('总通联', this.stats.totalQso.toString(), '', $r('app.color.accent'))
-            this.StatCard('DXCC 实体', this.stats.uniqueDxccCount.toString(), `/${this.stats.uniqueCountries.length} 国家`, $r('app.color.purple'))
+            this.StatCard('总通联', this.stats.totalQso.toString(), '', Theme.color('accent'))
+            this.StatCard('DXCC 实体', this.stats.uniqueDxccCount.toString(), `/${this.stats.uniqueCountries.length} 国家`, Theme.color('purple'))
           }
           .width('100%')
 
           Row({ space: 10 }) {
-            this.StatCard('VUCC 四位网格', this.stats.uniqueGrids4.toString(), '', $r('app.color.success'))
-            this.StatCard('六位网格', this.stats.uniqueGrids6.toString(), '', $r('app.color.warning'))
+            this.StatCard('VUCC 四位网格', this.stats.uniqueGrids4.toString(), '', Theme.color('success'))
+            this.StatCard('六位网格', this.stats.uniqueGrids6.toString(), '', Theme.color('warning'))
           }
           .width('100%')
 
           // 最远通联
           if (this.stats.maxDistance !== null) {
             Column({ space: 6 }) {
-              Text('🏆 最远通联').fontSize(15).fontWeight(FontWeight.Bold).fontColor($r('app.color.text_primary'))
+              Text('🏆 最远通联').fontSize(15).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary'))
               Text(this.stats.maxDistance.callsign)
-                .fontSize(20).fontWeight(FontWeight.Bold).fontColor($r('app.color.success'))
+                .fontSize(20).fontWeight(FontWeight.Bold).fontColor(Theme.color('success'))
               Row({ space: 8 }) {
                 Text(`${this.stats.maxDistance.distanceKm} km`)
-                  .fontSize(18).fontWeight(FontWeight.Bold).fontColor($r('app.color.warning'))
+                  .fontSize(18).fontWeight(FontWeight.Bold).fontColor(Theme.color('warning'))
                 Text(`${this.stats.maxDistance.bearing}° ${this.stats.maxDistance.bearingText}`)
-                  .fontSize(14).fontColor($r('app.color.text_secondary'))
+                  .fontSize(14).fontColor(Theme.color('text_secondary'))
               }
               if (this.stats.maxDistance.grid !== '') {
                 Text(`📍 ${this.stats.maxDistance.grid} · ${this.stats.maxDistance.country}`)
-                  .fontSize(12).fontColor($r('app.color.text_secondary'))
+                  .fontSize(12).fontColor(Theme.color('text_secondary'))
               }
               Text(`${this.stats.maxDistance.band} · ${this.stats.maxDistance.mode} · ${this.stats.maxDistance.date}`)
-                .fontSize(12).fontColor($r('app.color.text_secondary'))
+                .fontSize(12).fontColor(Theme.color('text_secondary'))
             }
             .width('100%')
             .padding(16)
-            .backgroundColor($r('app.color.card_bg'))
+            .backgroundColor(Theme.color('card_bg'))
             .borderRadius(12)
             .alignItems(HorizontalAlign.Start)
           }
@@ -156,16 +158,16 @@ export struct StatsPage {
                 (item: [string, number]) => {
                   Row() {
                     Text(this.continentLabel(item[0]))
-                      .fontSize(13).fontColor($r('app.color.text_primary')).layoutWeight(1)
+                      .fontSize(13).fontColor(Theme.color('text_primary')).layoutWeight(1)
                     Text(item[1].toString())
-                      .fontSize(13).fontColor($r('app.color.text_secondary'))
+                      .fontSize(13).fontColor(Theme.color('text_secondary'))
                   }
                   .width('100%')
                 }, (item: [string, number]) => item[0])
             }
             .width('100%')
             .padding(14)
-            .backgroundColor($r('app.color.card_bg'))
+            .backgroundColor(Theme.color('card_bg'))
             .borderRadius(12)
             .alignItems(HorizontalAlign.Start)
           }
@@ -175,25 +177,25 @@ export struct StatsPage {
             Column({ space: 8 }) {
               Text('📊 频段 × 模式矩阵').fontSize(15).fontWeight(FontWeight.Bold)
               Row() {
-                Text('Band').fontSize(10).fontColor($r('app.color.text_secondary')).width('20%')
+                Text('Band').fontSize(10).fontColor(Theme.color('text_secondary')).width('20%')
                 ForEach(this.sortedModes(), (m: string) => {
-                  Text(m).fontSize(10).fontColor($r('app.color.text_secondary')).layoutWeight(1).textAlign(TextAlign.Center)
+                  Text(m).fontSize(10).fontColor(Theme.color('text_secondary')).layoutWeight(1).textAlign(TextAlign.Center)
                 }, (m: string) => m)
-                Text('合计').fontSize(10).fontColor($r('app.color.text_secondary')).width('15%').textAlign(TextAlign.Center)
+                Text('合计').fontSize(10).fontColor(Theme.color('text_secondary')).width('15%').textAlign(TextAlign.Center)
               }
               .width('100%')
               ForEach(Array.from(this.stats.bandStats.keys()).sort(), (band: string) => {
                 Row() {
-                  Text(band).fontSize(11).fontColor($r('app.color.text_primary')).width('20%')
+                  Text(band).fontSize(11).fontColor(Theme.color('text_primary')).width('20%')
                   ForEach(this.sortedModes(), (m: string) => {
                     Text(this.bandModeCount(band, m) > 0 ? this.bandModeCount(band, m).toString() : '-')
                       .fontSize(11)
-                      .fontColor(this.bandModeCount(band, m) > 0 ? $r('app.color.success') : $r('app.color.text_tertiary'))
+                      .fontColor(this.bandModeCount(band, m) > 0 ? Theme.color('success') : Theme.color('text_tertiary'))
                       .layoutWeight(1)
                       .textAlign(TextAlign.Center)
                   }, (m: string) => m)
                   Text(this.stats!.bandStats.get(band)!.toString())
-                    .fontSize(11).fontColor($r('app.color.warning')).width('15%').textAlign(TextAlign.Center)
+                    .fontSize(11).fontColor(Theme.color('warning')).width('15%').textAlign(TextAlign.Center)
                 }
                 .width('100%')
                 .padding({ top: 4, bottom: 4 })
@@ -201,7 +203,7 @@ export struct StatsPage {
             }
             .width('100%')
             .padding(14)
-            .backgroundColor($r('app.color.card_bg'))
+            .backgroundColor(Theme.color('card_bg'))
             .borderRadius(12)
             .alignItems(HorizontalAlign.Start)
           }
@@ -213,15 +215,15 @@ export struct StatsPage {
               ForEach(this.stats.topDxcc, (item: QsoAnDxccCount, idx: number) => {
                 Row() {
                   Text(`${(idx + 1).toString()}. ${item.entity.flag} ${item.entity.name}`)
-                    .fontSize(13).fontColor($r('app.color.text_primary')).layoutWeight(1)
-                  Text(`${item.count} 次`).fontSize(13).fontColor($r('app.color.purple'))
+                    .fontSize(13).fontColor(Theme.color('text_primary')).layoutWeight(1)
+                  Text(`${item.count} 次`).fontSize(13).fontColor(Theme.color('purple'))
                 }
                 .width('100%')
               }, (item: QsoAnDxccCount) => item.entity.name)
             }
             .width('100%')
             .padding(14)
-            .backgroundColor($r('app.color.card_bg'))
+            .backgroundColor(Theme.color('card_bg'))
             .borderRadius(12)
             .alignItems(HorizontalAlign.Start)
           }
@@ -233,15 +235,15 @@ export struct StatsPage {
               ForEach(this.stats.topGrids, (item: QsoAnGridCount, idx: number) => {
                 Row() {
                   Text(`${(idx + 1).toString()}. ${item.grid}`)
-                    .fontSize(13).fontColor($r('app.color.text_primary')).layoutWeight(1)
-                  Text(`${item.count} 次`).fontSize(13).fontColor($r('app.color.success'))
+                    .fontSize(13).fontColor(Theme.color('text_primary')).layoutWeight(1)
+                  Text(`${item.count} 次`).fontSize(13).fontColor(Theme.color('success'))
                 }
                 .width('100%')
               }, (item: QsoAnGridCount) => item.grid)
             }
             .width('100%')
             .padding(14)
-            .backgroundColor($r('app.color.card_bg'))
+            .backgroundColor(Theme.color('card_bg'))
             .borderRadius(12)
             .alignItems(HorizontalAlign.Start)
           }
@@ -254,15 +256,15 @@ export struct StatsPage {
                 (item: [number, number]) => {
                   Row() {
                     Text(`CQ ${this.pad2(item[0])}`)
-                      .fontSize(13).fontColor($r('app.color.text_primary')).layoutWeight(1)
-                    Text(`${item[1]} 次`).fontSize(13).fontColor($r('app.color.text_secondary'))
+                      .fontSize(13).fontColor(Theme.color('text_primary')).layoutWeight(1)
+                    Text(`${item[1]} 次`).fontSize(13).fontColor(Theme.color('text_secondary'))
                   }
                   .width('100%')
                 }, (item: [number, number]) => item[0].toString())
             }
             .width('100%')
             .padding(14)
-            .backgroundColor($r('app.color.card_bg'))
+            .backgroundColor(Theme.color('card_bg'))
             .borderRadius(12)
             .alignItems(HorizontalAlign.Start)
           }

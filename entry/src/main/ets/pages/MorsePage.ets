@@ -1,3 +1,4 @@
+import { Theme } from '../common/Theme';
 /**
  * 摩尔斯电码训练器（阶段 0 练手项目）
  * 输入文本 -> 转电码 -> 用手机喇叭播放侧音
@@ -8,6 +9,7 @@ import { I18n } from '../common/I18n';
 
 @Component
 export struct MorsePage {
+  @StorageProp('theme_ver') themeVer: number = 0;
   @State input: string = 'CQ CQ DE HAM';
   @State morse: string = '';
   @State speedWpm: number = 10;
@@ -43,7 +45,7 @@ export struct MorsePage {
         .width('100%')
 
       Row({ space: 8 }) {
-        Text('速度').fontSize(14).fontColor($r('app.color.text_secondary'))
+        Text('速度').fontSize(14).fontColor(Theme.color('text_secondary'))
         Slider({ value: this.speedWpm, min: 5, max: 25, step: 1 })
           .layoutWeight(1)
           .onChange((v: number) => {
@@ -58,7 +60,7 @@ export struct MorsePage {
         Column() {
           Text(this.morse === '' ? '（无有效内容）' : this.morse)
             .fontSize(18)
-            .fontColor($r('app.color.accent_light2'))
+            .fontColor(Theme.color('accent_light2'))
             .width('100%')
             .textAlign(TextAlign.LEFT)
         }
@@ -71,7 +73,7 @@ export struct MorsePage {
       Button(this.playing ? '播放中…' : '▶ 播放电码')
         .width('100%')
         .enabled(!this.playing)
-        .backgroundColor($r('app.color.accent'))
+        .backgroundColor(Theme.color('accent'))
         .onClick(() => {
           this.playMorse();
         })

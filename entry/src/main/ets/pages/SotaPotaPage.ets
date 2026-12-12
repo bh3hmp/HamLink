@@ -1,3 +1,4 @@
+import { Theme } from '../common/Theme';
 /**
  * SOTA/POTA/IOTA 激活管理页（v0.5.1 新增）
  * 记录户外激活、查看历史、统计积分
@@ -8,6 +9,7 @@ import { I18n } from '../common/I18n';
 
 @Component
 export struct SotaPotaPage {
+  @StorageProp('theme_ver') themeVer: number = 0;
   @State activations: Activation[] = [];
   @State stats: ActivationStats = {
     totalActivations: 0, sotaCount: 0, potaCount: 0, iotaCount: 0,
@@ -140,21 +142,21 @@ export struct SotaPotaPage {
     Scroll() {
       Column({ space: 10 }) {
         Text('户外激活管理')
-          .fontSize(11).fontColor($r('app.color.text_secondary'))
+          .fontSize(11).fontColor(Theme.color('text_secondary'))
 
         // 统计概览
         Row({ space: 8 }) {
-          this.statCard('总激活', this.stats.totalActivations.toString(), $r('app.color.text_primary'))
-          this.statCard('SOTA', this.stats.sotaCount.toString(), $r('app.color.success'))
-          this.statCard('POTA', this.stats.potaCount.toString(), $r('app.color.warning'))
-          this.statCard('IOTA', this.stats.iotaCount.toString(), $r('app.color.accent_light'))
+          this.statCard('总激活', this.stats.totalActivations.toString(), Theme.color('text_primary'))
+          this.statCard('SOTA', this.stats.sotaCount.toString(), Theme.color('success'))
+          this.statCard('POTA', this.stats.potaCount.toString(), Theme.color('warning'))
+          this.statCard('IOTA', this.stats.iotaCount.toString(), Theme.color('accent_light'))
         }
         .width('100%')
 
         Row({ space: 8 }) {
-          this.statCard('SOTA积分', this.stats.totalPoints.toString(), $r('app.color.success'))
-          this.statCard('通联数', this.stats.totalQso.toString(), $r('app.color.warning'))
-          this.statCard('独立峰/园/岛', this.stats.uniqueSummits.toString(), $r('app.color.purple'))
+          this.statCard('SOTA积分', this.stats.totalPoints.toString(), Theme.color('success'))
+          this.statCard('通联数', this.stats.totalQso.toString(), Theme.color('warning'))
+          this.statCard('独立峰/园/岛', this.stats.uniqueSummits.toString(), Theme.color('purple'))
         }
         .width('100%')
 
@@ -164,8 +166,8 @@ export struct SotaPotaPage {
             ForEach(['全部', 'SOTA', 'POTA', 'IOTA'], (label: string, idx: number) => {
               Text(label)
                 .fontSize(12)
-                .fontColor(this.filterType === idx ? '#ffffff' : $r('app.color.text_secondary'))
-                .backgroundColor(this.filterType === idx ? $r('app.color.success_strong') : $r('app.color.fill_bg'))
+                .fontColor(this.filterType === idx ? '#ffffff' : Theme.color('text_secondary'))
+                .backgroundColor(this.filterType === idx ? Theme.color('success_strong') : Theme.color('fill_bg'))
                 .padding({ top: 4, bottom: 4, left: 10, right: 10 })
                 .borderRadius(12)
                 .onClick(() => { this.filterType = idx; })
@@ -183,7 +185,7 @@ export struct SotaPotaPage {
           .width('100%')
           .height(40)
           .fontSize(14)
-          .backgroundColor($r('app.color.success_strong'))
+          .backgroundColor(Theme.color('success_strong'))
           .onClick(() => { this.openEditor(null); })
 
         // 激活列表
@@ -200,57 +202,57 @@ export struct SotaPotaPage {
                 Text(act.reference)
                   .fontSize(14)
                   .fontWeight(FontWeight.Bold)
-                  .fontColor($r('app.color.text_primary'))
+                  .fontColor(Theme.color('text_primary'))
                   .margin({ left: 8 })
                 Text(act.name)
                   .fontSize(12)
-                  .fontColor($r('app.color.text_secondary'))
+                  .fontColor(Theme.color('text_secondary'))
                   .layoutWeight(1)
                 if (act.type === 'sota' && act.points > 0) {
                   Text(act.points.toString() + '分')
                     .fontSize(11)
-                    .fontColor($r('app.color.success'))
+                    .fontColor(Theme.color('success'))
                 }
               }
               .width('100%')
 
               Row({ space: 12 }) {
                 Text(act.activationDate)
-                  .fontSize(11).fontColor($r('app.color.accent_light'))
+                  .fontSize(11).fontColor(Theme.color('accent_light'))
                   .fontFamily('monospace')
                 Text(act.qsoCount.toString() + ' QSO')
-                  .fontSize(11).fontColor($r('app.color.warning'))
+                  .fontSize(11).fontColor(Theme.color('warning'))
                 if (act.summit > 0) {
                   Text(act.summit.toString() + 'm')
-                    .fontSize(11).fontColor($r('app.color.text_secondary'))
+                    .fontSize(11).fontColor(Theme.color('text_secondary'))
                 }
                 if (act.grid !== '') {
                   Text(act.grid)
-                    .fontSize(11).fontColor($r('app.color.text_secondary'))
+                    .fontSize(11).fontColor(Theme.color('text_secondary'))
                 }
               }
               .width('100%')
 
               if (act.bands !== '' || act.modes !== '') {
                 Text((act.bands !== '' ? act.bands : '') + (act.bands !== '' && act.modes !== '' ? ' / ' : '') + (act.modes !== '' ? act.modes : ''))
-                  .fontSize(10).fontColor($r('app.color.text_tertiary'))
+                  .fontSize(10).fontColor(Theme.color('text_tertiary'))
                   .width('100%')
               }
 
               if (act.note !== '') {
                 Text(act.note)
-                  .fontSize(10).fontColor($r('app.color.text_secondary'))
+                  .fontSize(10).fontColor(Theme.color('text_secondary'))
                   .width('100%')
               }
 
               Row({ space: 8 }) {
                 Button('编辑')
                   .height(24).fontSize(10)
-                  .backgroundColor($r('app.color.border'))
+                  .backgroundColor(Theme.color('border'))
                   .onClick(() => { this.openEditor(act); })
                 Button('删除')
                   .height(24).fontSize(10)
-                  .backgroundColor($r('app.color.danger'))
+                  .backgroundColor(Theme.color('danger'))
                   .onClick(() => { this.deleteActivation(act.id); })
               }
               .width('100%')
@@ -258,14 +260,14 @@ export struct SotaPotaPage {
             }
             .width('100%')
             .padding(12)
-            .backgroundColor($r('app.color.card_bg'))
+            .backgroundColor(Theme.color('card_bg'))
             .borderRadius(10)
             .borderWidth(1)
-            .borderColor($r('app.color.border'))
+            .borderColor(Theme.color('border'))
           }, (act: Activation) => act.id.toString())
         } else {
           Text('暂无激活记录，点击「记录新激活」开始')
-            .fontSize(12).fontColor($r('app.color.text_tertiary'))
+            .fontSize(12).fontColor(Theme.color('text_tertiary'))
             .padding(16)
         }
 
@@ -273,14 +275,14 @@ export struct SotaPotaPage {
         if (this.showEditor) {
           Column({ space: 10 }) {
             Text(this.editingId > 0 ? '编辑激活' : '记录新激活')
-              .fontSize(15).fontWeight(FontWeight.Bold).fontColor($r('app.color.text_primary'))
+              .fontSize(15).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary'))
 
             // 类型选择
             Row({ space: 8 }) {
               ForEach(['SOTA', 'POTA', 'IOTA'], (label: string, idx: number) => {
                 Button(label)
                   .height(32).fontSize(12)
-                  .backgroundColor(this.editType === idx ? SotaPotaService.typeColor(['sota', 'pota', 'iota'][idx] as ActivationType) : $r('app.color.fill_bg'))
+                  .backgroundColor(this.editType === idx ? SotaPotaService.typeColor(['sota', 'pota', 'iota'][idx] as ActivationType) : Theme.color('fill_bg'))
                   .layoutWeight(1)
                   .onClick(() => { this.editType = idx; })
               }, (label: string) => label)
@@ -289,28 +291,28 @@ export struct SotaPotaPage {
 
             TextInput({ text: this.editRef, placeholder: '参考号（如 G/SP-001 / US-1234 / OC-016）' })
               .fontSize(13)
-              .backgroundColor($r('app.color.fill_bg'))
-              .fontColor($r('app.color.text_primary'))
+              .backgroundColor(Theme.color('fill_bg'))
+              .fontColor(Theme.color('text_primary'))
               .onChange((v: string) => { this.editRef = v; })
 
             TextInput({ text: this.editName, placeholder: '名称（如 Kinder Scout）' })
               .fontSize(13)
-              .backgroundColor($r('app.color.fill_bg'))
-              .fontColor($r('app.color.text_primary'))
+              .backgroundColor(Theme.color('fill_bg'))
+              .fontColor(Theme.color('text_primary'))
               .onChange((v: string) => { this.editName = v; })
 
             Row({ space: 8 }) {
               TextInput({ text: this.editAltitude, placeholder: '海拔(米)' })
                 .type(InputType.Number)
                 .fontSize(13)
-                .backgroundColor($r('app.color.fill_bg'))
-                .fontColor($r('app.color.text_primary'))
+                .backgroundColor(Theme.color('fill_bg'))
+                .fontColor(Theme.color('text_primary'))
                 .layoutWeight(1)
                 .onChange((v: string) => { this.editAltitude = v; })
               TextInput({ text: this.editDate, placeholder: '日期 YYYY-MM-DD' })
                 .fontSize(13)
-                .backgroundColor($r('app.color.fill_bg'))
-                .fontColor($r('app.color.text_primary'))
+                .backgroundColor(Theme.color('fill_bg'))
+                .fontColor(Theme.color('text_primary'))
                 .layoutWeight(1)
                 .onChange((v: string) => { this.editDate = v; })
             }
@@ -319,15 +321,15 @@ export struct SotaPotaPage {
             Row({ space: 8 }) {
               TextInput({ text: this.editGrid, placeholder: '网格(如 OM89)' })
                 .fontSize(13)
-                .backgroundColor($r('app.color.fill_bg'))
-                .fontColor($r('app.color.text_primary'))
+                .backgroundColor(Theme.color('fill_bg'))
+                .fontColor(Theme.color('text_primary'))
                 .layoutWeight(1)
                 .onChange((v: string) => { this.editGrid = v; })
               TextInput({ text: this.editQsoCount, placeholder: '通联数' })
                 .type(InputType.Number)
                 .fontSize(13)
-                .backgroundColor($r('app.color.fill_bg'))
-                .fontColor($r('app.color.text_primary'))
+                .backgroundColor(Theme.color('fill_bg'))
+                .fontColor(Theme.color('text_primary'))
                 .width(100)
                 .onChange((v: string) => { this.editQsoCount = v; })
             }
@@ -336,14 +338,14 @@ export struct SotaPotaPage {
             Row({ space: 8 }) {
               TextInput({ text: this.editBands, placeholder: '频段(如 20m,40m)' })
                 .fontSize(13)
-                .backgroundColor($r('app.color.fill_bg'))
-                .fontColor($r('app.color.text_primary'))
+                .backgroundColor(Theme.color('fill_bg'))
+                .fontColor(Theme.color('text_primary'))
                 .layoutWeight(1)
                 .onChange((v: string) => { this.editBands = v; })
               TextInput({ text: this.editModes, placeholder: '模式(如 SSB,CW)' })
                 .fontSize(13)
-                .backgroundColor($r('app.color.fill_bg'))
-                .fontColor($r('app.color.text_primary'))
+                .backgroundColor(Theme.color('fill_bg'))
+                .fontColor(Theme.color('text_primary'))
                 .layoutWeight(1)
                 .onChange((v: string) => { this.editModes = v; })
             }
@@ -351,19 +353,19 @@ export struct SotaPotaPage {
 
             TextInput({ text: this.editNote, placeholder: '备注' })
               .fontSize(13)
-              .backgroundColor($r('app.color.fill_bg'))
-              .fontColor($r('app.color.text_primary'))
+              .backgroundColor(Theme.color('fill_bg'))
+              .fontColor(Theme.color('text_primary'))
               .onChange((v: string) => { this.editNote = v; })
 
             Row({ space: 10 }) {
               Button('取消')
                 .height(36).fontSize(13)
-                .backgroundColor($r('app.color.border'))
+                .backgroundColor(Theme.color('border'))
                 .layoutWeight(1)
                 .onClick(() => { this.showEditor = false; })
               Button('保存')
                 .height(36).fontSize(13)
-                .backgroundColor($r('app.color.success_strong'))
+                .backgroundColor(Theme.color('success_strong'))
                 .layoutWeight(1)
                 .onClick(() => { this.saveActivation(); })
             }
@@ -371,19 +373,19 @@ export struct SotaPotaPage {
           }
           .width('100%')
           .padding(14)
-          .backgroundColor($r('app.color.card_bg'))
+          .backgroundColor(Theme.color('card_bg'))
           .borderRadius(12)
         }
 
         Text('💡 SOTA: Summits On The Air — 山峰激活\nPOTA: Parks On The Air — 公园激活\nIOTA: Islands On The Air — 岛屿激活')
-          .fontSize(10).fontColor($r('app.color.text_tertiary'))
+          .fontSize(10).fontColor(Theme.color('text_tertiary'))
           .padding(16)
       }
       .padding(16)
     }
     .width('100%')
     .height('100%')
-    .backgroundColor($r('app.color.page_bg'))
+    .backgroundColor(Theme.color('page_bg'))
     .scrollBar(BarState.Off)
     .edgeEffect(EdgeEffect.Spring)
   }
@@ -392,7 +394,7 @@ export struct SotaPotaPage {
   statCard(label: string, value: string, color: ResourceColor) {
     Column() {
       Text(label)
-        .fontSize(9).fontColor($r('app.color.text_tertiary'))
+        .fontSize(9).fontColor(Theme.color('text_tertiary'))
       Text(value)
         .fontSize(18).fontWeight(FontWeight.Bold)
         .fontColor(color)
@@ -400,7 +402,7 @@ export struct SotaPotaPage {
     .layoutWeight(1)
     .alignItems(HorizontalAlign.Center)
     .padding({ top: 10, bottom: 10 })
-    .backgroundColor($r('app.color.card_bg'))
+    .backgroundColor(Theme.color('card_bg'))
     .borderRadius(8)
   }
 }

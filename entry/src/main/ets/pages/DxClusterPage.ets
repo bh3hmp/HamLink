@@ -1,3 +1,4 @@
+import { Theme } from '../common/Theme';
 /**
  * DX Cluster 页面（v0.4.5 新增）
  * 实时接收全球稀有台 spot，支持频段筛选、搜索、CAT 联动设频率
@@ -14,6 +15,7 @@ const BANDS: string[] = ['ALL', '160m', '80m', '40m', '30m', '20m', '17m', '15m'
 
 @Component
 export struct DxClusterPage {
+  @StorageProp('theme_ver') themeVer: number = 0;
   @State serverIdx: number = 0;
   @State callsign: string = '';
   @State connected: boolean = false;
@@ -108,7 +110,7 @@ export struct DxClusterPage {
       '10m': '#ff7b72', '6m': '#7ee787', '2m': '#ffa657', 'Other': '#8b949e'
     };
     const v = map[band];
-    return v !== undefined ? v : $r('app.color.text_secondary');
+    return v !== undefined ? v : Theme.color('text_secondary');
   }
 
   build() {
@@ -117,7 +119,7 @@ export struct DxClusterPage {
         // ===== 连接配置 =====
         Column({ space: 8 }) {
           Text('服务器')
-            .fontSize(14).fontWeight(FontWeight.Bold).fontColor($r('app.color.text_primary'))
+            .fontSize(14).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary'))
 
           Select(DxClusterService.SERVERS.map((s: ClusterServer): SelectOption => {
             return { value: s.name };
@@ -135,24 +137,24 @@ export struct DxClusterPage {
             if (this.connected) {
               Button('断开')
                 .layoutWeight(1)
-                .backgroundColor($r('app.color.danger'))
+                .backgroundColor(Theme.color('danger'))
                 .onClick(() => { this.doDisconnect(); })
             } else {
               Button('连接')
                 .layoutWeight(1)
-                .backgroundColor($r('app.color.success_strong'))
+                .backgroundColor(Theme.color('success_strong'))
                 .onClick(() => { this.doConnect(); })
             }
           }
           .width('100%')
 
           Text(this.statusMsg)
-            .fontSize(12).fontColor(this.connected ? $r('app.color.success') : $r('app.color.text_secondary'))
+            .fontSize(12).fontColor(this.connected ? Theme.color('success') : Theme.color('text_secondary'))
         }
         .width('100%')
         .padding(14)
         .borderRadius(12)
-        .backgroundColor($r('app.color.card_bg'))
+        .backgroundColor(Theme.color('card_bg'))
         .alignItems(HorizontalAlign.Start)
 
         // ===== 筛选和搜索 =====
@@ -167,10 +169,10 @@ export struct DxClusterPage {
               ForEach(BANDS, (band: string) => {
                 Text(band)
                   .fontSize(11)
-                  .fontColor(this.filterBand === band ? '#ffffff' : $r('app.color.text_secondary'))
+                  .fontColor(this.filterBand === band ? '#ffffff' : Theme.color('text_secondary'))
                   .padding({ left: 8, right: 8, top: 4, bottom: 4 })
                   .borderRadius(6)
-                  .backgroundColor(this.filterBand === band ? $r('app.color.accent') : $r('app.color.fill_bg'))
+                  .backgroundColor(this.filterBand === band ? Theme.color('accent') : Theme.color('fill_bg'))
                   .margin({ right: 4 })
                   .onClick(() => { this.filterBand = band; })
               }, (band: string) => band)
@@ -179,19 +181,19 @@ export struct DxClusterPage {
           }
           .width('100%')
           .padding(12)
-          .backgroundColor($r('app.color.card_bg'))
+          .backgroundColor(Theme.color('card_bg'))
           .borderRadius(10)
 
           // ===== Spot 列表 =====
           if (this.getFilteredSpots().length === 0) {
             Text('暂无 spot 数据，等待接收中…')
-              .fontSize(13).fontColor($r('app.color.text_secondary'))
+              .fontSize(13).fontColor(Theme.color('text_secondary'))
               .width('100%')
               .textAlign(TextAlign.Center)
               .padding(20)
           } else {
             Text(`共 ${this.getFilteredSpots().length.toString()} 条 spot`)
-              .fontSize(12).fontColor($r('app.color.text_secondary'))
+              .fontSize(12).fontColor(Theme.color('text_secondary'))
 
             ForEach(this.getFilteredSpots(), (spot: DxSpot) => {
               Row({ space: 8 }) {
@@ -200,7 +202,7 @@ export struct DxClusterPage {
                   Text((spot.frequency / 1000).toFixed(3))
                     .fontSize(14).fontWeight(FontWeight.Bold).fontColor(this.bandColor(spot.band))
                   Text(spot.band)
-                    .fontSize(9).fontColor($r('app.color.text_tertiary'))
+                    .fontSize(9).fontColor(Theme.color('text_tertiary'))
                 }
                 .width(70)
                 .alignItems(HorizontalAlign.Center)
@@ -209,19 +211,19 @@ export struct DxClusterPage {
                 Column({ space: 2 }) {
                   Row({ space: 6 }) {
                     Text(spot.dxCall)
-                      .fontSize(15).fontWeight(FontWeight.Bold).fontColor($r('app.color.text_primary'))
+                      .fontSize(15).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary'))
                     if (spot.continent !== '') {
                       Text(spot.continent)
-                        .fontSize(9).fontColor($r('app.color.purple'))
+                        .fontSize(9).fontColor(Theme.color('purple'))
                     }
                   }
                   if (spot.country !== '') {
                     Text(spot.country)
-                      .fontSize(11).fontColor($r('app.color.text_secondary'))
+                      .fontSize(11).fontColor(Theme.color('text_secondary'))
                   }
                   if (spot.comment !== '') {
                     Text(spot.comment)
-                      .fontSize(10).fontColor($r('app.color.text_disabled'))
+                      .fontSize(10).fontColor(Theme.color('text_disabled'))
                   }
                 }
                 .layoutWeight(1)
@@ -230,10 +232,10 @@ export struct DxClusterPage {
                 // 时间和操作
                 Column() {
                   Text(spot.time)
-                    .fontSize(10).fontColor($r('app.color.text_tertiary'))
+                    .fontSize(10).fontColor(Theme.color('text_tertiary'))
                   if (this.radioConnected) {
                     Text('→设频')
-                      .fontSize(9).fontColor($r('app.color.accent'))
+                      .fontSize(9).fontColor(Theme.color('accent'))
                   }
                 }
                 .width(50)
@@ -242,7 +244,7 @@ export struct DxClusterPage {
               .width('100%')
               .padding(10)
               .borderRadius(8)
-              .backgroundColor($r('app.color.page_bg'))
+              .backgroundColor(Theme.color('page_bg'))
               .onClick(() => { this.onSpotClick(spot); })
             }, (spot: DxSpot) => spot.dxCall + spot.frequency.toString() + spot.timestamp.toString())
           }
@@ -252,22 +254,22 @@ export struct DxClusterPage {
         if (!this.connected) {
           Column({ space: 6 }) {
             Text('📡 DX Cluster 使用说明')
-              .fontSize(14).fontWeight(FontWeight.Bold).fontColor($r('app.color.text_primary'))
+              .fontSize(14).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary'))
             Text('· 选择服务器并输入呼号，点击连接')
-              .fontSize(12).fontColor($r('app.color.text_secondary'))
+              .fontSize(12).fontColor(Theme.color('text_secondary'))
             Text('· 连接后自动接收全球火腿发布的 spot')
-              .fontSize(12).fontColor($r('app.color.text_secondary'))
+              .fontSize(12).fontColor(Theme.color('text_secondary'))
             Text('· 按频段筛选或搜索特定呼号/国家')
-              .fontSize(12).fontColor($r('app.color.text_secondary'))
+              .fontSize(12).fontColor(Theme.color('text_secondary'))
             Text('· 点击 spot 可查看详情或设电台频率（需先连接电台）')
-              .fontSize(12).fontColor($r('app.color.text_secondary'))
+              .fontSize(12).fontColor(Theme.color('text_secondary'))
             Text('· 蓝色频率 = 20m，绿色 = 40m，黄色 = 80m 等')
-              .fontSize(12).fontColor($r('app.color.text_secondary'))
+              .fontSize(12).fontColor(Theme.color('text_secondary'))
           }
           .width('100%')
           .padding(16)
           .borderRadius(12)
-          .backgroundColor($r('app.color.card_bg'))
+          .backgroundColor(Theme.color('card_bg'))
           .alignItems(HorizontalAlign.Start)
         }
       }

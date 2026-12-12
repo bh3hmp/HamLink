@@ -1,3 +1,4 @@
+import { Theme } from '../common/Theme';
 /**
  * Ft8MessageParser — FT8 报文解析器
  * 从 FT8 解码文本中提取呼号、网格、信号报告、消息类型
@@ -234,18 +235,18 @@ export class Ft8MessageParser {
 
   /** 获取类型颜色 */
   static typeColor(type: string): ResourceColor {
-    const map: Record<string, Resource> = {
-      'cq': $r('app.color.success'),
-      'cq_dx': $r('app.color.danger'),
-      'call': $r('app.color.accent'),
-      'report': $r('app.color.warning'),
-      'r_report': $r('app.color.purple'),
-      'rr73': $r('app.color.success'),
-      'signoff': $r('app.color.text_secondary'),
-      'free': $r('app.color.text_secondary'),
-      'unknown': $r('app.color.text_secondary')
+    const map: Record<string, ResourceColor> = {
+      'cq': Theme.color('success'),
+      'cq_dx': Theme.color('danger'),
+      'call': Theme.color('accent'),
+      'report': Theme.color('warning'),
+      'r_report': Theme.color('purple'),
+      'rr73': Theme.color('success'),
+      'signoff': Theme.color('text_secondary'),
+      'free': Theme.color('text_secondary'),
+      'unknown': Theme.color('text_secondary')
     };
-    return map[type] || $r('app.color.text_secondary');
+    return map[type] || Theme.color('text_secondary');
   }
 
   /** 检查报文是否值得存为 QSO（有呼号且有网格或信号报告） */

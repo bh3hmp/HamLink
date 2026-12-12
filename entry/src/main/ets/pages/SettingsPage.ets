@@ -1,3 +1,4 @@
+import { Theme, ThemeOption } from '../common/Theme';
 /**
  * 设置页（v0.4.2 新增）
  * 统一管理本台信息、数据备份/恢复、语言切换、关于
@@ -16,6 +17,7 @@ import { ExperimentFlags } from '../common/ExperimentFlags';
 
 @Component
 export struct SettingsPage {
+  @StorageProp('theme_ver') themeVer: number = 0;
   @State homeCallsign: string = '';
   @State homeGrid: string = '';
   @State dxccInfo: string = '';
@@ -66,13 +68,58 @@ export struct SettingsPage {
     this.getUIContext().getPromptAction().showToast({ message: I18n.t('set.saved') });
   }
 
+  private pickTheme(id: string): void {
+    const ctx = this.getUIContext().getHostContext() as common.UIAbilityContext;
+    Theme.setTheme(id, ctx);
+  }
+
   build() {
     Scroll() {
       Column({ space: 14 }) {
+        // ===== 主题 =====
+        Column({ space: 10 }) {
+          Text('主题')
+            .fontSize(15).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary'))
+          Scroll() {
+            Row({ space: 10 }) {
+              ForEach(Theme.OPTIONS, (opt: ThemeOption) => {
+                Column({ space: 6 }) {
+                  Row()
+                    .width(34).height(34)
+                    .borderRadius(17)
+                    .backgroundColor(opt.accent)
+                  Text(opt.name)
+                    .fontSize(11)
+                    .fontColor(Theme.current() === opt.id
+                      ? Theme.color('accent') : Theme.color('text_secondary'))
+                }
+                .padding({ left: 12, right: 12, top: 10, bottom: 10 })
+                .borderRadius(12)
+                .backgroundColor(Theme.color('fill_bg'))
+                .border({
+                  width: Theme.current() === opt.id ? 2 : 1,
+                  color: Theme.current() === opt.id ? opt.accent : Theme.color('border')
+                })
+                .onClick(() => { this.pickTheme(opt.id); })
+              }, (opt: ThemeOption) => opt.id)
+            }
+          }
+          .width('100%')
+          .scrollable(ScrollDirection.Horizontal)
+          .scrollBar(BarState.Off)
+          .edgeEffect(EdgeEffect.Spring)
+          .align(Alignment.Start)
+        }
+        .width('100%')
+        .padding(14)
+        .borderRadius(12)
+        .backgroundColor(Theme.color('card_bg'))
+        .alignItems(HorizontalAlign.Start)
+
         // ===== 本台信息 =====
         Column({ space: 10 }) {
           Text(I18n.t('set.station'))
-            .fontSize(15).fontWeight(FontWeight.Bold).fontColor($r('app.color.text_primary'))
+            .fontSize(15).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary'))
 
           TextInput({ text: this.homeCallsign, placeholder: I18n.t('set.callsign_ph') })
             .onChange((v: string) => {
@@ -82,7 +129,7 @@ export struct SettingsPage {
             .width('100%')
 
           if (this.dxccInfo !== '') {
-            Text(this.dxccInfo).fontSize(12).fontColor($r('app.color.success')).width('100%')
+            Text(this.dxccInfo).fontSize(12).fontColor(Theme.color('success')).width('100%')
           }
 
           TextInput({ text: this.homeGrid, placeholder: I18n.t('set.grid_ph') })
@@ -91,10 +138,10 @@ export struct SettingsPage {
 
           Row({ space: 8 }) {
             Text(I18n.t('set.locate_hint'))
-              .fontSize(11).fontColor($r('app.color.text_secondary')).layoutWeight(1)
+              .fontSize(11).fontColor(Theme.color('text_secondary')).layoutWeight(1)
             Button(I18n.t('common.save'))
               .height(32)
-              .backgroundColor($r('app.color.accent'))
+              .backgroundColor(Theme.color('accent'))
               .onClick(() => { this.saveSettings(); })
           }
           .width('100%')
@@ -102,17 +149,17 @@ export struct SettingsPage {
         .width('100%')
         .padding(14)
         .borderRadius(12)
-        .backgroundColor($r('app.color.card_bg'))
+        .backgroundColor(Theme.color('card_bg'))
         .alignItems(HorizontalAlign.Start)
 
         // ===== 数据管理 =====
         Column({ space: 8 }) {
           Text(I18n.t('set.data'))
-            .fontSize(15).fontWeight(FontWeight.Bold).fontColor($r('app.color.text_primary'))
+            .fontSize(15).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary'))
 
           Row({ space: 8 }) {
             Text(I18n.t('set.backup_row'))
-              .fontSize(13).fontColor($r('app.color.text_primary')).layoutWeight(1)
+              .fontSize(13).fontColor(Theme.color('text_primary')).layoutWeight(1)
             Button(I18n.t('set.export_adif'))
               .height(32).fontSize(11)
               .onClick(() => { this.exportBackup(); })
@@ -120,27 +167,27 @@ export struct SettingsPage {
           .width('100%')
 
           Text(I18n.t('set.backup_hint'))
-            .fontSize(11).fontColor($r('app.color.text_secondary'))
+            .fontSize(11).fontColor(Theme.color('text_secondary'))
         }
         .width('100%')
         .padding(14)
         .borderRadius(12)
-        .backgroundColor($r('app.color.card_bg'))
+        .backgroundColor(Theme.color('card_bg'))
         .alignItems(HorizontalAlign.Start)
 
         // ===== 语言设置 =====
         Column({ space: 8 }) {
           Text(I18n.t('set.lang_title'))
-            .fontSize(15).fontWeight(FontWeight.Bold).fontColor($r('app.color.text_primary'))
+            .fontSize(15).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary'))
 
           Row({ space: 12 }) {
             Button('中文')
               .height(32).fontSize(12)
-              .backgroundColor(I18n.isZh() ? $r('app.color.accent') : $r('app.color.fill_bg'))
+              .backgroundColor(I18n.isZh() ? Theme.color('accent') : Theme.color('fill_bg'))
               .onClick(() => { this.switchLang(true); })
             Button('English')
               .height(32).fontSize(12)
-              .backgroundColor(!I18n.isZh() ? $r('app.color.accent') : $r('app.color.fill_bg'))
+              .backgroundColor(!I18n.isZh() ? Theme.color('accent') : Theme.color('fill_bg'))
               .onClick(() => { this.switchLang(false); })
           }
           .width('100%')
@@ -148,20 +195,20 @@ export struct SettingsPage {
         .width('100%')
         .padding(14)
         .borderRadius(12)
-        .backgroundColor($r('app.color.card_bg'))
+        .backgroundColor(Theme.color('card_bg'))
         .alignItems(HorizontalAlign.Start)
 
         // ===== 实验功能 =====
         Column({ space: 8 }) {
           Text(I18n.t('set.exp_title'))
-            .fontSize(15).fontWeight(FontWeight.Bold).fontColor($r('app.color.text_primary'))
+            .fontSize(15).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary'))
 
           Row({ space: 10 }) {
             Column({ space: 2 }) {
               Text(I18n.t('set.exp_cat'))
-                .fontSize(13).fontColor($r('app.color.text_primary'))
+                .fontSize(13).fontColor(Theme.color('text_primary'))
               Text(I18n.t('set.exp_cat_hint'))
-                .fontSize(11).fontColor($r('app.color.text_secondary'))
+                .fontSize(11).fontColor(Theme.color('text_secondary'))
             }
             .alignItems(HorizontalAlign.Start)
             .layoutWeight(1)
@@ -174,29 +221,29 @@ export struct SettingsPage {
         .width('100%')
         .padding(14)
         .borderRadius(12)
-        .backgroundColor($r('app.color.card_bg'))
+        .backgroundColor(Theme.color('card_bg'))
         .alignItems(HorizontalAlign.Start)
 
         // ===== 同步状态 =====
         Column({ space: 8 }) {
           Text(I18n.t('set.sync_status'))
-            .fontSize(15).fontWeight(FontWeight.Bold).fontColor($r('app.color.text_primary'))
+            .fontSize(15).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary'))
           Text(I18n.t('set.sync_hint1'))
-            .fontSize(12).fontColor($r('app.color.text_secondary'))
+            .fontSize(12).fontColor(Theme.color('text_secondary'))
           Text(I18n.t('set.sync_hint2'))
-            .fontSize(12).fontColor($r('app.color.text_secondary'))
+            .fontSize(12).fontColor(Theme.color('text_secondary'))
         }
         .width('100%')
         .padding(14)
         .borderRadius(12)
-        .backgroundColor($r('app.color.card_bg'))
+        .backgroundColor(Theme.color('card_bg'))
         .alignItems(HorizontalAlign.Start)
 
         // ===== 关于 =====
         Column({ space: 8 }) {
           Row() {
             Text(I18n.t('settings.about'))
-              .fontSize(15).fontWeight(FontWeight.Bold).fontColor($r('app.color.text_primary'))
+              .fontSize(15).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary'))
               .layoutWeight(1)
             Button(this.showAbout ? I18n.t('set.collapse') : I18n.t('set.expand'))
               .height(28).fontSize(11)
@@ -207,18 +254,18 @@ export struct SettingsPage {
           if (this.showAbout) {
             Column({ space: 4 }) {
               Text(I18n.t('home.app_name') + ' v1.0.0')
-                .fontSize(14).fontWeight(FontWeight.Bold).fontColor($r('app.color.text_primary'))
-              Text(I18n.t('set.tagline')).fontSize(12).fontColor($r('app.color.text_secondary'))
+                .fontSize(14).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary'))
+              Text(I18n.t('set.tagline')).fontSize(12).fontColor(Theme.color('text_secondary'))
               Text('').fontSize(10)
               Text(I18n.t('set.features'))
-                .fontSize(11).fontColor($r('app.color.text_secondary'))
+                .fontSize(11).fontColor(Theme.color('text_secondary'))
               Text('').fontSize(10)
               Text(I18n.t('set.about_engine'))
-                .fontSize(11).fontColor($r('app.color.text_secondary'))
+                .fontSize(11).fontColor(Theme.color('text_secondary'))
               Text(I18n.t('set.about_lotw'))
-                .fontSize(11).fontColor($r('app.color.text_secondary'))
+                .fontSize(11).fontColor(Theme.color('text_secondary'))
               Text(I18n.t('set.about_sources'))
-                .fontSize(11).fontColor($r('app.color.text_secondary'))
+                .fontSize(11).fontColor(Theme.color('text_secondary'))
             }
             .width('100%')
             .alignItems(HorizontalAlign.Start)
@@ -227,7 +274,7 @@ export struct SettingsPage {
         .width('100%')
         .padding(14)
         .borderRadius(12)
-        .backgroundColor($r('app.color.card_bg'))
+        .backgroundColor(Theme.color('card_bg'))
         .alignItems(HorizontalAlign.Start)
       }
       .padding(16)

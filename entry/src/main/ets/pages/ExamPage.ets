@@ -1,3 +1,4 @@
+import { Theme } from '../common/Theme';
 /**
  * HamCQ 验证考试练习页（v0.7.0 新增）
  * CRAC《业余无线电台操作技术能力验证题库（2025年版）》
@@ -38,6 +39,7 @@ interface ModeCardData {
 
 @Component
 export struct ExamPage {
+  @StorageProp('theme_ver') themeVer: number = 0;
   @State view: string = 'home';
   @State cls: string = 'A';
   @State mode: string = MODE_PRACTICE;
@@ -126,7 +128,7 @@ export struct ExamPage {
       },
       secondaryButton: {
         value: '清空',
-        fontColor: $r('app.color.danger'),
+        fontColor: Theme.color('danger'),
         action: (): void => {
           this.doClearWrong();
         }
@@ -469,15 +471,15 @@ export struct ExamPage {
       Text(this.optionLetter(i))
         .fontSize(13)
         .fontWeight(FontWeight.Bold)
-        .fontColor(this.optionState(i, q) === 0 ? $r('app.color.text_secondary') : '#ffffff')
-        .backgroundColor(this.optionState(i, q) === 0 ? $r('app.color.fill_bg') : $r('app.color.accent'))
+        .fontColor(this.optionState(i, q) === 0 ? Theme.color('text_secondary') : '#ffffff')
+        .backgroundColor(this.optionState(i, q) === 0 ? Theme.color('fill_bg') : Theme.color('accent'))
         .width(24)
         .height(24)
         .textAlign(TextAlign.Center)
         .borderRadius(12)
       Text(q.options[i])
         .fontSize(14)
-        .fontColor($r('app.color.text_primary'))
+        .fontColor(Theme.color('text_primary'))
         .layoutWeight(1)
         .margin({ left: 10 })
     }
@@ -485,16 +487,16 @@ export struct ExamPage {
     .padding(12)
     .borderRadius(10)
     .backgroundColor(
-      this.optionState(i, q) === 2 ? $r('app.color.success_soft') :
-        this.optionState(i, q) === 3 ? $r('app.color.danger_soft') :
-          this.optionState(i, q) === 1 ? $r('app.color.accent_soft') : $r('app.color.card_bg')
+      this.optionState(i, q) === 2 ? Theme.color('success_soft') :
+        this.optionState(i, q) === 3 ? Theme.color('danger_soft') :
+          this.optionState(i, q) === 1 ? Theme.color('accent_soft') : Theme.color('card_bg')
     )
     .border({
       width: this.optionState(i, q) === 0 ? 1 : 1.5,
       color:
-        this.optionState(i, q) === 2 ? $r('app.color.success') :
-          this.optionState(i, q) === 3 ? $r('app.color.danger') :
-            this.optionState(i, q) === 1 ? $r('app.color.accent') : $r('app.color.border')
+        this.optionState(i, q) === 2 ? Theme.color('success') :
+          this.optionState(i, q) === 3 ? Theme.color('danger') :
+            this.optionState(i, q) === 1 ? Theme.color('accent') : Theme.color('border')
     })
     .margin({ bottom: 8 })
     .onClick(() => {
@@ -509,11 +511,11 @@ export struct ExamPage {
         Text('业余无线电台操作技术能力验证')
           .fontSize(18)
           .fontWeight(FontWeight.Bold)
-          .fontColor($r('app.color.text_primary'))
+          .fontColor(Theme.color('text_primary'))
           .margin({ top: 12, bottom: 4 })
         Text('题库：CRAC 2025 年版 · HamCQ 社区开源维护')
           .fontSize(11)
-          .fontColor($r('app.color.text_tertiary'))
+          .fontColor(Theme.color('text_tertiary'))
           .margin({ bottom: 16 })
 
         // 类别选择
@@ -523,24 +525,24 @@ export struct ExamPage {
               Text(r.cls + ' 类')
                 .fontSize(16)
                 .fontWeight(FontWeight.Bold)
-                .fontColor(this.cls === r.cls ? '#ffffff' : $r('app.color.text_primary'))
+                .fontColor(this.cls === r.cls ? '#ffffff' : Theme.color('text_primary'))
               Text('卷面 ' + r.examCount + ' 题')
                 .fontSize(10)
-                .fontColor(this.cls === r.cls ? '#ffffff' : $r('app.color.text_secondary'))
+                .fontColor(this.cls === r.cls ? '#ffffff' : Theme.color('text_secondary'))
               Text('及格 ' + r.passCount + ' 题')
                 .fontSize(10)
-                .fontColor(this.cls === r.cls ? '#ffffff' : $r('app.color.text_tertiary'))
+                .fontColor(this.cls === r.cls ? '#ffffff' : Theme.color('text_tertiary'))
               Text('错题 ' + this.wrongCountOf(r.cls).toString())
                 .fontSize(10)
-                .fontColor(this.cls === r.cls ? $r('app.color.accent_soft') : $r('app.color.warning'))
+                .fontColor(this.cls === r.cls ? Theme.color('accent_soft') : Theme.color('warning'))
             }
             .layoutWeight(1)
             .padding({ top: 12, bottom: 10 })
             .borderRadius(12)
-            .backgroundColor(this.cls === r.cls ? $r('app.color.accent') : $r('app.color.card_bg'))
+            .backgroundColor(this.cls === r.cls ? Theme.color('accent') : Theme.color('card_bg'))
             .border({
               width: 1,
-              color: this.cls === r.cls ? $r('app.color.accent') : $r('app.color.border')
+              color: this.cls === r.cls ? Theme.color('accent') : Theme.color('border')
             })
             .onClick(() => {
               this.cls = r.cls;
@@ -553,7 +555,7 @@ export struct ExamPage {
         if (this.errorMsg !== '') {
           Text(this.errorMsg)
             .fontSize(12)
-            .fontColor($r('app.color.danger'))
+            .fontColor(Theme.color('danger'))
             .margin({ bottom: 10 })
         }
 
@@ -565,7 +567,7 @@ export struct ExamPage {
           if (this.wrongCountOf(this.cls) > 0) {
             Text('🗑️ 清空本类错题本')
               .fontSize(12)
-              .fontColor($r('app.color.danger'))
+              .fontColor(Theme.color('danger'))
               .padding({ top: 4, bottom: 4 })
               .onClick(() => {
                 this.confirmClearWrong();
@@ -581,29 +583,29 @@ export struct ExamPage {
             Text('最近记录')
               .fontSize(14)
               .fontWeight(FontWeight.Bold)
-              .fontColor($r('app.color.text_primary'))
+              .fontColor(Theme.color('text_primary'))
               .margin({ bottom: 8 })
             ForEach(this.history.slice(0, 5), (rec: ExamHistoryRecord) => {
               Row() {
                 Text(rec.cls + '类')
                   .fontSize(12)
                   .fontWeight(FontWeight.Medium)
-                  .fontColor($r('app.color.accent'))
-                  .backgroundColor($r('app.color.accent_soft'))
+                  .fontColor(Theme.color('accent'))
+                  .backgroundColor(Theme.color('accent_soft'))
                   .padding({ left: 6, right: 6, top: 2, bottom: 2 })
                   .borderRadius(4)
                 Text(this.modeLabel(rec.mode))
                   .fontSize(12)
-                  .fontColor($r('app.color.text_secondary'))
+                  .fontColor(Theme.color('text_secondary'))
                   .margin({ left: 8 })
                 Blank()
                 Text(rec.correct + '/' + rec.total)
                   .fontSize(12)
                   .fontWeight(FontWeight.Bold)
-                  .fontColor(rec.passed ? $r('app.color.success') : $r('app.color.danger'))
+                  .fontColor(rec.passed ? Theme.color('success') : Theme.color('danger'))
                 Text(rec.date)
                   .fontSize(10)
-                  .fontColor($r('app.color.text_tertiary'))
+                  .fontColor(Theme.color('text_tertiary'))
                   .margin({ left: 8 })
               }
               .width('100%')
@@ -613,8 +615,8 @@ export struct ExamPage {
           .width('100%')
           .padding(12)
           .borderRadius(12)
-          .backgroundColor($r('app.color.card_bg'))
-          .border({ width: 1, color: $r('app.color.border') })
+          .backgroundColor(Theme.color('card_bg'))
+          .border({ width: 1, color: Theme.color('border') })
           .margin({ bottom: 16 })
         }
 
@@ -623,26 +625,26 @@ export struct ExamPage {
           Text('题库来源')
             .fontSize(12)
             .fontWeight(FontWeight.Bold)
-            .fontColor($r('app.color.text_secondary'))
+            .fontColor(Theme.color('text_secondary'))
           Text('《业余无线电台操作技术能力验证题库（2025年版）》')
             .fontSize(10)
-            .fontColor($r('app.color.text_tertiary'))
+            .fontColor(Theme.color('text_tertiary'))
           Text('github.com/HamCQ/Exam · WTFPL 开源题库项目')
             .fontSize(10)
-            .fontColor($r('app.color.text_tertiary'))
+            .fontColor(Theme.color('text_tertiary'))
         }
         .width('100%')
         .padding(12)
         .borderRadius(12)
-        .backgroundColor($r('app.color.card_bg'))
-        .border({ width: 1, color: $r('app.color.border') })
+        .backgroundColor(Theme.color('card_bg'))
+        .border({ width: 1, color: Theme.color('border') })
         .alignItems(HorizontalAlign.Center)
       }
       .padding({ left: 16, right: 16, bottom: 24 })
     }
     .width('100%')
     .height('100%')
-    .backgroundColor($r('app.color.page_bg'))
+    .backgroundColor(Theme.color('page_bg'))
     .scrollBar(BarState.Off)
     .edgeEffect(EdgeEffect.Spring)
   }
@@ -657,22 +659,22 @@ export struct ExamPage {
         Text(data.title)
           .fontSize(15)
           .fontWeight(FontWeight.Bold)
-          .fontColor($r('app.color.text_primary'))
+          .fontColor(Theme.color('text_primary'))
         Text(data.desc)
           .fontSize(11)
-          .fontColor($r('app.color.text_secondary'))
+          .fontColor(Theme.color('text_secondary'))
       }
       .alignItems(HorizontalAlign.Start)
       .layoutWeight(1)
       Text('开始 ›')
         .fontSize(12)
-        .fontColor($r('app.color.accent'))
+        .fontColor(Theme.color('accent'))
     }
     .width('100%')
     .padding(14)
     .borderRadius(12)
-    .backgroundColor($r('app.color.card_bg'))
-    .border({ width: 1, color: $r('app.color.border') })
+    .backgroundColor(Theme.color('card_bg'))
+    .border({ width: 1, color: Theme.color('border') })
     .onClick(() => {
       this.startSession(this.cls, data.mode);
     })
@@ -685,21 +687,21 @@ export struct ExamPage {
       Row({ space: 6 }) {
         Text(this.safeQuestion().category)
           .fontSize(10)
-          .fontColor($r('app.color.accent'))
-          .backgroundColor($r('app.color.accent_soft'))
+          .fontColor(Theme.color('accent'))
+          .backgroundColor(Theme.color('accent_soft'))
           .padding({ left: 6, right: 6, top: 2, bottom: 2 })
           .borderRadius(4)
         if (this.safeQuestion().isMulti) {
           Text('多选')
             .fontSize(10)
-            .fontColor($r('app.color.warning'))
-            .backgroundColor($r('app.color.warning_soft'))
+            .fontColor(Theme.color('warning'))
+            .backgroundColor(Theme.color('warning_soft'))
             .padding({ left: 6, right: 6, top: 2, bottom: 2 })
             .borderRadius(4)
         }
         Text(this.safeQuestion().id)
           .fontSize(10)
-          .fontColor($r('app.color.text_tertiary'))
+          .fontColor(Theme.color('text_tertiary'))
       }
       .width('100%')
       .margin({ bottom: 8 })
@@ -707,7 +709,7 @@ export struct ExamPage {
       Text(this.safeQuestion().question)
         .fontSize(16)
         .fontWeight(FontWeight.Medium)
-        .fontColor($r('app.color.text_primary'))
+        .fontColor(Theme.color('text_primary'))
         .width('100%')
         .margin({ bottom: 14 })
 
@@ -720,7 +722,7 @@ export struct ExamPage {
         Button('确认答案')
           .fontSize(14)
           .fontWeight(FontWeight.Medium)
-          .backgroundColor(this.selected.length > 0 ? $r('app.color.accent') : $r('app.color.text_disabled'))
+          .backgroundColor(this.selected.length > 0 ? Theme.color('accent') : Theme.color('text_disabled'))
           .fontColor('#ffffff')
           .width('100%')
           .margin({ top: 4 })
@@ -736,11 +738,11 @@ export struct ExamPage {
           Text(this.isCorrectAnswer(this.selected, this.safeQuestion()) ? '✓ 回答正确' : '✗ 回答错误')
             .fontSize(13)
             .fontWeight(FontWeight.Bold)
-            .fontColor(this.isCorrectAnswer(this.selected, this.safeQuestion()) ? $r('app.color.success') : $r('app.color.danger'))
+            .fontColor(this.isCorrectAnswer(this.selected, this.safeQuestion()) ? Theme.color('success') : Theme.color('danger'))
           if (this.safeQuestion().isMulti) {
             Text('正确答案：' + this.lettersOf(this.safeQuestion().answerIdx))
               .fontSize(12)
-              .fontColor($r('app.color.text_secondary'))
+              .fontColor(Theme.color('text_secondary'))
           }
         }
         .width('100%')
@@ -750,8 +752,8 @@ export struct ExamPage {
     .width('100%')
     .padding(14)
     .borderRadius(14)
-    .backgroundColor($r('app.color.card_bg'))
-    .border({ width: 1, color: $r('app.color.border') })
+    .backgroundColor(Theme.color('card_bg'))
+    .border({ width: 1, color: Theme.color('border') })
   }
 
   @Builder
@@ -761,26 +763,26 @@ export struct ExamPage {
       Row() {
         Text('‹ 退出')
           .fontSize(13)
-          .fontColor($r('app.color.text_secondary'))
+          .fontColor(Theme.color('text_secondary'))
           .onClick(() => {
             this.confirmQuit();
           })
         Blank()
         Text(this.cls + '类 · ' + this.modeLabel(this.mode))
           .fontSize(11)
-          .fontColor($r('app.color.text_secondary'))
+          .fontColor(Theme.color('text_secondary'))
         Blank()
         if (this.mode === MODE_EXAM) {
           Text(this.formatElapsed())
             .fontSize(13)
             .fontWeight(FontWeight.Bold)
-            .fontColor($r('app.color.text_primary'))
+            .fontColor(Theme.color('text_primary'))
             .fontFamily('monospace')
         } else {
           Text('✓ ' + this.correctCount + ' / ' + this.answeredCount)
             .fontSize(12)
             .fontWeight(FontWeight.Bold)
-            .fontColor($r('app.color.success'))
+            .fontColor(Theme.color('success'))
         }
       }
       .width('100%')
@@ -791,13 +793,13 @@ export struct ExamPage {
         value: this.mode === MODE_EXAM ? this.answeredExamCount() : this.idx + 1,
         total: this.session.length
       })
-        .color($r('app.color.accent'))
+        .color(Theme.color('accent'))
         .height(4)
         .margin({ left: 16, right: 16, bottom: 4 })
 
       Text((this.idx + 1).toString() + ' / ' + this.session.length.toString())
         .fontSize(10)
-        .fontColor($r('app.color.text_tertiary'))
+        .fontColor(Theme.color('text_tertiary'))
         .margin({ bottom: 8 })
 
       Scroll() {
@@ -818,8 +820,8 @@ export struct ExamPage {
         if (this.mode === MODE_EXAM) {
           Button('上一题')
             .fontSize(14)
-            .backgroundColor($r('app.color.fill_bg'))
-            .fontColor($r('app.color.text_secondary'))
+            .backgroundColor(Theme.color('fill_bg'))
+            .fontColor(Theme.color('text_secondary'))
             .layoutWeight(1)
             .enabled(this.idx > 0)
             .onClick(() => {
@@ -830,7 +832,7 @@ export struct ExamPage {
           Button(this.mode === MODE_EXAM ? '交卷' : '完成练习')
             .fontSize(14)
             .fontWeight(FontWeight.Medium)
-            .backgroundColor(this.mode === MODE_EXAM ? $r('app.color.success_strong') : $r('app.color.accent'))
+            .backgroundColor(this.mode === MODE_EXAM ? Theme.color('success_strong') : Theme.color('accent'))
             .fontColor('#ffffff')
             .layoutWeight(1)
             .margin({ left: 8 })
@@ -844,7 +846,7 @@ export struct ExamPage {
         } else {
           Button('下一题')
             .fontSize(14)
-            .backgroundColor($r('app.color.accent'))
+            .backgroundColor(Theme.color('accent'))
             .fontColor('#ffffff')
             .layoutWeight(1)
             .margin({ left: 8 })
@@ -858,7 +860,7 @@ export struct ExamPage {
     }
     .width('100%')
     .height('100%')
-    .backgroundColor($r('app.color.page_bg'))
+    .backgroundColor(Theme.color('page_bg'))
   }
 
   @Builder
@@ -868,11 +870,11 @@ export struct ExamPage {
         Text(this.passedText())
           .fontSize(28)
           .fontWeight(FontWeight.Bold)
-          .fontColor(this.isPassed() ? $r('app.color.success') : $r('app.color.danger'))
+          .fontColor(this.isPassed() ? Theme.color('success') : Theme.color('danger'))
           .margin({ top: 24, bottom: 4 })
         Text(this.cls + '类 · ' + this.modeLabel(this.mode))
           .fontSize(12)
-          .fontColor($r('app.color.text_secondary'))
+          .fontColor(Theme.color('text_secondary'))
           .margin({ bottom: 16 })
 
         Row({ space: 10 }) {
@@ -880,47 +882,47 @@ export struct ExamPage {
             Text(this.correctCount.toString())
               .fontSize(24)
               .fontWeight(FontWeight.Bold)
-              .fontColor($r('app.color.success'))
+              .fontColor(Theme.color('success'))
             Text('答对')
               .fontSize(11)
-              .fontColor($r('app.color.text_secondary'))
+              .fontColor(Theme.color('text_secondary'))
           }
           .layoutWeight(1)
           .padding({ top: 12, bottom: 12 })
           .borderRadius(12)
-          .backgroundColor($r('app.color.card_bg'))
-          .border({ width: 1, color: $r('app.color.border') })
+          .backgroundColor(Theme.color('card_bg'))
+          .border({ width: 1, color: Theme.color('border') })
 
           Column({ space: 2 }) {
             Text((this.totalCount() - this.correctCount).toString())
               .fontSize(24)
               .fontWeight(FontWeight.Bold)
-              .fontColor($r('app.color.danger'))
+              .fontColor(Theme.color('danger'))
             Text('答错')
               .fontSize(11)
-              .fontColor($r('app.color.text_secondary'))
+              .fontColor(Theme.color('text_secondary'))
           }
           .layoutWeight(1)
           .padding({ top: 12, bottom: 12 })
           .borderRadius(12)
-          .backgroundColor($r('app.color.card_bg'))
-          .border({ width: 1, color: $r('app.color.border') })
+          .backgroundColor(Theme.color('card_bg'))
+          .border({ width: 1, color: Theme.color('border') })
 
           Column({ space: 2 }) {
             Text(this.formatElapsed())
               .fontSize(24)
               .fontWeight(FontWeight.Bold)
-              .fontColor($r('app.color.text_primary'))
+              .fontColor(Theme.color('text_primary'))
               .fontFamily('monospace')
             Text('用时')
               .fontSize(11)
-              .fontColor($r('app.color.text_secondary'))
+              .fontColor(Theme.color('text_secondary'))
           }
           .layoutWeight(1)
           .padding({ top: 12, bottom: 12 })
           .borderRadius(12)
-          .backgroundColor($r('app.color.card_bg'))
-          .border({ width: 1, color: $r('app.color.border') })
+          .backgroundColor(Theme.color('card_bg'))
+          .border({ width: 1, color: Theme.color('border') })
         }
         .width('100%')
         .margin({ bottom: 16 })
@@ -930,7 +932,7 @@ export struct ExamPage {
           Text('及格线 ' + this.rule().passCount + ' 题 · ' +
             (this.isPassed() ? '恭喜通过，可申请设置 ' + this.cls + ' 类电台' : '未达及格线，继续加油'))
             .fontSize(12)
-            .fontColor(this.isPassed() ? $r('app.color.success') : $r('app.color.warning'))
+            .fontColor(this.isPassed() ? Theme.color('success') : Theme.color('warning'))
             .margin({ bottom: 16 })
         }
 
@@ -940,35 +942,35 @@ export struct ExamPage {
             Text('错题回顾（' + this.wrongReviewList().length.toString() + '）')
               .fontSize(14)
               .fontWeight(FontWeight.Bold)
-              .fontColor($r('app.color.text_primary'))
+              .fontColor(Theme.color('text_primary'))
               .margin({ bottom: 8 })
             ForEach(this.wrongReviewList(), (item: ReviewItem, i: number) => {
               Column({ space: 4 }) {
                 Row({ space: 6 }) {
                   Text((i + 1).toString())
                     .fontSize(10)
-                    .fontColor($r('app.color.text_tertiary'))
+                    .fontColor(Theme.color('text_tertiary'))
                   Text(item.q.id)
                     .fontSize(10)
-                    .fontColor($r('app.color.text_tertiary'))
+                    .fontColor(Theme.color('text_tertiary'))
                 }
                 .width('100%')
                 Text(item.q.question)
                   .fontSize(13)
-                  .fontColor($r('app.color.text_primary'))
+                  .fontColor(Theme.color('text_primary'))
                   .width('100%')
                 Text('正确答案：' + this.lettersOf(item.q.answerIdx))
                   .fontSize(12)
                   .fontWeight(FontWeight.Medium)
-                  .fontColor($r('app.color.success'))
+                  .fontColor(Theme.color('success'))
                 Text('你的答案：' + (item.userAnswer === '' ? '未作答' : item.userAnswer))
                   .fontSize(12)
-                  .fontColor($r('app.color.danger'))
+                  .fontColor(Theme.color('danger'))
               }
               .width('100%')
               .padding(10)
               .borderRadius(10)
-              .backgroundColor($r('app.color.danger_soft'))
+              .backgroundColor(Theme.color('danger_soft'))
               .margin({ bottom: 8 })
               .alignItems(HorizontalAlign.Start)
             }, (item: ReviewItem) => item.q.id)
@@ -976,16 +978,16 @@ export struct ExamPage {
           .width('100%')
           .padding(12)
           .borderRadius(12)
-          .backgroundColor($r('app.color.card_bg'))
-          .border({ width: 1, color: $r('app.color.border') })
+          .backgroundColor(Theme.color('card_bg'))
+          .border({ width: 1, color: Theme.color('border') })
           .margin({ bottom: 16 })
         }
 
         Row({ space: 10 }) {
           Button('返回')
             .fontSize(14)
-            .backgroundColor($r('app.color.fill_bg'))
-            .fontColor($r('app.color.text_primary'))
+            .backgroundColor(Theme.color('fill_bg'))
+            .fontColor(Theme.color('text_primary'))
             .layoutWeight(1)
             .onClick(() => {
               this.backHome();
@@ -993,7 +995,7 @@ export struct ExamPage {
           Button('再来一轮')
             .fontSize(14)
             .fontWeight(FontWeight.Medium)
-            .backgroundColor($r('app.color.accent'))
+            .backgroundColor(Theme.color('accent'))
             .fontColor('#ffffff')
             .layoutWeight(1)
             .onClick(() => {
@@ -1007,7 +1009,7 @@ export struct ExamPage {
     }
     .width('100%')
     .height('100%')
-    .backgroundColor($r('app.color.page_bg'))
+    .backgroundColor(Theme.color('page_bg'))
     .scrollBar(BarState.Off)
     .edgeEffect(EdgeEffect.Spring)
   }
@@ -1023,7 +1025,7 @@ export struct ExamPage {
       },
       secondaryButton: {
         value: '退出',
-        fontColor: $r('app.color.danger'),
+        fontColor: Theme.color('danger'),
         action: () => {
           this.backHome();
         }
@@ -1043,7 +1045,7 @@ export struct ExamPage {
       },
       secondaryButton: {
         value: '交卷',
-        fontColor: $r('app.color.danger'),
+        fontColor: Theme.color('danger'),
         action: () => {
           this.finishExam();
         }

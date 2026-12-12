@@ -1,3 +1,4 @@
+import { Theme } from '../common/Theme';
 /**
  * WorldMapCanvas — 可复用世界通联地图组件
  * equirectangular 投影，Canvas transform 渲染，固定 2:1 画幅
@@ -226,6 +227,7 @@ function greatCircleSamples(lat1: number, lon1: number, lat2: number, lon2: numb
 
 @Component
 export struct WorldMapCanvas {
+  @StorageProp('theme_ver') themeVer: number = 0;
   @Prop @Watch('onDataChanged') qsos: QsoFull[] = [];
   @Prop @Watch('onDataChanged') dxSpots: DxSpot[] = [];
   @Prop @Watch('onDataChanged') showQso: boolean = true;
@@ -309,22 +311,13 @@ export struct WorldMapCanvas {
 
   /** 解析主题 token 为 hex（canvas 不能直接使用 $r） */
   private resolveThemeColors(): void {
-    const appCtx = this.getUIContext().getHostContext();
-    if (appCtx === undefined || appCtx === null) {
-      return;
-    }
-    try {
-      const rm = appCtx.resourceManager;
-      this.colOcean = colorToHex(rm.getColorSync($r('app.color.map_ocean').id));
-      this.colLand = colorToHex(rm.getColorSync($r('app.color.map_land').id));
-      this.colCoast = colorToHex(rm.getColorSync($r('app.color.map_coast').id));
-      this.colGrid = colorToHex(rm.getColorSync($r('app.color.map_grid').id));
-      this.colLabel = colorToHex(rm.getColorSync($r('app.color.map_label').id));
-      this.colWorked = colorToHex(rm.getColorSync($r('app.color.success').id));
-      this.colDanger = colorToHex(rm.getColorSync($r('app.color.danger').id));
-    } catch (_e) {
-      // 保留深色回退值
-    }
+    this.colOcean = Theme.color('map_ocean');
+    this.colLand = Theme.color('map_land');
+    this.colCoast = Theme.color('map_coast');
+    this.colGrid = Theme.color('map_grid');
+    this.colLabel = Theme.color('map_label');
+    this.colWorked = Theme.color('success');
+    this.colDanger = Theme.color('danger');
   }
 
   private onDataChanged(propName: string): void {

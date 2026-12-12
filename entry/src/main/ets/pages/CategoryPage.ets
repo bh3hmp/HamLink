@@ -1,3 +1,4 @@
+import { Theme } from '../common/Theme';
 /**
  * 分类标签页：按底部 Tab 展示对应功能分组磁贴
  * 首页/通联/观测/记录/更多 共用，分组数据来自 common/FeatureCatalog
@@ -7,6 +8,7 @@ import { I18n } from '../common/I18n';
 
 @Component
 export struct CategoryPage {
+  @StorageProp('theme_ver') themeVer: number = 0;
   @Consume('index') stack: NavPathStack;
   /** 分类键：comm / obs / record / more */
   @Prop category: string = 'comm';
@@ -32,7 +34,7 @@ export struct CategoryPage {
               Text(g.title)
                 .fontSize(17)
                 .fontWeight(FontWeight.Bold)
-                .fontColor($r('app.color.text_primary'))
+                .fontColor(Theme.color('text_primary'))
             }
             .width('100%')
 
@@ -44,16 +46,16 @@ export struct CategoryPage {
                   Text(it.name)
                     .fontSize(14)
                     .fontWeight(FontWeight.Medium)
-                    .fontColor($r('app.color.text_primary'))
+                    .fontColor(Theme.color('text_primary'))
                   Text(it.desc)
                     .fontSize(10)
-                    .fontColor($r('app.color.text_tertiary'))
+                    .fontColor(Theme.color('text_tertiary'))
                 }
                 .width('48.5%')
                 .padding({ top: 16, bottom: 14, left: 8, right: 8 })
                 .borderRadius(14)
-                .backgroundColor($r('app.color.card_bg'))
-                .border({ width: 1, color: $r('app.color.border') })
+                .backgroundColor(Theme.color('card_bg'))
+                .border({ width: 1, color: Theme.color('border') })
                 .alignItems(HorizontalAlign.Center)
                 .margin({ bottom: 10 })
                 .onClick(() => {

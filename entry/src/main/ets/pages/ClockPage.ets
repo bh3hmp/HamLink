@@ -1,3 +1,4 @@
+import { Theme } from '../common/Theme';
 /**
  * UTC 世界时钟页（v0.5.0 新增）
  * 业余无线电通联标准 UTC 时间显示
@@ -18,6 +19,7 @@ interface SolarCardData {
 
 @Component
 export struct ClockPage {
+  @StorageProp('theme_ver') themeVer: number = 0;
   @State now: Date = new Date();
   @State utcTime: string = '00:00:00';
   @State localTime: string = '00:00:00';
@@ -32,7 +34,7 @@ export struct ClockPage {
   @State sunset: string = '--:--';
   @State solar: SolarInfo = { sfi: 0, aIndex: 0, kIndex: 0, xRayClass: '-', updateTime: '' };
   @State propCondition: string = '';
-  @State propColor: ResourceColor = $r('app.color.accent_light');
+  @State propColor: ResourceColor = Theme.color('accent_light');
   private timerId: number = -1;
 
   aboutToAppear(): void {
@@ -89,23 +91,23 @@ export struct ClockPage {
         Column() {
           Text('UTC')
             .fontSize(14)
-            .fontColor($r('app.color.text_secondary'))
+            .fontColor(Theme.color('text_secondary'))
             .letterSpacing(4)
           Text(this.utcTime)
             .fontSize(56)
             .fontWeight(FontWeight.Bold)
-            .fontColor($r('app.color.accent_light'))
+            .fontColor(Theme.color('accent_light'))
             .fontFamily('monospace')
             .margin({ top: 4 })
           Text(this.utcDate + '  ' + this.dayOfWeek)
             .fontSize(16)
-            .fontColor($r('app.color.text_primary'))
+            .fontColor(Theme.color('text_primary'))
             .margin({ top: 8 })
         }
         .width('100%')
         .alignItems(HorizontalAlign.Center)
         .padding({ top: 32, bottom: 24 })
-        .backgroundColor($r('app.color.card_bg'))
+        .backgroundColor(Theme.color('card_bg'))
         .borderRadius(12)
         .margin({ bottom: 12 })
 
@@ -114,11 +116,11 @@ export struct ClockPage {
           Column() {
             Text('本地时间')
               .fontSize(12)
-              .fontColor($r('app.color.text_secondary'))
+              .fontColor(Theme.color('text_secondary'))
             Text(this.localTime)
               .fontSize(28)
               .fontWeight(FontWeight.Bold)
-              .fontColor($r('app.color.text_primary'))
+              .fontColor(Theme.color('text_primary'))
               .fontFamily('monospace')
               .margin({ top: 4 })
           }
@@ -128,10 +130,10 @@ export struct ClockPage {
           Column() {
             Text(this.dayOfWeekZh)
               .fontSize(14)
-              .fontColor($r('app.color.text_secondary'))
+              .fontColor(Theme.color('text_secondary'))
             Text(this.localDate)
               .fontSize(14)
-              .fontColor($r('app.color.text_primary'))
+              .fontColor(Theme.color('text_primary'))
               .margin({ top: 4 })
           }
           .layoutWeight(1)
@@ -139,7 +141,7 @@ export struct ClockPage {
         }
         .width('100%')
         .padding({ top: 16, bottom: 16 })
-        .backgroundColor($r('app.color.card_bg'))
+        .backgroundColor(Theme.color('card_bg'))
         .borderRadius(12)
         .margin({ bottom: 12 })
 
@@ -148,10 +150,10 @@ export struct ClockPage {
           Column() {
             Text('日出')
               .fontSize(12)
-              .fontColor($r('app.color.text_secondary'))
+              .fontColor(Theme.color('text_secondary'))
             Text(this.sunrise)
               .fontSize(20)
-              .fontColor($r('app.color.warning'))
+              .fontColor(Theme.color('warning'))
               .fontWeight(FontWeight.Medium)
               .fontFamily('monospace')
               .margin({ top: 4 })
@@ -162,10 +164,10 @@ export struct ClockPage {
           Column() {
             Text('日落')
               .fontSize(12)
-              .fontColor($r('app.color.text_secondary'))
+              .fontColor(Theme.color('text_secondary'))
             Text(this.sunset)
               .fontSize(20)
-              .fontColor($r('app.color.orange'))
+              .fontColor(Theme.color('orange'))
               .fontWeight(FontWeight.Medium)
               .fontFamily('monospace')
               .margin({ top: 4 })
@@ -175,7 +177,7 @@ export struct ClockPage {
         }
         .width('100%')
         .padding({ top: 16, bottom: 16 })
-        .backgroundColor($r('app.color.card_bg'))
+        .backgroundColor(Theme.color('card_bg'))
         .borderRadius(12)
         .margin({ bottom: 12 })
 
@@ -183,13 +185,13 @@ export struct ClockPage {
         Column() {
           Text('太阳活动指数')
             .fontSize(14)
-            .fontColor($r('app.color.text_secondary'))
+            .fontColor(Theme.color('text_secondary'))
             .margin({ bottom: 12 })
 
           Row() {
-            this.solarCard({ label: 'SFI', value: this.solar.sfi.toString(), color: $r('app.color.accent_light') })
+            this.solarCard({ label: 'SFI', value: this.solar.sfi.toString(), color: Theme.color('accent_light') })
             this.solarCard({ label: 'K', value: this.solar.kIndex.toString(), color: this.propColor })
-            this.solarCard({ label: 'A', value: this.solar.aIndex.toString(), color: $r('app.color.warning') })
+            this.solarCard({ label: 'A', value: this.solar.aIndex.toString(), color: Theme.color('warning') })
           }
           .width('100%')
           .justifyContent(FlexAlign.SpaceEvenly)
@@ -205,7 +207,7 @@ export struct ClockPage {
           Row() {
             Text('传播条件')
               .fontSize(14)
-              .fontColor($r('app.color.text_secondary'))
+              .fontColor(Theme.color('text_secondary'))
             Text(this.propCondition)
               .fontSize(16)
               .fontWeight(FontWeight.Bold)
@@ -217,12 +219,12 @@ export struct ClockPage {
 
           Text('更新: ' + this.solar.updateTime + ' UTC')
             .fontSize(10)
-            .fontColor($r('app.color.text_tertiary'))
+            .fontColor(Theme.color('text_tertiary'))
             .margin({ top: 4 })
         }
         .width('100%')
         .padding(16)
-        .backgroundColor($r('app.color.card_bg'))
+        .backgroundColor(Theme.color('card_bg'))
         .borderRadius(12)
         .margin({ bottom: 12 })
 
@@ -230,15 +232,15 @@ export struct ClockPage {
         Column() {
           Text('本台 QTH')
             .fontSize(14)
-            .fontColor($r('app.color.text_secondary'))
+            .fontColor(Theme.color('text_secondary'))
             .margin({ bottom: 8 })
           Row() {
             Text('网格')
               .fontSize(12)
-              .fontColor($r('app.color.text_secondary'))
+              .fontColor(Theme.color('text_secondary'))
             Text(this.homeGrid !== '' ? this.homeGrid : '未设置')
               .fontSize(14)
-              .fontColor($r('app.color.text_primary'))
+              .fontColor(Theme.color('text_primary'))
               .margin({ left: 8 })
           }
           .width('100%')
@@ -248,10 +250,10 @@ export struct ClockPage {
           Row() {
             Text('坐标')
               .fontSize(12)
-              .fontColor($r('app.color.text_secondary'))
+              .fontColor(Theme.color('text_secondary'))
             Text(this.lat.toFixed(2) + '°, ' + this.lon.toFixed(2) + '°')
               .fontSize(14)
-              .fontColor($r('app.color.text_primary'))
+              .fontColor(Theme.color('text_primary'))
               .margin({ left: 8 })
           }
           .width('100%')
@@ -259,7 +261,7 @@ export struct ClockPage {
         }
         .width('100%')
         .padding(16)
-        .backgroundColor($r('app.color.card_bg'))
+        .backgroundColor(Theme.color('card_bg'))
         .borderRadius(12)
         .margin({ bottom: 12 })
 
@@ -267,16 +269,16 @@ export struct ClockPage {
         Column() {
           Text('日志时间格式')
             .fontSize(14)
-            .fontColor($r('app.color.text_secondary'))
+            .fontColor(Theme.color('text_secondary'))
             .margin({ bottom: 8 })
 
           Row() {
             Text('ADIF')
               .fontSize(12)
-              .fontColor($r('app.color.text_secondary'))
+              .fontColor(Theme.color('text_secondary'))
             Text(UtcClock.adifDate(this.now) + ' ' + UtcClock.adifTime(this.now))
               .fontSize(13)
-              .fontColor($r('app.color.text_primary'))
+              .fontColor(Theme.color('text_primary'))
               .fontFamily('monospace')
               .margin({ left: 8 })
           }
@@ -287,10 +289,10 @@ export struct ClockPage {
           Row() {
             Text('Cabrillo')
               .fontSize(12)
-              .fontColor($r('app.color.text_secondary'))
+              .fontColor(Theme.color('text_secondary'))
             Text(UtcClock.cabrilloDate(this.now) + ' ' + UtcClock.cabrilloTime(this.now))
               .fontSize(13)
-              .fontColor($r('app.color.text_primary'))
+              .fontColor(Theme.color('text_primary'))
               .fontFamily('monospace')
               .margin({ left: 8 })
           }
@@ -299,7 +301,7 @@ export struct ClockPage {
         }
         .width('100%')
         .padding(16)
-        .backgroundColor($r('app.color.card_bg'))
+        .backgroundColor(Theme.color('card_bg'))
         .borderRadius(12)
         .margin({ bottom: 20 })
       }
@@ -308,7 +310,7 @@ export struct ClockPage {
     }
     .width('100%')
     .height('100%')
-    .backgroundColor($r('app.color.page_bg'))
+    .backgroundColor(Theme.color('page_bg'))
     .scrollBar(BarState.Off)
     .edgeEffect(EdgeEffect.Spring)
   }
@@ -318,7 +320,7 @@ export struct ClockPage {
     Column() {
       Text(data.label)
         .fontSize(11)
-        .fontColor($r('app.color.text_secondary'))
+        .fontColor(Theme.color('text_secondary'))
       Text(data.value)
         .fontSize(24)
         .fontWeight(FontWeight.Bold)
@@ -329,22 +331,22 @@ export struct ClockPage {
     .width(80)
     .alignItems(HorizontalAlign.Center)
     .padding({ top: 12, bottom: 12 })
-    .backgroundColor($r('app.color.page_bg'))
+    .backgroundColor(Theme.color('page_bg'))
     .borderRadius(8)
   }
 
   private xRayColor(): ResourceColor {
     const c: string = this.solar.xRayClass;
     if (c === 'X') {
-      return $r('app.color.danger');
+      return Theme.color('danger');
     } else if (c === 'M') {
-      return $r('app.color.orange');
+      return Theme.color('orange');
     } else if (c === 'C') {
-      return $r('app.color.warning');
+      return Theme.color('warning');
     } else if (c === 'B') {
-      return $r('app.color.accent_light2');
+      return Theme.color('accent_light2');
     }
-    return $r('app.color.text_secondary');
+    return Theme.color('text_secondary');
   }
 }
 

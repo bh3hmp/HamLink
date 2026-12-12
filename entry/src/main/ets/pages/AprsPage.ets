@@ -1,3 +1,4 @@
+import { Theme } from '../common/Theme';
 /**
  * APRS 页（v0.5.0 新增）
  * APRS-IS 连接、位置信标收发、附近站点列表、消息发送
@@ -12,6 +13,7 @@ const SERVERS: string[] = AprsService.getServers();
 
 @Component
 export struct AprsPage {
+  @StorageProp('theme_ver') themeVer: number = 0;
   @State status: AprsStatus = 'disconnected';
   @State callsign: string = '';
   @State passcode: string = '';
@@ -186,10 +188,10 @@ export struct AprsPage {
 
   private statusColor(s: AprsStatus): ResourceColor {
     switch (s) {
-      case 'connected': return $r('app.color.success');
-      case 'connecting': return $r('app.color.warning');
-      case 'error': return $r('app.color.danger');
-      default: return $r('app.color.text_secondary');
+      case 'connected': return Theme.color('success');
+      case 'connecting': return Theme.color('warning');
+      case 'error': return Theme.color('danger');
+      default: return Theme.color('text_secondary');
     }
   }
 
@@ -197,7 +199,7 @@ export struct AprsPage {
     Scroll() {
       Column({ space: 12 }) {
         Text('Automatic Packet Reporting System')
-          .fontSize(11).fontColor($r('app.color.text_secondary'))
+          .fontSize(11).fontColor(Theme.color('text_secondary'))
 
         // ===== 连接状态 =====
         Row({ space: 10 }) {
@@ -208,42 +210,42 @@ export struct AprsPage {
           if (this.status === 'connected' || this.status === 'connecting') {
             Button('断开')
               .height(32).fontSize(12)
-              .backgroundColor($r('app.color.danger'))
+              .backgroundColor(Theme.color('danger'))
               .onClick(() => { this.doDisconnect(); })
           } else {
             Button('连接')
               .height(32).fontSize(12)
-              .backgroundColor($r('app.color.success_strong'))
+              .backgroundColor(Theme.color('success_strong'))
               .onClick(() => { this.doConnect(); })
           }
         }
         .width('100%')
         .padding(12)
-        .backgroundColor($r('app.color.card_bg'))
+        .backgroundColor(Theme.color('card_bg'))
         .borderRadius(10)
 
         // ===== 配置 =====
         Column({ space: 10 }) {
           Text('APRS-IS 配置')
-            .fontSize(14).fontWeight(FontWeight.Bold).fontColor($r('app.color.text_primary'))
+            .fontSize(14).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary'))
 
           Row({ space: 10 }) {
-            Text('呼号').fontSize(12).fontColor($r('app.color.text_secondary')).width(50)
+            Text('呼号').fontSize(12).fontColor(Theme.color('text_secondary')).width(50)
             TextInput({ text: this.callsign, placeholder: '你的呼号' })
               .fontSize(13)
-              .backgroundColor($r('app.color.fill_bg'))
-              .fontColor($r('app.color.text_primary'))
+              .backgroundColor(Theme.color('fill_bg'))
+              .fontColor(Theme.color('text_primary'))
               .layoutWeight(1)
               .onChange((v: string) => { this.callsign = v; })
           }
           .width('100%')
 
           Row({ space: 10 }) {
-            Text('Passcode').fontSize(12).fontColor($r('app.color.text_secondary')).width(50)
+            Text('Passcode').fontSize(12).fontColor(Theme.color('text_secondary')).width(50)
             TextInput({ text: this.passcode, placeholder: '留空为只读模式' })
               .fontSize(13)
-              .backgroundColor($r('app.color.fill_bg'))
-              .fontColor($r('app.color.text_primary'))
+              .backgroundColor(Theme.color('fill_bg'))
+              .fontColor(Theme.color('text_primary'))
               .layoutWeight(1)
               .onChange((v: string) => {
                 this.passcode = v;
@@ -255,7 +257,7 @@ export struct AprsPage {
           .width('100%')
 
           Row({ space: 10 }) {
-            Text('服务器').fontSize(12).fontColor($r('app.color.text_secondary')).width(50)
+            Text('服务器').fontSize(12).fontColor(Theme.color('text_secondary')).width(50)
             Select(SERVERS.map((s: string): SelectOption => { return { value: s }; }))
               .selected(this.serverIdx)
               .value(SERVERS[this.serverIdx])
@@ -265,48 +267,48 @@ export struct AprsPage {
           .width('100%')
 
           Row({ space: 10 }) {
-            Text('半径(km)').fontSize(12).fontColor($r('app.color.text_secondary')).width(60)
+            Text('半径(km)').fontSize(12).fontColor(Theme.color('text_secondary')).width(60)
             TextInput({ text: this.filterRange, placeholder: '50' })
               .type(InputType.Number)
               .fontSize(13)
-              .backgroundColor($r('app.color.fill_bg'))
-              .fontColor($r('app.color.text_primary'))
+              .backgroundColor(Theme.color('fill_bg'))
+              .fontColor(Theme.color('text_primary'))
               .width(80)
               .onChange((v: string) => {
                 this.filterRange = v;
                 this.updateFilter();
               })
             Text('本台: ' + this.homeGrid)
-              .fontSize(11).fontColor($r('app.color.text_secondary'))
+              .fontSize(11).fontColor(Theme.color('text_secondary'))
           }
           .width('100%')
         }
         .width('100%')
         .padding(14)
         .borderRadius(12)
-        .backgroundColor($r('app.color.card_bg'))
+        .backgroundColor(Theme.color('card_bg'))
         .alignItems(HorizontalAlign.Start)
 
         // ===== 信标发送 =====
         Column({ space: 10 }) {
           Text('位置信标')
-            .fontSize(14).fontWeight(FontWeight.Bold).fontColor($r('app.color.text_primary'))
+            .fontSize(14).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary'))
 
           TextInput({ text: this.beaconComment, placeholder: '信标备注' })
             .fontSize(13)
-            .backgroundColor($r('app.color.fill_bg'))
-            .fontColor($r('app.color.text_primary'))
+            .backgroundColor(Theme.color('fill_bg'))
+            .fontColor(Theme.color('text_primary'))
             .onChange((v: string) => { this.beaconComment = v; })
 
           Row({ space: 8 }) {
             Button('发送位置')
               .height(36).fontSize(12)
-              .backgroundColor($r('app.color.accent'))
+              .backgroundColor(Theme.color('accent'))
               .layoutWeight(1)
               .onClick(() => { this.sendBeacon(); })
             Button('网格信标')
               .height(36).fontSize(12)
-              .backgroundColor($r('app.color.success_strong'))
+              .backgroundColor(Theme.color('success_strong'))
               .layoutWeight(1)
               .onClick(() => { this.sendGridBeacon(); })
           }
@@ -315,13 +317,13 @@ export struct AprsPage {
           Row({ space: 8 }) {
             TextInput({ text: this.statusText, placeholder: '状态文本' })
               .fontSize(13)
-              .backgroundColor($r('app.color.fill_bg'))
-              .fontColor($r('app.color.text_primary'))
+              .backgroundColor(Theme.color('fill_bg'))
+              .fontColor(Theme.color('text_primary'))
               .layoutWeight(1)
               .onChange((v: string) => { this.statusText = v; })
             Button('发送')
               .height(36).fontSize(12)
-              .backgroundColor($r('app.color.border'))
+              .backgroundColor(Theme.color('border'))
               .onClick(() => { this.sendStatus(); })
           }
           .width('100%')
@@ -329,25 +331,25 @@ export struct AprsPage {
         .width('100%')
         .padding(14)
         .borderRadius(12)
-        .backgroundColor($r('app.color.card_bg'))
+        .backgroundColor(Theme.color('card_bg'))
         .alignItems(HorizontalAlign.Start)
 
         // ===== 消息发送 =====
         Column({ space: 10 }) {
           Text('APRS 消息')
-            .fontSize(14).fontWeight(FontWeight.Bold).fontColor($r('app.color.text_primary'))
+            .fontSize(14).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary'))
 
           Row({ space: 8 }) {
             TextInput({ text: this.msgTo, placeholder: '接收方呼号' })
               .fontSize(13)
-              .backgroundColor($r('app.color.fill_bg'))
-              .fontColor($r('app.color.text_primary'))
+              .backgroundColor(Theme.color('fill_bg'))
+              .fontColor(Theme.color('text_primary'))
               .width(120)
               .onChange((v: string) => { this.msgTo = v.toUpperCase(); })
             TextInput({ text: this.msgText, placeholder: '消息内容' })
               .fontSize(13)
-              .backgroundColor($r('app.color.fill_bg'))
-              .fontColor($r('app.color.text_primary'))
+              .backgroundColor(Theme.color('fill_bg'))
+              .fontColor(Theme.color('text_primary'))
               .layoutWeight(1)
               .onChange((v: string) => { this.msgText = v; })
           }
@@ -355,44 +357,44 @@ export struct AprsPage {
 
           Button('发送消息')
             .height(36).fontSize(12)
-            .backgroundColor($r('app.color.accent'))
+            .backgroundColor(Theme.color('accent'))
             .onClick(() => { this.sendMsg(); })
         }
         .width('100%')
         .padding(14)
         .borderRadius(12)
-        .backgroundColor($r('app.color.card_bg'))
+        .backgroundColor(Theme.color('card_bg'))
         .alignItems(HorizontalAlign.Start)
 
         // ===== 消息列表 =====
         if (this.messages.length > 0) {
           Column({ space: 6 }) {
             Text('收到消息 (' + this.messages.length.toString() + ')')
-              .fontSize(13).fontColor($r('app.color.text_secondary'))
+              .fontSize(13).fontColor(Theme.color('text_secondary'))
             ForEach(this.messages.slice(0, 10), (msg: AprsMessage) => {
               Column() {
                 Row() {
                   Text(msg.from + ' → ' + msg.to)
-                    .fontSize(12).fontColor($r('app.color.accent_light'))
+                    .fontSize(12).fontColor(Theme.color('accent_light'))
                   Text(AprsService.formatLastHeard(msg.timestamp))
-                    .fontSize(10).fontColor($r('app.color.text_tertiary'))
+                    .fontSize(10).fontColor(Theme.color('text_tertiary'))
                 }
                 .width('100%')
                 .justifyContent(FlexAlign.SpaceBetween)
                 Text(msg.text)
-                  .fontSize(12).fontColor($r('app.color.text_primary'))
+                  .fontSize(12).fontColor(Theme.color('text_primary'))
                   .width('100%')
                   .margin({ top: 2 })
               }
               .width('100%')
               .padding(8)
-              .backgroundColor($r('app.color.page_bg'))
+              .backgroundColor(Theme.color('page_bg'))
               .borderRadius(6)
             }, (msg: AprsMessage) => msg.timestamp.toString())
           }
           .width('100%')
           .padding(12)
-          .backgroundColor($r('app.color.card_bg'))
+          .backgroundColor(Theme.color('card_bg'))
           .borderRadius(10)
           .alignItems(HorizontalAlign.Start)
         }
@@ -400,25 +402,25 @@ export struct AprsPage {
         // ===== 附近站点 =====
         Column({ space: 6 }) {
           Text('附近站点 (' + this.stations.length.toString() + ')')
-            .fontSize(13).fontWeight(FontWeight.Bold).fontColor($r('app.color.text_primary'))
+            .fontSize(13).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary'))
 
           if (this.stations.length === 0) {
             Text('连接后显示附近 APRS 站点')
-              .fontSize(12).fontColor($r('app.color.text_tertiary'))
+              .fontSize(12).fontColor(Theme.color('text_tertiary'))
           } else {
             ForEach(this.stations.slice(0, 30), (st: AprsStation) => {
               Row({ space: 8 }) {
                 Column() {
                   Text(st.callsign + (st.isDirect ? ' (直跳)' : ''))
-                    .fontSize(12).fontColor(st.isDirect ? $r('app.color.success') : $r('app.color.text_primary'))
+                    .fontSize(12).fontColor(st.isDirect ? Theme.color('success') : Theme.color('text_primary'))
                   if (st.position !== null) {
                     Text(st.position.lat.toFixed(2) + '°, ' + st.position.lon.toFixed(2) + '°')
-                      .fontSize(10).fontColor($r('app.color.text_secondary'))
+                      .fontSize(10).fontColor(Theme.color('text_secondary'))
                       .fontFamily('monospace')
                   }
                   if (st.position !== null && st.position.comment !== '') {
                     Text(st.position.comment)
-                      .fontSize(10).fontColor($r('app.color.text_tertiary'))
+                      .fontSize(10).fontColor(Theme.color('text_tertiary'))
                       .maxLines(1)
                   }
                 }
@@ -426,33 +428,33 @@ export struct AprsPage {
                 .layoutWeight(1)
                 Column() {
                   Text(st.packets.toString() + ' 包')
-                    .fontSize(10).fontColor($r('app.color.text_secondary'))
+                    .fontSize(10).fontColor(Theme.color('text_secondary'))
                   Text(AprsService.formatLastHeard(st.lastHeard))
-                    .fontSize(10).fontColor($r('app.color.text_tertiary'))
+                    .fontSize(10).fontColor(Theme.color('text_tertiary'))
                 }
                 .alignItems(HorizontalAlign.End)
               }
               .width('100%')
               .padding(8)
-              .backgroundColor($r('app.color.page_bg'))
+              .backgroundColor(Theme.color('page_bg'))
               .borderRadius(6)
             }, (st: AprsStation) => st.callsign)
           }
         }
         .width('100%')
         .padding(12)
-        .backgroundColor($r('app.color.card_bg'))
+        .backgroundColor(Theme.color('card_bg'))
         .borderRadius(10)
         .alignItems(HorizontalAlign.Start)
 
         Text('⚠ APRS 使用需要持有业余无线电执照，请遵守当地法规')
-          .fontSize(11).fontColor($r('app.color.warning'))
+          .fontSize(11).fontColor(Theme.color('warning'))
       }
       .padding(16)
     }
     .width('100%')
     .height('100%')
-    .backgroundColor($r('app.color.page_bg'))
+    .backgroundColor(Theme.color('page_bg'))
     .scrollBar(BarState.Off)
     .edgeEffect(EdgeEffect.Spring)
   }

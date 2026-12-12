@@ -1,3 +1,4 @@
+import { Theme } from '../common/Theme';
 /**
  * 竞赛模式页（v0.4.7 新增）
  * 快速录入、重复警告、实时积分、倍数清单、Cabrillo 导出
@@ -20,6 +21,7 @@ const MODES: string[] = ['CW', 'SSB', 'FT8', 'FM', 'DIGI', 'RTTY'];
 
 @Component
 export struct ContestPage {
+  @StorageProp('theme_ver') themeVer: number = 0;
   @State selectedContest: number = 0;
   @State rule: ContestRule = ContestService.getRule('cqww');
   @State qsos: ContestQso[] = [];
@@ -511,7 +513,7 @@ export struct ContestPage {
         Row({ space: 8 }) {
           Text('竞赛')
             .fontSize(11)
-            .fontColor($r('app.color.text_secondary'))
+            .fontColor(Theme.color('text_secondary'))
             .width(32)
           Select(CONTEST_NAMES.map((n: string): SelectOption => { return { value: n }; }))
             .selected(this.selectedContest)
@@ -521,7 +523,7 @@ export struct ContestPage {
             .height(32)
           Text('导出 Cabrillo ↗')
             .fontSize(11)
-            .fontColor($r('app.color.accent'))
+            .fontColor(Theme.color('accent'))
             .onClick(() => { this.openExportSheet(); })
         }
         .width('100%')
@@ -529,7 +531,7 @@ export struct ContestPage {
         Row({ space: 8 }) {
           Text('会话')
             .fontSize(11)
-            .fontColor($r('app.color.text_secondary'))
+            .fontColor(Theme.color('text_secondary'))
             .width(32)
           Select(this.sessionSelectOptions())
             .selected(this.sessionSelIdx())
@@ -539,14 +541,14 @@ export struct ContestPage {
             .height(32)
           Text('＋新建')
             .fontSize(11)
-            .fontColor($r('app.color.accent'))
+            .fontColor(Theme.color('accent'))
             .onClick(() => {
               this.openSessSheet();
             })
           if (this.activeSessionId > 0) {
             Text('删除')
               .fontSize(11)
-              .fontColor($r('app.color.danger'))
+              .fontColor(Theme.color('danger'))
               .onClick(() => {
                 this.removeSession(this.activeSessionId);
               })
@@ -557,20 +559,20 @@ export struct ContestPage {
         if (this.sessionInfo !== '') {
           Text(this.sessionInfo)
             .fontSize(10)
-            .fontColor($r('app.color.accent'))
+            .fontColor(Theme.color('accent'))
             .width('100%')
             .maxLines(1)
         } else if (this.typeSessions().length === 0) {
           Text('未创建会话：默认统计本类型全部记录；点「＋新建」可按起止时间归属记录并单独导出。')
             .fontSize(10)
-            .fontColor($r('app.color.text_tertiary'))
+            .fontColor(Theme.color('text_tertiary'))
             .width('100%')
         }
       }
       .width('100%')
       .padding(12)
       .borderRadius(12)
-      .backgroundColor($r('app.color.card_bg'))
+      .backgroundColor(Theme.color('card_bg'))
       .bindSheet($$this.exportSheetOn, this.exportForm(), {
         height: SheetSize.MEDIUM,
         dragBar: true,
@@ -582,34 +584,34 @@ export struct ContestPage {
       // 积分概览
       Row({ space: 8 }) {
         Column() {
-          Text(this.score.validQso.toString()).fontSize(16).fontWeight(FontWeight.Bold).fontColor($r('app.color.text_primary'))
-          Text('有效').fontSize(9).fontColor($r('app.color.text_secondary'))
+          Text(this.score.validQso.toString()).fontSize(16).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary'))
+          Text('有效').fontSize(9).fontColor(Theme.color('text_secondary'))
         }.layoutWeight(1).alignItems(HorizontalAlign.Center)
         Column() {
-          Text(this.score.duplicates.toString()).fontSize(16).fontWeight(FontWeight.Bold).fontColor($r('app.color.danger'))
-          Text('重复').fontSize(9).fontColor($r('app.color.text_secondary'))
+          Text(this.score.duplicates.toString()).fontSize(16).fontWeight(FontWeight.Bold).fontColor(Theme.color('danger'))
+          Text('重复').fontSize(9).fontColor(Theme.color('text_secondary'))
         }.layoutWeight(1).alignItems(HorizontalAlign.Center)
         Column() {
-          Text(this.score.multipliers.toString()).fontSize(16).fontWeight(FontWeight.Bold).fontColor($r('app.color.warning'))
-          Text('倍数').fontSize(9).fontColor($r('app.color.text_secondary'))
+          Text(this.score.multipliers.toString()).fontSize(16).fontWeight(FontWeight.Bold).fontColor(Theme.color('warning'))
+          Text('倍数').fontSize(9).fontColor(Theme.color('text_secondary'))
         }.layoutWeight(1).alignItems(HorizontalAlign.Center)
         Column() {
-          Text(this.score.totalPoints.toString()).fontSize(16).fontWeight(FontWeight.Bold).fontColor($r('app.color.success'))
-          Text('积分').fontSize(9).fontColor($r('app.color.text_secondary'))
+          Text(this.score.totalPoints.toString()).fontSize(16).fontWeight(FontWeight.Bold).fontColor(Theme.color('success'))
+          Text('积分').fontSize(9).fontColor(Theme.color('text_secondary'))
         }.layoutWeight(1).alignItems(HorizontalAlign.Center)
         Column() {
-          Text(this.score.finalScore.toString()).fontSize(20).fontWeight(FontWeight.Bold).fontColor($r('app.color.purple'))
-          Text('总分').fontSize(9).fontColor($r('app.color.text_secondary'))
+          Text(this.score.finalScore.toString()).fontSize(20).fontWeight(FontWeight.Bold).fontColor(Theme.color('purple'))
+          Text('总分').fontSize(9).fontColor(Theme.color('text_secondary'))
         }.layoutWeight(1.5).alignItems(HorizontalAlign.Center)
       }
       .width('100%')
       .padding(10)
-      .backgroundColor($r('app.color.card_bg'))
+      .backgroundColor(Theme.color('card_bg'))
       .borderRadius(10)
 
       // 快速录入区
       Column({ space: 8 }) {
-        Text('快速录入').fontSize(14).fontWeight(FontWeight.Bold).fontColor($r('app.color.text_primary'))
+        Text('快速录入').fontSize(14).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary'))
 
         TextInput({ text: this.inputCall, placeholder: '呼号（大写）' })
           .onChange((v: string) => { this.inputCall = v; })
@@ -643,38 +645,38 @@ export struct ContestPage {
         Scroll() {
           Row({ space: 8 }) {
             Column({ space: 2 }) {
-              Text('发').fontSize(10).fontColor($r('app.color.text_secondary'))
+              Text('发').fontSize(10).fontColor(Theme.color('text_secondary'))
               TextInput({ text: this.rstSent })
                 .width(60).height(32).fontSize(12)
                 .onChange((v: string) => { this.rstSent = v; })
             }
             Column({ space: 2 }) {
-              Text('收').fontSize(10).fontColor($r('app.color.text_secondary'))
+              Text('收').fontSize(10).fontColor(Theme.color('text_secondary'))
               TextInput({ text: this.rstRecv })
                 .width(60).height(32).fontSize(12)
                 .onChange((v: string) => { this.rstRecv = v; })
             }
           if (this.rule.exchangeMode === 'fdSection') {
             Column({ space: 2 }) {
-              Text('类别(发)').fontSize(10).fontColor($r('app.color.text_secondary'))
+              Text('类别(发)').fontSize(10).fontColor(Theme.color('text_secondary'))
               TextInput({ text: this.fdSentClass, placeholder: '1A' })
                 .width(52).height(32).fontSize(12)
                 .onChange((v: string) => { this.fdSentClass = v; })
             }
             Column({ space: 2 }) {
-              Text('分区(发)').fontSize(10).fontColor($r('app.color.text_secondary'))
+              Text('分区(发)').fontSize(10).fontColor(Theme.color('text_secondary'))
               TextInput({ text: this.fdSentSection, placeholder: 'DX' })
                 .width(56).height(32).fontSize(12)
                 .onChange((v: string) => { this.fdSentSection = v; })
             }
             Column({ space: 2 }) {
-              Text('类别(收)').fontSize(10).fontColor($r('app.color.text_secondary'))
+              Text('类别(收)').fontSize(10).fontColor(Theme.color('text_secondary'))
               TextInput({ text: this.fdRecvClass, placeholder: '3A' })
                 .width(52).height(32).fontSize(12)
                 .onChange((v: string) => { this.fdRecvClass = v; })
             }
             Column({ space: 2 }) {
-              Text('分区(收)').fontSize(10).fontColor($r('app.color.text_secondary'))
+              Text('分区(收)').fontSize(10).fontColor(Theme.color('text_secondary'))
               TextInput({ text: this.fdRecvSection, placeholder: 'MDC' })
                 .width(56).height(32).fontSize(12)
                 .onChange((v: string) => { this.fdRecvSection = v; })
@@ -682,14 +684,14 @@ export struct ContestPage {
           } else {
             Column({ space: 2 }) {
               Text(this.rule.sentLabel)
-                .fontSize(10).fontColor($r('app.color.text_secondary')).maxLines(1)
+                .fontSize(10).fontColor(Theme.color('text_secondary')).maxLines(1)
               TextInput({ text: this.exchangeSent })
                 .width(110).height(32).fontSize(12)
                 .onChange((v: string) => { this.exchangeSent = v; })
             }
             Column({ space: 2 }) {
               Text(this.rule.recvLabel)
-                .fontSize(10).fontColor($r('app.color.text_secondary')).maxLines(1)
+                .fontSize(10).fontColor(Theme.color('text_secondary')).maxLines(1)
               TextInput({ text: this.exchangeRecv, placeholder: '?' })
                 .width(110).height(32).fontSize(12)
                 .onChange((v: string) => { this.exchangeRecv = v; })
@@ -704,31 +706,31 @@ export struct ContestPage {
 
         Text(this.rule.exchangeHint)
           .fontSize(10)
-          .fontColor($r('app.color.text_tertiary'))
+          .fontColor(Theme.color('text_tertiary'))
           .width('100%')
 
         // 结果提示
         if (this.lastResult !== '') {
           Text(this.lastResult)
             .fontSize(12)
-            .fontColor(this.dupWarning ? $r('app.color.danger') : $r('app.color.success'))
+            .fontColor(this.dupWarning ? Theme.color('danger') : Theme.color('success'))
             .width('100%')
             .padding(8)
-            .backgroundColor(this.dupWarning ? $r('app.color.danger_soft') : $r('app.color.success_soft'))
+            .backgroundColor(this.dupWarning ? Theme.color('danger_soft') : Theme.color('success_soft'))
             .borderRadius(6)
         }
 
         Row({ space: 10 }) {
           Button('保存 QSO')
             .layoutWeight(1)
-            .backgroundColor($r('app.color.success_strong'))
+            .backgroundColor(Theme.color('success_strong'))
             .onClick(() => { this.quickSave(); })
         }
         .width('100%')
       }
       .width('100%')
       .padding(12)
-      .backgroundColor($r('app.color.card_bg'))
+      .backgroundColor(Theme.color('card_bg'))
       .borderRadius(10)
       .alignItems(HorizontalAlign.Start)
 
@@ -736,34 +738,34 @@ export struct ContestPage {
       if (this.qsos.length > 0) {
         Row({ space: 8 }) {
           Text('通联记录（' + this.qsos.length.toString() + ' 条）')
-            .fontSize(13).fontColor($r('app.color.text_secondary'))
+            .fontSize(13).fontColor(Theme.color('text_secondary'))
           Blank()
           if (!this.selMode) {
             Text('选择')
               .fontSize(12)
-              .fontColor($r('app.color.accent'))
+              .fontColor(Theme.color('accent'))
               .onClick(() => {
                 this.selMode = true;
               })
           } else {
             Text(`已选 ${this.selIds.size.toString()}`)
               .fontSize(11)
-              .fontColor($r('app.color.text_secondary'))
+              .fontColor(Theme.color('text_secondary'))
             Text('全选')
               .fontSize(12)
-              .fontColor($r('app.color.accent'))
+              .fontColor(Theme.color('accent'))
               .onClick(() => {
                 this.selectAll();
               })
             Text('删除所选')
               .fontSize(12)
-              .fontColor($r('app.color.danger'))
+              .fontColor(Theme.color('danger'))
               .onClick(() => {
                 this.deleteSelected();
               })
             Text('取消')
               .fontSize(12)
-              .fontColor($r('app.color.text_secondary'))
+              .fontColor(Theme.color('text_secondary'))
               .onClick(() => {
                 this.selMode = false;
                 this.selIds = new Set<number>();
@@ -780,20 +782,20 @@ export struct ContestPage {
                 if (this.selMode) {
                   Text(this.selIds.has(q.id) ? '☑' : '☐')
                     .fontSize(13)
-                    .fontColor(this.selIds.has(q.id) ? $r('app.color.accent') : $r('app.color.text_tertiary'))
+                    .fontColor(this.selIds.has(q.id) ? Theme.color('accent') : Theme.color('text_tertiary'))
                 }
                 // 倍数标记
                 if (q.multiplier) {
-                  Text('★').fontSize(12).fontColor($r('app.color.warning'))
+                  Text('★').fontSize(12).fontColor(Theme.color('warning'))
                 } else if (q.duplicate) {
-                  Text('×').fontSize(12).fontColor($r('app.color.danger'))
+                  Text('×').fontSize(12).fontColor(Theme.color('danger'))
                 } else {
                   Text(' ').fontSize(12)
                 }
                 Text(this.flagOf(q.callsign)).fontSize(12)
                 Column({ space: 1 }) {
                   Text(q.callsign).fontSize(13).fontWeight(FontWeight.Bold)
-                    .fontColor(q.duplicate ? $r('app.color.danger') : $r('app.color.text_primary'))
+                    .fontColor(q.duplicate ? Theme.color('danger') : Theme.color('text_primary'))
                     .maxLines(1)
                   Text(this.countryOf(q.callsign)).fontSize(7)
                     .fontColor(countryColorFor(this.countryOf(q.callsign)))
@@ -801,21 +803,21 @@ export struct ContestPage {
                 }
                 .width(92)
                 .alignItems(HorizontalAlign.Start)
-                Text(q.band).fontSize(11).fontColor($r('app.color.text_secondary')).width(40)
-                Text(q.mode).fontSize(11).fontColor($r('app.color.purple')).width(30)
-                Text(q.exchangeRecv).fontSize(11).fontColor($r('app.color.success')).width(40)
-                Text('+' + q.points.toString()).fontSize(10).fontColor($r('app.color.success')).layoutWeight(1)
+                Text(q.band).fontSize(11).fontColor(Theme.color('text_secondary')).width(40)
+                Text(q.mode).fontSize(11).fontColor(Theme.color('purple')).width(30)
+                Text(q.exchangeRecv).fontSize(11).fontColor(Theme.color('success')).width(40)
+                Text('+' + q.points.toString()).fontSize(10).fontColor(Theme.color('success')).layoutWeight(1)
                 if (!this.selMode) {
                   Button('×').height(20).width(20).fontSize(10)
-                    .backgroundColor($r('app.color.fill_bg'))
+                    .backgroundColor(Theme.color('fill_bg'))
                     .onClick(() => { this.deleteQso(q.id); })
                 }
               }
               .width('100%')
               .padding(6)
               .backgroundColor(this.selIds.has(q.id)
-                ? $r('app.color.accent_soft')
-                : (q.duplicate ? $r('app.color.danger_soft') : $r('app.color.page_bg')))
+                ? Theme.color('accent_soft')
+                : (q.duplicate ? Theme.color('danger_soft') : Theme.color('page_bg')))
               .borderRadius(6)
               .onClick(() => {
                 if (this.selMode) {
@@ -850,11 +852,11 @@ export struct ContestPage {
         Text('导出 Cabrillo')
           .fontSize(17)
           .fontWeight(FontWeight.Bold)
-          .fontColor($r('app.color.text_primary'))
+          .fontColor(Theme.color('text_primary'))
         Blank()
         Text(`${this.qsos.length.toString()} 条 QSO · 保存后选择路径`)
           .fontSize(10)
-          .fontColor($r('app.color.text_tertiary'))
+          .fontColor(Theme.color('text_tertiary'))
       }
       .width('100%')
 
@@ -863,17 +865,17 @@ export struct ContestPage {
           .layoutWeight(1)
           .height(38)
           .fontFamily('monospace')
-          .backgroundColor($r('app.color.page_bg'))
-          .fontColor($r('app.color.text_primary'))
-          .placeholderColor($r('app.color.text_tertiary'))
+          .backgroundColor(Theme.color('page_bg'))
+          .fontColor(Theme.color('text_primary'))
+          .placeholderColor(Theme.color('text_tertiary'))
           .onChange((v: string) => { this.expCall = v; })
         TextInput({ text: this.expOperators, placeholder: '操作员' })
           .layoutWeight(1)
           .height(38)
           .fontFamily('monospace')
-          .backgroundColor($r('app.color.page_bg'))
-          .fontColor($r('app.color.text_primary'))
-          .placeholderColor($r('app.color.text_tertiary'))
+          .backgroundColor(Theme.color('page_bg'))
+          .fontColor(Theme.color('text_primary'))
+          .placeholderColor(Theme.color('text_tertiary'))
           .onChange((v: string) => { this.expOperators = v; })
       }
       .width('100%')
@@ -882,16 +884,16 @@ export struct ContestPage {
         TextInput({ text: this.expName, placeholder: '姓名 NAME' })
           .layoutWeight(1)
           .height(38)
-          .backgroundColor($r('app.color.page_bg'))
-          .fontColor($r('app.color.text_primary'))
-          .placeholderColor($r('app.color.text_tertiary'))
+          .backgroundColor(Theme.color('page_bg'))
+          .fontColor(Theme.color('text_primary'))
+          .placeholderColor(Theme.color('text_tertiary'))
           .onChange((v: string) => { this.expName = v; })
         TextInput({ text: this.expEmail, placeholder: '邮箱 EMAIL' })
           .layoutWeight(1)
           .height(38)
-          .backgroundColor($r('app.color.page_bg'))
-          .fontColor($r('app.color.text_primary'))
-          .placeholderColor($r('app.color.text_tertiary'))
+          .backgroundColor(Theme.color('page_bg'))
+          .fontColor(Theme.color('text_primary'))
+          .placeholderColor(Theme.color('text_tertiary'))
           .onChange((v: string) => { this.expEmail = v; })
       }
       .width('100%')
@@ -916,9 +918,9 @@ export struct ContestPage {
         TextInput({ text: this.expClub, placeholder: '俱乐部 CLUB（可选）' })
           .layoutWeight(1)
           .height(38)
-          .backgroundColor($r('app.color.page_bg'))
-          .fontColor($r('app.color.text_primary'))
-          .placeholderColor($r('app.color.text_tertiary'))
+          .backgroundColor(Theme.color('page_bg'))
+          .fontColor(Theme.color('text_primary'))
+          .placeholderColor(Theme.color('text_tertiary'))
           .onChange((v: string) => { this.expClub = v; })
       }
       .width('100%')
@@ -928,15 +930,15 @@ export struct ContestPage {
         Row({ space: 8 }) {
           Text('LOCATION')
             .fontSize(10)
-            .fontColor($r('app.color.text_secondary'))
+            .fontColor(Theme.color('text_secondary'))
             .width(66)
           TextInput({ text: this.expLocation, placeholder: 'ARRL 分区（境外填 DX）' })
             .layoutWeight(1)
             .height(36)
             .fontFamily('monospace')
-            .backgroundColor($r('app.color.page_bg'))
-            .fontColor($r('app.color.text_primary'))
-            .placeholderColor($r('app.color.text_tertiary'))
+            .backgroundColor(Theme.color('page_bg'))
+            .fontColor(Theme.color('text_primary'))
+            .placeholderColor(Theme.color('text_tertiary'))
             .onChange((v: string) => { this.expLocation = v; })
         }
         .width('100%')
@@ -946,24 +948,24 @@ export struct ContestPage {
         TextInput({ text: this.expAddress, placeholder: '邮寄地址 ADDRESS（该赛事提交日志要求填写）' })
           .width('100%')
           .height(36)
-          .backgroundColor($r('app.color.page_bg'))
-          .fontColor($r('app.color.text_primary'))
-          .placeholderColor($r('app.color.text_tertiary'))
+          .backgroundColor(Theme.color('page_bg'))
+          .fontColor(Theme.color('text_primary'))
+          .placeholderColor(Theme.color('text_tertiary'))
           .onChange((v: string) => { this.expAddress = v; })
         Row({ space: 8 }) {
           TextInput({ text: this.expCity, placeholder: '城市 CITY' })
             .layoutWeight(1)
             .height(36)
-            .backgroundColor($r('app.color.page_bg'))
-            .fontColor($r('app.color.text_primary'))
-            .placeholderColor($r('app.color.text_tertiary'))
+            .backgroundColor(Theme.color('page_bg'))
+            .fontColor(Theme.color('text_primary'))
+            .placeholderColor(Theme.color('text_tertiary'))
             .onChange((v: string) => { this.expCity = v; })
           TextInput({ text: this.expPostal, placeholder: '邮编 POSTAL' })
             .width(150)
             .height(36)
-            .backgroundColor($r('app.color.page_bg'))
-            .fontColor($r('app.color.text_primary'))
-            .placeholderColor($r('app.color.text_tertiary'))
+            .backgroundColor(Theme.color('page_bg'))
+            .fontColor(Theme.color('text_primary'))
+            .placeholderColor(Theme.color('text_tertiary'))
             .onChange((v: string) => { this.expPostal = v; })
         }
         .width('100%')
@@ -973,8 +975,8 @@ export struct ContestPage {
         Button('取消')
           .layoutWeight(1)
           .height(42)
-          .backgroundColor($r('app.color.card_bg'))
-          .fontColor($r('app.color.text_secondary'))
+          .backgroundColor(Theme.color('card_bg'))
+          .fontColor(Theme.color('text_secondary'))
           .onClick(() => {
             this.exportSheetOn = false;
           })
@@ -982,7 +984,7 @@ export struct ContestPage {
           .layoutWeight(2)
           .height(42)
           .fontSize(14)
-          .backgroundColor($r('app.color.accent'))
+          .backgroundColor(Theme.color('accent'))
           .onClick(() => {
             this.doExport();
           })
@@ -1000,16 +1002,16 @@ export struct ContestPage {
         Text('新建竞赛')
           .fontSize(17)
           .fontWeight(FontWeight.Bold)
-          .fontColor($r('app.color.text_primary'))
+          .fontColor(Theme.color('text_primary'))
         Blank()
         Text('按起止时间归属 QSO')
           .fontSize(10)
-          .fontColor($r('app.color.text_tertiary'))
+          .fontColor(Theme.color('text_tertiary'))
       }
       .width('100%')
 
       Row({ space: 8 }) {
-        Text('类型').fontSize(12).fontColor($r('app.color.text_secondary'))
+        Text('类型').fontSize(12).fontColor(Theme.color('text_secondary'))
         Select(CONTEST_NAMES.map((n: string): SelectOption => { return { value: n }; }))
           .selected(this.sessTypeIdx)
           .value(CONTEST_NAMES[this.sessTypeIdx])
@@ -1025,33 +1027,33 @@ export struct ContestPage {
       TextInput({ text: this.sessName, placeholder: '竞赛名称' })
         .width('100%')
         .height(38)
-        .backgroundColor($r('app.color.page_bg'))
-        .fontColor($r('app.color.text_primary'))
-        .placeholderColor($r('app.color.text_tertiary'))
+        .backgroundColor(Theme.color('page_bg'))
+        .fontColor(Theme.color('text_primary'))
+        .placeholderColor(Theme.color('text_tertiary'))
         .onChange((v: string) => { this.sessName = v; })
 
       Row({ space: 8 }) {
-        Text('开始').fontSize(12).fontColor($r('app.color.text_secondary'))
+        Text('开始').fontSize(12).fontColor(Theme.color('text_secondary'))
         TextInput({ text: this.sessStart, placeholder: 'YYYY-MM-DD HHMM' })
           .layoutWeight(1)
           .height(38)
           .fontFamily('monospace')
-          .backgroundColor($r('app.color.page_bg'))
-          .fontColor($r('app.color.text_primary'))
-          .placeholderColor($r('app.color.text_tertiary'))
+          .backgroundColor(Theme.color('page_bg'))
+          .fontColor(Theme.color('text_primary'))
+          .placeholderColor(Theme.color('text_tertiary'))
           .onChange((v: string) => { this.sessStart = v; })
       }
       .width('100%')
 
       Row({ space: 8 }) {
-        Text('结束').fontSize(12).fontColor($r('app.color.text_secondary'))
+        Text('结束').fontSize(12).fontColor(Theme.color('text_secondary'))
         TextInput({ text: this.sessEnd, placeholder: 'YYYY-MM-DD HHMM' })
           .layoutWeight(1)
           .height(38)
           .fontFamily('monospace')
-          .backgroundColor($r('app.color.page_bg'))
-          .fontColor($r('app.color.text_primary'))
-          .placeholderColor($r('app.color.text_tertiary'))
+          .backgroundColor(Theme.color('page_bg'))
+          .fontColor(Theme.color('text_primary'))
+          .placeholderColor(Theme.color('text_tertiary'))
           .onChange((v: string) => { this.sessEnd = v; })
       }
       .width('100%')
@@ -1060,7 +1062,7 @@ export struct ContestPage {
         .width('100%')
         .height(42)
         .fontSize(15)
-        .backgroundColor($r('app.color.accent'))
+        .backgroundColor(Theme.color('accent'))
         .onClick(() => {
           this.createSessionFromForm();
         })

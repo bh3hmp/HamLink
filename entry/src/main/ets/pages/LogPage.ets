@@ -1,3 +1,4 @@
+import { Theme } from '../common/Theme';
 /**
  * 通联日志（v0.4.2 全面优化版）
  * 使用 DbService 统一数据库服务
@@ -19,6 +20,7 @@ const MODES: string[] = ['SSB', 'CW', 'FM', 'FT8', 'AM', 'DIGI', 'PSK', 'RTTY'];
 
 @Component
 export struct LogPage {
+  @StorageProp('theme_ver') themeVer: number = 0;
   // 录入区
   @State call: string = '';
   @State freq: string = '14.074';
@@ -341,7 +343,7 @@ export struct LogPage {
         },
         secondaryButton: {
           value: '更新',
-          fontColor: $r('app.color.accent'),
+          fontColor: Theme.color('accent'),
           action: (): void => {
             this.persistQso(cs, input);
           }
@@ -429,7 +431,7 @@ export struct LogPage {
       },
       secondaryButton: {
         value: '删除',
-        fontColor: $r('app.color.danger'),
+        fontColor: Theme.color('danger'),
         action: (): void => {
           this.deleteQso(rec.id);
         }
@@ -493,7 +495,7 @@ export struct LogPage {
       },
       secondaryButton: {
         value: '删除',
-        fontColor: $r('app.color.danger'),
+        fontColor: Theme.color('danger'),
         action: (): void => {
           this.deleteSelected();
         }
@@ -577,7 +579,7 @@ export struct LogPage {
   syncDot(on: boolean) {
     Text('●')
       .fontSize(8)
-      .fontColor(on ? $r('app.color.success') : $r('app.color.danger'))
+      .fontColor(on ? Theme.color('success') : Theme.color('danger'))
   }
 
   @Builder
@@ -586,11 +588,11 @@ export struct LogPage {
       Column({ space: 12 }) {
         Row() {
           Text(this.isEditing ? '✏ 编辑 QSO' : '快速记录 QSO')
-            .fontSize(18).fontWeight(FontWeight.Bold).fontColor($r('app.color.text_primary'))
+            .fontSize(18).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary'))
           Blank()
           if (!this.isEditing) {
             Text(`${this.nowHm()} · 自动时间`)
-              .fontSize(11).fontColor($r('app.color.text_secondary'))
+              .fontSize(11).fontColor(Theme.color('text_secondary'))
           }
         }
         .width('100%')
@@ -598,89 +600,89 @@ export struct LogPage {
         Row({ space: 8 }) {
           TextInput({ text: this.call, placeholder: '对方呼号（必填）' })
             .layoutWeight(1).height(42)
-            .backgroundColor($r('app.color.fill_bg'))
-            .fontColor($r('app.color.text_primary'))
-            .placeholderColor($r('app.color.text_tertiary'))
+            .backgroundColor(Theme.color('fill_bg'))
+            .fontColor(Theme.color('text_primary'))
+            .placeholderColor(Theme.color('text_tertiary'))
             .fontFamily('monospace')
             .onChange((v: string) => { this.onCallInput(v); })
           Select(MODES.map((m: string): SelectOption => { return { value: m }; }))
             .selected(this.modeIndex)
             .value(MODES[this.modeIndex])
             .height(42).width(104)
-            .backgroundColor($r('app.color.fill_bg'))
-            .fontColor($r('app.color.text_primary'))
+            .backgroundColor(Theme.color('fill_bg'))
+            .fontColor(Theme.color('text_primary'))
             .onSelect((idx: number) => { this.modeIndex = idx; })
         }
         .width('100%')
 
         if (this.dxccPreview !== '') {
-          Text(this.dxccPreview).fontSize(11).fontColor($r('app.color.success')).width('100%')
+          Text(this.dxccPreview).fontSize(11).fontColor(Theme.color('success')).width('100%')
         }
 
         Row({ space: 8 }) {
           TextInput({ text: this.freq, placeholder: '频率 MHz' })
             .layoutWeight(1).height(42)
             .type(InputType.NUMBER_DECIMAL)
-            .backgroundColor($r('app.color.fill_bg'))
-            .fontColor($r('app.color.text_primary'))
-            .placeholderColor($r('app.color.text_tertiary'))
+            .backgroundColor(Theme.color('fill_bg'))
+            .fontColor(Theme.color('text_primary'))
+            .placeholderColor(Theme.color('text_tertiary'))
             .fontFamily('monospace')
             .onChange((v: string) => { this.freq = v; })
           TextInput({ text: this.grid, placeholder: '网格（如 PM01）' })
             .width(150).height(42)
-            .backgroundColor($r('app.color.fill_bg'))
-            .fontColor($r('app.color.text_primary'))
-            .placeholderColor($r('app.color.text_tertiary'))
+            .backgroundColor(Theme.color('fill_bg'))
+            .fontColor(Theme.color('text_primary'))
+            .placeholderColor(Theme.color('text_tertiary'))
             .fontFamily('monospace')
             .onChange((v: string) => { this.onGridInput(v); })
         }
         .width('100%')
 
         if (this.distPreview !== '') {
-          Text(this.distPreview).fontSize(11).fontColor($r('app.color.warning')).width('100%')
+          Text(this.distPreview).fontSize(11).fontColor(Theme.color('warning')).width('100%')
         }
 
         Row({ space: 8 }) {
           TextInput({ text: this.entryDate, placeholder: '日期 YYYYMMDD' })
             .layoutWeight(1).height(42)
-            .backgroundColor($r('app.color.fill_bg'))
-            .fontColor($r('app.color.text_primary'))
-            .placeholderColor($r('app.color.text_tertiary'))
+            .backgroundColor(Theme.color('fill_bg'))
+            .fontColor(Theme.color('text_primary'))
+            .placeholderColor(Theme.color('text_tertiary'))
             .fontFamily('monospace')
             .onChange((v: string) => { this.entryDate = v; })
           TextInput({ text: this.entryTime, placeholder: '时间 HHMMSS' })
             .layoutWeight(1).height(42)
-            .backgroundColor($r('app.color.fill_bg'))
-            .fontColor($r('app.color.text_primary'))
-            .placeholderColor($r('app.color.text_tertiary'))
+            .backgroundColor(Theme.color('fill_bg'))
+            .fontColor(Theme.color('text_primary'))
+            .placeholderColor(Theme.color('text_tertiary'))
             .fontFamily('monospace')
             .onChange((v: string) => { this.entryTime = v; })
           Button('现在')
             .width(60).height(42).fontSize(13)
-            .backgroundColor($r('app.color.fill_bg'))
-            .fontColor($r('app.color.accent'))
+            .backgroundColor(Theme.color('fill_bg'))
+            .fontColor(Theme.color('accent'))
             .onClick(() => { this.fillNow(); })
         }
         .width('100%')
 
         if (this.dateDisplay() !== '' && this.timeDisplay() !== '') {
           Text(`记录时间 ${this.dateDisplay()} ${this.timeDisplay()}`)
-            .fontSize(11).fontColor($r('app.color.text_tertiary')).width('100%')
+            .fontSize(11).fontColor(Theme.color('text_tertiary')).width('100%')
         }
 
         Row({ space: 8 }) {
           TextInput({ text: this.rstSent, placeholder: 'RST 发' })
             .layoutWeight(1).height(42)
-            .backgroundColor($r('app.color.fill_bg'))
-            .fontColor($r('app.color.text_primary'))
-            .placeholderColor($r('app.color.text_tertiary'))
+            .backgroundColor(Theme.color('fill_bg'))
+            .fontColor(Theme.color('text_primary'))
+            .placeholderColor(Theme.color('text_tertiary'))
             .fontFamily('monospace')
             .onChange((v: string) => { this.rstSent = v; })
           TextInput({ text: this.rstRecv, placeholder: 'RST 收' })
             .layoutWeight(1).height(42)
-            .backgroundColor($r('app.color.fill_bg'))
-            .fontColor($r('app.color.text_primary'))
-            .placeholderColor($r('app.color.text_tertiary'))
+            .backgroundColor(Theme.color('fill_bg'))
+            .fontColor(Theme.color('text_primary'))
+            .placeholderColor(Theme.color('text_tertiary'))
             .fontFamily('monospace')
             .onChange((v: string) => { this.rstRecv = v; })
         }
@@ -689,32 +691,32 @@ export struct LogPage {
         Row({ space: 8 }) {
           TextInput({ text: this.name, placeholder: '姓名（可选）' })
             .layoutWeight(1).height(42)
-            .backgroundColor($r('app.color.fill_bg'))
-            .fontColor($r('app.color.text_primary'))
-            .placeholderColor($r('app.color.text_tertiary'))
+            .backgroundColor(Theme.color('fill_bg'))
+            .fontColor(Theme.color('text_primary'))
+            .placeholderColor(Theme.color('text_tertiary'))
             .onChange((v: string) => { this.name = v; })
           TextInput({ text: this.qth, placeholder: 'QTH 地名（可选）' })
             .layoutWeight(1).height(42)
-            .backgroundColor($r('app.color.fill_bg'))
-            .fontColor($r('app.color.text_primary'))
-            .placeholderColor($r('app.color.text_tertiary'))
+            .backgroundColor(Theme.color('fill_bg'))
+            .fontColor(Theme.color('text_primary'))
+            .placeholderColor(Theme.color('text_tertiary'))
             .onChange((v: string) => { this.qth = v; })
         }
         .width('100%')
 
         TextInput({ text: this.comment, placeholder: '备注（可选）' })
           .width('100%').height(42)
-          .backgroundColor($r('app.color.fill_bg'))
-          .fontColor($r('app.color.text_primary'))
-          .placeholderColor($r('app.color.text_tertiary'))
+          .backgroundColor(Theme.color('fill_bg'))
+          .fontColor(Theme.color('text_primary'))
+          .placeholderColor(Theme.color('text_tertiary'))
           .onChange((v: string) => { this.comment = v; })
 
         if (this.isEditing) {
           Row() {
             Text('日志平台同步状态')
-              .fontSize(12).fontColor($r('app.color.text_secondary')).layoutWeight(1)
+              .fontSize(12).fontColor(Theme.color('text_secondary')).layoutWeight(1)
             Text('绿=已同步 · 红=未同步')
-              .fontSize(9).fontColor($r('app.color.text_tertiary'))
+              .fontSize(9).fontColor(Theme.color('text_tertiary'))
           }
           .width('100%')
 
@@ -722,9 +724,9 @@ export struct LogPage {
             Column({ space: 4 }) {
               Text('LoTW')
                 .fontSize(10)
-                .fontColor(this.syncLotw ? $r('app.color.success') : $r('app.color.text_tertiary'))
+                .fontColor(this.syncLotw ? Theme.color('success') : Theme.color('text_tertiary'))
               Toggle({ type: ToggleType.Switch, isOn: this.syncLotw })
-                .selectedColor($r('app.color.success'))
+                .selectedColor(Theme.color('success'))
                 .width(38).height(22)
                 .onChange((v: boolean) => { this.syncLotw = v; })
             }
@@ -734,9 +736,9 @@ export struct LogPage {
             Column({ space: 4 }) {
               Text('QRZ')
                 .fontSize(10)
-                .fontColor(this.syncQrz ? $r('app.color.success') : $r('app.color.text_tertiary'))
+                .fontColor(this.syncQrz ? Theme.color('success') : Theme.color('text_tertiary'))
               Toggle({ type: ToggleType.Switch, isOn: this.syncQrz })
-                .selectedColor($r('app.color.success'))
+                .selectedColor(Theme.color('success'))
                 .width(38).height(22)
                 .onChange((v: boolean) => { this.syncQrz = v; })
             }
@@ -746,9 +748,9 @@ export struct LogPage {
             Column({ space: 4 }) {
               Text('ClubLog')
                 .fontSize(10)
-                .fontColor(this.syncClubLog ? $r('app.color.success') : $r('app.color.text_tertiary'))
+                .fontColor(this.syncClubLog ? Theme.color('success') : Theme.color('text_tertiary'))
               Toggle({ type: ToggleType.Switch, isOn: this.syncClubLog })
-                .selectedColor($r('app.color.success'))
+                .selectedColor(Theme.color('success'))
                 .width(38).height(22)
                 .onChange((v: boolean) => { this.syncClubLog = v; })
             }
@@ -758,9 +760,9 @@ export struct LogPage {
             Column({ space: 4 }) {
               Text('Wavelog')
                 .fontSize(10)
-                .fontColor(this.syncWavelog ? $r('app.color.success') : $r('app.color.text_tertiary'))
+                .fontColor(this.syncWavelog ? Theme.color('success') : Theme.color('text_tertiary'))
               Toggle({ type: ToggleType.Switch, isOn: this.syncWavelog })
-                .selectedColor($r('app.color.success'))
+                .selectedColor(Theme.color('success'))
                 .width(38).height(22)
                 .onChange((v: boolean) => { this.syncWavelog = v; })
             }
@@ -770,9 +772,9 @@ export struct LogPage {
             Column({ space: 4 }) {
               Text('eQSL')
                 .fontSize(10)
-                .fontColor(this.syncEqsl ? $r('app.color.success') : $r('app.color.text_tertiary'))
+                .fontColor(this.syncEqsl ? Theme.color('success') : Theme.color('text_tertiary'))
               Toggle({ type: ToggleType.Switch, isOn: this.syncEqsl })
-                .selectedColor($r('app.color.success'))
+                .selectedColor(Theme.color('success'))
                 .width(38).height(22)
                 .onChange((v: boolean) => { this.syncEqsl = v; })
             }
@@ -784,7 +786,7 @@ export struct LogPage {
 
         Button(this.qsoSaving ? '保存中…' : (this.isEditing ? '更新 QSO' : '保存 QSO'))
           .width('100%').height(46).fontSize(16)
-          .backgroundColor(this.isEditing ? $r('app.color.warning') : $r('app.color.accent'))
+          .backgroundColor(this.isEditing ? Theme.color('warning') : Theme.color('accent'))
           .enabled(!this.qsoSaving)
           .onClick(() => { this.save(); })
 
@@ -792,13 +794,13 @@ export struct LogPage {
           Row({ space: 10 }) {
             Button('导入 ADIF')
               .layoutWeight(1).height(38).fontSize(13)
-              .backgroundColor($r('app.color.fill_bg'))
-              .fontColor($r('app.color.text_secondary'))
+              .backgroundColor(Theme.color('fill_bg'))
+              .fontColor(Theme.color('text_secondary'))
               .onClick(() => { this.importAdif(); })
             Button('导出 ADIF')
               .layoutWeight(1).height(38).fontSize(13)
-              .backgroundColor($r('app.color.fill_bg'))
-              .fontColor($r('app.color.text_secondary'))
+              .backgroundColor(Theme.color('fill_bg'))
+              .fontColor(Theme.color('text_secondary'))
               .onClick(() => { this.exportAdif(); })
           }
           .width('100%')
@@ -816,31 +818,31 @@ export struct LogPage {
       Scroll() {
         Column({ space: 12 }) {
           if (this.dbMsg !== '') {
-            Text(this.dbMsg).fontColor($r('app.color.danger')).fontSize(12)
+            Text(this.dbMsg).fontColor(Theme.color('danger')).fontSize(12)
           }
 
           // ===== 统计概览 =====
           Row({ space: 16 }) {
             Column() {
-              Text(this.totalQso.toString()).fontSize(22).fontWeight(FontWeight.Bold).fontColor($r('app.color.accent'))
-              Text('总通联').fontSize(11).fontColor($r('app.color.text_secondary'))
+              Text(this.totalQso.toString()).fontSize(22).fontWeight(FontWeight.Bold).fontColor(Theme.color('accent'))
+              Text('总通联').fontSize(11).fontColor(Theme.color('text_secondary'))
             }.layoutWeight(1).alignItems(HorizontalAlign.Center)
 
             Column() {
               Text(this.allQsos.length > 0 ? QsoAnalyzer.analyze(this.allQsos, this.homeGrid).uniqueDxccCount.toString() : '0')
-                .fontSize(22).fontWeight(FontWeight.Bold).fontColor($r('app.color.purple'))
-              Text('DXCC').fontSize(11).fontColor($r('app.color.text_secondary'))
+                .fontSize(22).fontWeight(FontWeight.Bold).fontColor(Theme.color('purple'))
+              Text('DXCC').fontSize(11).fontColor(Theme.color('text_secondary'))
             }.layoutWeight(1).alignItems(HorizontalAlign.Center)
 
             Column() {
               Text(this.allQsos.length > 0 ? QsoAnalyzer.analyze(this.allQsos, this.homeGrid).uniqueGrids4.toString() : '0')
-                .fontSize(22).fontWeight(FontWeight.Bold).fontColor($r('app.color.success'))
-              Text('网格数').fontSize(11).fontColor($r('app.color.text_secondary'))
+                .fontSize(22).fontWeight(FontWeight.Bold).fontColor(Theme.color('success'))
+              Text('网格数').fontSize(11).fontColor(Theme.color('text_secondary'))
             }.layoutWeight(1).alignItems(HorizontalAlign.Center)
           }
           .width('100%')
           .padding(12)
-          .backgroundColor($r('app.color.card_bg'))
+          .backgroundColor(Theme.color('card_bg'))
           .borderRadius(10)
 
           // ===== 搜索筛选区 =====
@@ -899,26 +901,26 @@ export struct LogPage {
             if (this.selecting) {
               Row({ space: 8 }) {
                 Text(`已选 ${this.selectedIds.length.toString()} 项`)
-                  .fontSize(12).fontColor($r('app.color.accent')).layoutWeight(1)
+                  .fontSize(12).fontColor(Theme.color('accent')).layoutWeight(1)
                 Button(this.selectedIds.length === this.list.length ? '取消全选' : '全选')
                   .height(30).fontSize(11)
-                  .backgroundColor($r('app.color.fill_bg'))
-                  .fontColor($r('app.color.text_secondary'))
+                  .backgroundColor(Theme.color('fill_bg'))
+                  .fontColor(Theme.color('text_secondary'))
                   .onClick(() => { this.toggleSelectAll(); })
                 Button('删除')
                   .height(30).fontSize(11)
-                  .backgroundColor($r('app.color.danger'))
+                  .backgroundColor(Theme.color('danger'))
                   .onClick(() => { this.confirmDeleteSelected(); })
                 Button('取消')
                   .height(30).fontSize(11)
-                  .backgroundColor($r('app.color.fill_bg'))
-                  .fontColor($r('app.color.text_secondary'))
+                  .backgroundColor(Theme.color('fill_bg'))
+                  .fontColor(Theme.color('text_secondary'))
                   .onClick(() => { this.exitSelect(); })
               }
               .width('100%')
             } else {
               Text(`显示 ${this.list.length.toString()} 条（共 ${this.totalQso.toString()} 条）`)
-                .fontSize(12).fontColor($r('app.color.text_secondary'))
+                .fontSize(12).fontColor(Theme.color('text_secondary'))
             }
 
             // ===== QSO 表格 =====
@@ -926,12 +928,12 @@ export struct LogPage {
               if (this.selecting) {
                 Text('').width(22)
               }
-              Text('呼号').layoutWeight(3).fontSize(10).fontColor($r('app.color.text_tertiary'))
-              Text('日期').layoutWeight(3).fontSize(10).fontColor($r('app.color.text_tertiary'))
-              Text('网格').layoutWeight(2).fontSize(10).fontColor($r('app.color.text_tertiary'))
-              Text('信号').layoutWeight(2).fontSize(10).fontColor($r('app.color.text_tertiary'))
-              Text('频段/模式').layoutWeight(2).fontSize(10).fontColor($r('app.color.text_tertiary'))
-              Text('同步').layoutWeight(4).fontSize(10).fontColor($r('app.color.text_tertiary'))
+              Text('呼号').layoutWeight(3).fontSize(10).fontColor(Theme.color('text_tertiary'))
+              Text('日期').layoutWeight(3).fontSize(10).fontColor(Theme.color('text_tertiary'))
+              Text('网格').layoutWeight(2).fontSize(10).fontColor(Theme.color('text_tertiary'))
+              Text('信号').layoutWeight(2).fontSize(10).fontColor(Theme.color('text_tertiary'))
+              Text('频段/模式').layoutWeight(2).fontSize(10).fontColor(Theme.color('text_tertiary'))
+              Text('同步').layoutWeight(4).fontSize(10).fontColor(Theme.color('text_tertiary'))
               Text('').width(56)
             }
             .width('100%')
@@ -945,7 +947,7 @@ export struct LogPage {
                       Checkbox({ name: rec.id.toString(), group: 'qso' })
                         .select(this.isSelected(rec.id))
                         .width(22).height(22)
-                        .selectedColor($r('app.color.accent'))
+                        .selectedColor(Theme.color('accent'))
                         .hitTestBehavior(HitTestMode.None)
                     }
                 Column({ space: 2 }) {
@@ -953,7 +955,7 @@ export struct LogPage {
                     Text(this.flagOf(rec.callsign))
                       .fontSize(15)
                     Text(rec.callsign)
-                      .fontSize(15).fontWeight(FontWeight.Bold).fontColor($r('app.color.text_primary'))
+                      .fontSize(15).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary'))
                       .maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
                   }
                   if (this.displayCountry(rec) !== '') {
@@ -967,10 +969,10 @@ export struct LogPage {
 
                     Column({ space: 1 }) {
                       Text(this.dateCell(rec.qsoDate))
-                        .fontSize(9).fontColor($r('app.color.text_tertiary'))
+                        .fontSize(9).fontColor(Theme.color('text_tertiary'))
                         .maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
                       Text(this.timeCell(rec.timeOn))
-                        .fontSize(11).fontColor($r('app.color.text_secondary'))
+                        .fontSize(11).fontColor(Theme.color('text_secondary'))
                         .fontFamily('monospace')
                     }
                     .layoutWeight(3)
@@ -978,25 +980,25 @@ export struct LogPage {
 
                     Text(rec.grid !== '' ? rec.grid : '—')
                       .layoutWeight(2)
-                      .fontSize(11).fontColor($r('app.color.text_secondary'))
+                      .fontSize(11).fontColor(Theme.color('text_secondary'))
                       .fontFamily('monospace')
                       .maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
 
                     Text(this.rstCell(rec))
                       .layoutWeight(2)
-                      .fontSize(11).fontColor($r('app.color.text_primary'))
+                      .fontSize(11).fontColor(Theme.color('text_primary'))
                       .fontFamily('monospace')
                       .maxLines(1)
 
                     Column({ space: 2 }) {
                       Text(rec.band)
-                        .fontSize(10).fontColor($r('app.color.accent'))
+                        .fontSize(10).fontColor(Theme.color('accent'))
                         .padding({ left: 6, right: 6, top: 1, bottom: 1 })
-                        .backgroundColor($r('app.color.accent_soft'))
+                        .backgroundColor(Theme.color('accent_soft'))
                         .borderRadius(4)
                         .maxLines(1)
                       Text(rec.mode)
-                        .fontSize(9).fontColor($r('app.color.text_tertiary'))
+                        .fontSize(9).fontColor(Theme.color('text_tertiary'))
                         .maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
                     }
                     .layoutWeight(2)
@@ -1007,25 +1009,25 @@ export struct LogPage {
                         this.syncDot(rec.syncLotw)
                         Text('LoTW')
                           .fontSize(8)
-                          .fontColor(rec.syncLotw ? $r('app.color.success') : $r('app.color.danger'))
+                          .fontColor(rec.syncLotw ? Theme.color('success') : Theme.color('danger'))
                         this.syncDot(rec.syncQrz)
                         Text('QRZ')
                           .fontSize(8)
-                          .fontColor(rec.syncQrz ? $r('app.color.success') : $r('app.color.danger'))
+                          .fontColor(rec.syncQrz ? Theme.color('success') : Theme.color('danger'))
                         this.syncDot(rec.syncEqsl)
                         Text('eQSL')
                           .fontSize(8)
-                          .fontColor(rec.syncEqsl ? $r('app.color.success') : $r('app.color.danger'))
+                          .fontColor(rec.syncEqsl ? Theme.color('success') : Theme.color('danger'))
                       }
                       Row({ space: 3 }) {
                         this.syncDot(rec.syncClubLog)
                         Text('Club')
                           .fontSize(8)
-                          .fontColor(rec.syncClubLog ? $r('app.color.success') : $r('app.color.danger'))
+                          .fontColor(rec.syncClubLog ? Theme.color('success') : Theme.color('danger'))
                         this.syncDot(rec.syncWavelog)
                         Text('Wave')
                           .fontSize(8)
-                          .fontColor(rec.syncWavelog ? $r('app.color.success') : $r('app.color.danger'))
+                          .fontColor(rec.syncWavelog ? Theme.color('success') : Theme.color('danger'))
                       }
                     }
                     .layoutWeight(4)
@@ -1039,15 +1041,15 @@ export struct LogPage {
                           .fontSize(12)
                           .width(26).height(26)
                           .padding(0)
-                          .backgroundColor($r('app.color.accent_soft'))
-                          .fontColor($r('app.color.accent'))
+                          .backgroundColor(Theme.color('accent_soft'))
+                          .fontColor(Theme.color('accent'))
                           .onClick(() => { this.editQso(rec); })
                         Button('×')
                           .fontSize(13)
                           .width(26).height(26)
                           .padding(0)
-                          .backgroundColor($r('app.color.danger_soft'))
-                          .fontColor($r('app.color.danger'))
+                          .backgroundColor(Theme.color('danger_soft'))
+                          .fontColor(Theme.color('danger'))
                           .onClick(() => { this.confirmDeleteQso(rec); })
                       }
                       .width(56)
@@ -1055,9 +1057,9 @@ export struct LogPage {
                   }
                   .width('100%')
                   .padding({ left: 14, right: 10, top: 10, bottom: 10 })
-                  .backgroundColor(this.isSelected(rec.id) ? $r('app.color.accent_soft') : $r('app.color.card_bg'))
+                  .backgroundColor(this.isSelected(rec.id) ? Theme.color('accent_soft') : Theme.color('card_bg'))
                   .borderRadius(10)
-                  .border({ width: 1, color: this.isSelected(rec.id) ? $r('app.color.accent') : $r('app.color.border') })
+                  .border({ width: 1, color: this.isSelected(rec.id) ? Theme.color('accent') : Theme.color('border') })
                   .onClick(() => {
                     if (this.selecting) {
                       this.toggleSelect(rec.id);
@@ -1073,13 +1075,13 @@ export struct LogPage {
             .width('100%')
           } else {
             Text(`显示 ${this.contestQsos.length.toString()} 条 · ${ContestService.contestDisplayName(this.filterContest)}`)
-              .fontSize(12).fontColor($r('app.color.text_secondary'))
+              .fontSize(12).fontColor(Theme.color('text_secondary'))
 
             Row() {
-              Text('呼号').layoutWeight(3).fontSize(10).fontColor($r('app.color.text_tertiary'))
-              Text('日期').layoutWeight(3).fontSize(10).fontColor($r('app.color.text_tertiary'))
-              Text('交换').layoutWeight(4).fontSize(10).fontColor($r('app.color.text_tertiary'))
-              Text('分数').layoutWeight(2).fontSize(10).fontColor($r('app.color.text_tertiary'))
+              Text('呼号').layoutWeight(3).fontSize(10).fontColor(Theme.color('text_tertiary'))
+              Text('日期').layoutWeight(3).fontSize(10).fontColor(Theme.color('text_tertiary'))
+              Text('交换').layoutWeight(4).fontSize(10).fontColor(Theme.color('text_tertiary'))
+              Text('分数').layoutWeight(2).fontSize(10).fontColor(Theme.color('text_tertiary'))
             }
             .width('100%')
             .padding({ left: 14, right: 14 })
@@ -1090,17 +1092,17 @@ export struct LogPage {
                   Row({ space: 6 }) {
                     Column({ space: 2 }) {
                       Text(cq.callsign)
-                        .fontSize(15).fontWeight(FontWeight.Bold).fontColor($r('app.color.text_primary'))
+                        .fontSize(15).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary'))
                         .maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
                       Row({ space: 4 }) {
                         if (cq.multiplier) {
-                          Text('M').fontSize(9).fontColor($r('app.color.success'))
+                          Text('M').fontSize(9).fontColor(Theme.color('success'))
                         }
                         if (cq.duplicate) {
-                          Text('DUP').fontSize(9).fontColor($r('app.color.danger'))
+                          Text('DUP').fontSize(9).fontColor(Theme.color('danger'))
                         }
                         Text(`${cq.band} ${cq.mode}`)
-                          .fontSize(9).fontColor($r('app.color.text_tertiary'))
+                          .fontSize(9).fontColor(Theme.color('text_tertiary'))
                           .maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
                       }
                     }
@@ -1109,10 +1111,10 @@ export struct LogPage {
 
                     Column({ space: 1 }) {
                       Text(this.dateCell(cq.qsoDate))
-                        .fontSize(9).fontColor($r('app.color.text_tertiary'))
+                        .fontSize(9).fontColor(Theme.color('text_tertiary'))
                         .maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
                       Text(this.timeCell(cq.timeOn))
-                        .fontSize(11).fontColor($r('app.color.text_secondary'))
+                        .fontSize(11).fontColor(Theme.color('text_secondary'))
                         .fontFamily('monospace')
                     }
                     .layoutWeight(3)
@@ -1120,17 +1122,17 @@ export struct LogPage {
 
                     Text(`发:${cq.exchangeSent}  收:${cq.exchangeRecv}`)
                       .layoutWeight(4)
-                      .fontSize(11).fontColor($r('app.color.text_secondary'))
+                      .fontSize(11).fontColor(Theme.color('text_secondary'))
                       .maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
 
                     Text(`${cq.points}`)
                       .layoutWeight(2)
-                      .fontSize(12).fontColor($r('app.color.warning'))
+                      .fontSize(12).fontColor(Theme.color('warning'))
                       .maxLines(1)
                   }
                   .width('100%')
                   .padding({ left: 14, right: 14, top: 9, bottom: 9 })
-                  .backgroundColor($r('app.color.card_bg'))
+                  .backgroundColor(Theme.color('card_bg'))
                   .borderRadius(8)
                 }
               }, (cq: ContestQso) => cq.id.toString())
@@ -1151,7 +1153,7 @@ export struct LogPage {
         .width(56)
         .height(56)
         .borderRadius(28)
-        .backgroundColor($r('app.color.accent'))
+        .backgroundColor(Theme.color('accent'))
         .fontColor('#ffffff')
         .shadow({ radius: 16, color: '#40000000', offsetY: 6 })
         .margin({ right: 20, bottom: 28 })
@@ -1159,7 +1161,7 @@ export struct LogPage {
         .bindSheet($$this.sheetOn, this.logForm(), {
           height: SheetSize.LARGE,
           dragBar: true,
-          backgroundColor: $r('app.color.page_bg'),
+          backgroundColor: Theme.color('page_bg'),
           onDisappear: () => {
             this.sheetOn = false;
           }
@@ -1167,7 +1169,7 @@ export struct LogPage {
     }
     .width('100%')
     .height('100%')
-    .backgroundColor($r('app.color.page_bg'))
+    .backgroundColor(Theme.color('page_bg'))
   }
 }
 

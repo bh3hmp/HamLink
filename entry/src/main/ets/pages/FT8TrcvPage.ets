@@ -123,6 +123,7 @@ function pad2(n: number): string {
 
 @Component
 export struct FT8TrcvPage {
+  @StorageProp('theme_ver') themeVer: number = 0;
   @State running: boolean = false;
   @State statusText: string = '待启动';
   @State countdown: number = 0;

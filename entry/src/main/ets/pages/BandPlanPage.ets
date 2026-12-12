@@ -1,3 +1,4 @@
+import { Theme } from '../common/Theme';
 /**
  * 频段计划表页（v0.5.0 新增）
  * IARU 业余无线电频段规划，HF/VHF/UHF/SHF 全覆盖
@@ -8,12 +9,13 @@ import { I18n } from '../common/I18n';
 
 @Component
 export struct BandPlanPage {
+  @StorageProp('theme_ver') themeVer: number = 0;
   @State bands: Band[] = [];
   @State selectedCategory: number = 0;  // 0=ALL, 1=HF, 2=VHF, 3=UHF, 4=SHF
   @State expandedBand: number = -1;
   @State queryFreq: string = '';
   @State queryResult: string = '';
-  @State queryColor: ResourceColor = $r('app.color.text_secondary');
+  @State queryColor: ResourceColor = Theme.color('text_secondary');
 
   private categories: string[] = ['全部', 'HF', 'VHF', 'UHF', 'SHF'];
 
@@ -37,7 +39,7 @@ export struct BandPlanPage {
           Blank()
           Text('Band Plan')
             .fontSize(12)
-            .fontColor($r('app.color.text_secondary'))
+            .fontColor(Theme.color('text_secondary'))
             .margin({ left: 8 })
         }
         .width('100%')
@@ -49,15 +51,15 @@ export struct BandPlanPage {
             .type(InputType.NUMBER_DECIMAL)
             .layoutWeight(1)
             .fontSize(14)
-            .backgroundColor($r('app.color.fill_bg'))
-            .fontColor($r('app.color.text_primary'))
+            .backgroundColor(Theme.color('fill_bg'))
+            .fontColor(Theme.color('text_primary'))
             .borderRadius(8)
             .onChange((v: string) => {
               this.queryFreq = v;
             })
           Button('查询')
             .fontSize(14)
-            .backgroundColor($r('app.color.success_strong'))
+            .backgroundColor(Theme.color('success_strong'))
             .fontColor('#ffffff')
             .margin({ left: 8 })
             .onClick(() => {
@@ -80,8 +82,8 @@ export struct BandPlanPage {
             ForEach(this.categories, (cat: string, idx: number) => {
               Text(cat)
                 .fontSize(13)
-                .fontColor(this.selectedCategory === idx ? '#ffffff' : $r('app.color.text_secondary'))
-                .backgroundColor(this.selectedCategory === idx ? $r('app.color.success_strong') : $r('app.color.fill_bg'))
+                .fontColor(this.selectedCategory === idx ? '#ffffff' : Theme.color('text_secondary'))
+                .backgroundColor(this.selectedCategory === idx ? Theme.color('success_strong') : Theme.color('fill_bg'))
                 .padding({ top: 6, bottom: 6, left: 14, right: 14 })
                 .borderRadius(16)
                 .margin({ right: 8 })
@@ -112,7 +114,7 @@ export struct BandPlanPage {
     }
     .width('100%')
     .height('100%')
-    .backgroundColor($r('app.color.page_bg'))
+    .backgroundColor(Theme.color('page_bg'))
     .scrollBar(BarState.Off)
     .edgeEffect(EdgeEffect.Spring)
   }
@@ -126,10 +128,10 @@ export struct BandPlanPage {
           Text(band.name)
             .fontSize(18)
             .fontWeight(FontWeight.Bold)
-            .fontColor($r('app.color.accent_light'))
+            .fontColor(Theme.color('accent_light'))
           Text(BandPlanService.formatFreq(band.startFreq) + ' ~ ' + BandPlanService.formatFreq(band.endFreq))
             .fontSize(11)
-            .fontColor($r('app.color.text_secondary'))
+            .fontColor(Theme.color('text_secondary'))
             .margin({ top: 2 })
         }
         .alignItems(HorizontalAlign.Start)
@@ -137,14 +139,14 @@ export struct BandPlanPage {
 
         Text(band.category)
           .fontSize(11)
-          .fontColor($r('app.color.text_secondary'))
-          .backgroundColor($r('app.color.fill_bg'))
+          .fontColor(Theme.color('text_secondary'))
+          .backgroundColor(Theme.color('fill_bg'))
           .padding({ top: 2, bottom: 2, left: 8, right: 8 })
           .borderRadius(4)
 
         Text(this.expandedBand === idx ? '收起' : '展开')
           .fontSize(12)
-          .fontColor($r('app.color.accent_light'))
+          .fontColor(Theme.color('accent_light'))
           .margin({ left: 12 })
           .onClick(() => {
             if (this.expandedBand === idx) {
@@ -164,17 +166,17 @@ export struct BandPlanPage {
             this.segmentRow(seg, segIdx)
           })
         }
-        .backgroundColor($r('app.color.page_bg'))
+        .backgroundColor(Theme.color('page_bg'))
         .borderRadius(8)
         .padding({ top: 4, bottom: 8 })
       }
     }
     .width('100%')
-    .backgroundColor($r('app.color.card_bg'))
+    .backgroundColor(Theme.color('card_bg'))
     .borderRadius(10)
     .margin({ bottom: 8 })
     .borderWidth(1)
-    .borderColor($r('app.color.border'))
+    .borderColor(Theme.color('border'))
   }
 
   @Builder
@@ -192,11 +194,11 @@ export struct BandPlanPage {
         Column() {
           Text(BandPlanService.formatFreq(seg.startFreq) + ' ~ ' + BandPlanService.formatFreq(seg.endFreq))
             .fontSize(12)
-            .fontColor($r('app.color.text_primary'))
+            .fontColor(Theme.color('text_primary'))
             .fontFamily('monospace')
           Text(seg.label)
             .fontSize(11)
-            .fontColor($r('app.color.text_secondary'))
+            .fontColor(Theme.color('text_secondary'))
             .margin({ top: 2 })
         }
         .alignItems(HorizontalAlign.Start)
@@ -207,10 +209,10 @@ export struct BandPlanPage {
         Column() {
           Text('MAX')
             .fontSize(9)
-            .fontColor($r('app.color.text_tertiary'))
+            .fontColor(Theme.color('text_tertiary'))
           Text(BandPlanService.powerLabel(seg.maxPower))
             .fontSize(11)
-            .fontColor($r('app.color.warning'))
+            .fontColor(Theme.color('warning'))
         }
         .alignItems(HorizontalAlign.End)
       }
@@ -221,7 +223,7 @@ export struct BandPlanPage {
       if (seg.note !== '') {
         Text(seg.note)
           .fontSize(11)
-          .fontColor($r('app.color.text_secondary'))
+          .fontColor(Theme.color('text_secondary'))
           .width('100%')
           .padding({ left: 2, bottom: 4 })
       }
@@ -230,7 +232,7 @@ export struct BandPlanPage {
       if (seg.region !== 'all') {
         Text('限: ' + BandPlanService.regionLabel(seg.region))
           .fontSize(10)
-          .fontColor($r('app.color.danger'))
+          .fontColor(Theme.color('danger'))
           .width('100%')
           .padding({ left: 2 })
       }
@@ -238,7 +240,7 @@ export struct BandPlanPage {
     .width('100%')
     .padding({ left: 12, right: 12, top: 6, bottom: 6 })
     .borderWidth(0.5)
-    .borderColor($r('app.color.fill_bg'))
+    .borderColor(Theme.color('fill_bg'))
     .borderRadius(6)
     .margin({ bottom: 2 })
   }
@@ -247,18 +249,18 @@ export struct BandPlanPage {
     const freq = parseFloat(this.queryFreq);
     if (isNaN(freq) || freq <= 0) {
       this.queryResult = '请输入有效频率';
-      this.queryColor = $r('app.color.danger');
+      this.queryColor = Theme.color('danger');
       return;
     }
     const result = BandPlanService.findSegment(freq);
     if (!result) {
       this.queryResult = freq.toFixed(3) + ' MHz 不在任何业余频段内';
-      this.queryColor = $r('app.color.danger');
+      this.queryColor = Theme.color('danger');
       return;
     }
     if (!result.inBand) {
       this.queryResult = freq.toFixed(3) + ' MHz 在 ' + result.band + ' 频段内，但不在标准子段';
-      this.queryColor = $r('app.color.warning');
+      this.queryColor = Theme.color('warning');
       return;
     }
     const seg = result.segment;

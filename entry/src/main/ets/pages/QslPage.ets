@@ -1,3 +1,4 @@
+import { Theme } from '../common/Theme';
 /**
  * QSL 电子卡片管理页（v0.4.7 新增）
  * 卡片列表、统计概览、Canvas 绘制 QSL 卡片预览
@@ -11,6 +12,7 @@ import { I18n } from '../common/I18n';
 
 @Component
 export struct QslPage {
+  @StorageProp('theme_ver') themeVer: number = 0;
   @State cards: QslCard[] = [];
   @State qsos: QsoFull[] = [];
   @State stats: QslStats = { total: 0, sent: 0, received: 0, confirmed: 0 };
@@ -198,7 +200,7 @@ export struct QslPage {
         Blank()
         Button(this.showCreate ? '取消' : '新建')
           .height(32)
-          .backgroundColor(this.showCreate ? $r('app.color.fill_bg') : $r('app.color.success_strong'))
+          .backgroundColor(this.showCreate ? Theme.color('fill_bg') : Theme.color('success_strong'))
           .onClick(() => { this.showCreate = !this.showCreate; })
       }
       .width('100%')
@@ -206,25 +208,25 @@ export struct QslPage {
       // 统计概览
       Row({ space: 12 }) {
         Column() {
-          Text(this.stats.total.toString()).fontSize(18).fontWeight(FontWeight.Bold).fontColor($r('app.color.text_primary'))
-          Text('总数').fontSize(10).fontColor($r('app.color.text_secondary'))
+          Text(this.stats.total.toString()).fontSize(18).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary'))
+          Text('总数').fontSize(10).fontColor(Theme.color('text_secondary'))
         }.layoutWeight(1).alignItems(HorizontalAlign.Center)
         Column() {
-          Text(this.stats.sent.toString()).fontSize(18).fontWeight(FontWeight.Bold).fontColor($r('app.color.accent'))
-          Text('已发').fontSize(10).fontColor($r('app.color.text_secondary'))
+          Text(this.stats.sent.toString()).fontSize(18).fontWeight(FontWeight.Bold).fontColor(Theme.color('accent'))
+          Text('已发').fontSize(10).fontColor(Theme.color('text_secondary'))
         }.layoutWeight(1).alignItems(HorizontalAlign.Center)
         Column() {
-          Text(this.stats.received.toString()).fontSize(18).fontWeight(FontWeight.Bold).fontColor($r('app.color.warning'))
-          Text('已收').fontSize(10).fontColor($r('app.color.text_secondary'))
+          Text(this.stats.received.toString()).fontSize(18).fontWeight(FontWeight.Bold).fontColor(Theme.color('warning'))
+          Text('已收').fontSize(10).fontColor(Theme.color('text_secondary'))
         }.layoutWeight(1).alignItems(HorizontalAlign.Center)
         Column() {
-          Text(this.stats.confirmed.toString()).fontSize(18).fontWeight(FontWeight.Bold).fontColor($r('app.color.success'))
-          Text('已确认').fontSize(10).fontColor($r('app.color.text_secondary'))
+          Text(this.stats.confirmed.toString()).fontSize(18).fontWeight(FontWeight.Bold).fontColor(Theme.color('success'))
+          Text('已确认').fontSize(10).fontColor(Theme.color('text_secondary'))
         }.layoutWeight(1).alignItems(HorizontalAlign.Center)
       }
       .width('100%')
       .padding(12)
-      .backgroundColor($r('app.color.card_bg'))
+      .backgroundColor(Theme.color('card_bg'))
       .borderRadius(10)
 
       // 创建卡片区域
@@ -232,9 +234,9 @@ export struct QslPage {
         Scroll() {
           Column({ space: 10 }) {
             // 选择 QSO
-            Text('选择 QSO').fontSize(13).fontColor($r('app.color.text_secondary'))
+            Text('选择 QSO').fontSize(13).fontColor(Theme.color('text_secondary'))
             if (this.qsos.length === 0) {
-              Text('没有 QSO 记录，请先在日志页录入').fontSize(12).fontColor($r('app.color.danger'))
+              Text('没有 QSO 记录，请先在日志页录入').fontSize(12).fontColor(Theme.color('danger'))
             } else {
               Select(this.qsos.slice(0, 50).map((q: QsoFull): SelectOption => {
                 return { value: q.callsign + ' ' + q.qsoDate + ' ' + q.band };
@@ -246,13 +248,13 @@ export struct QslPage {
             }
 
             // 模板选择
-            Text('卡片模板').fontSize(13).fontColor($r('app.color.text_secondary'))
+            Text('卡片模板').fontSize(13).fontColor(Theme.color('text_secondary'))
             Flex({ wrap: FlexWrap.Wrap }) {
               ForEach(QslService.getTemplates(), (tpl: QslTemplate) => {
                 Button(tpl.name)
                   .height(28).fontSize(11)
                   .margin({ right: 6, bottom: 4 })
-                  .backgroundColor(this.selectedTemplate === tpl.id ? tpl.bgColor : $r('app.color.fill_bg'))
+                  .backgroundColor(this.selectedTemplate === tpl.id ? tpl.bgColor : Theme.color('fill_bg'))
                   .borderWidth(this.selectedTemplate === tpl.id ? 2 : 0)
                   .borderColor(tpl.borderColor)
                   .onClick(() => { this.selectedTemplate = tpl.id; this.redrawPreview(); })
@@ -261,11 +263,11 @@ export struct QslPage {
             .width('100%')
 
             // 卡片预览
-            Text('卡片预览').fontSize(13).fontColor($r('app.color.text_secondary'))
+            Text('卡片预览').fontSize(13).fontColor(Theme.color('text_secondary'))
             Canvas(this.canvasCtx)
               .width('100%')
               .height(200)
-              .backgroundColor($r('app.color.page_bg'))
+              .backgroundColor(Theme.color('page_bg'))
               .borderRadius(8)
               .onReady(() => {
                 this.canvasReady = true;
@@ -289,12 +291,12 @@ export struct QslPage {
 
             Button('创建 QSL 卡片')
               .width('100%')
-              .backgroundColor($r('app.color.success_strong'))
+              .backgroundColor(Theme.color('success_strong'))
               .onClick(() => { this.createCard(); })
           }
           .width('100%')
           .padding(12)
-          .backgroundColor($r('app.color.card_bg'))
+          .backgroundColor(Theme.color('card_bg'))
           .borderRadius(10)
         }
         .layoutWeight(1)
@@ -305,13 +307,13 @@ export struct QslPage {
       if (this.cards.length === 0 && !this.showCreate) {
         Column({ space: 8 }) {
           Text('📭').fontSize(48)
-          Text('暂无 QSL 卡片').fontSize(16).fontColor($r('app.color.text_secondary'))
-          Text('点「新建」从 QSO 记录创建 QSL 卡片').fontSize(12).fontColor($r('app.color.text_secondary'))
+          Text('暂无 QSL 卡片').fontSize(16).fontColor(Theme.color('text_secondary'))
+          Text('点「新建」从 QSO 记录创建 QSL 卡片').fontSize(12).fontColor(Theme.color('text_secondary'))
         }
         .width('100%').margin({ top: 40 })
         .alignItems(HorizontalAlign.Center)
       } else if (!this.showCreate) {
-        Text('卡片列表').fontSize(14).fontWeight(FontWeight.Bold).fontColor($r('app.color.text_primary')).width('100%')
+        Text('卡片列表').fontSize(14).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary')).width('100%')
 
         List({ space: 8 }) {
           ForEach(this.cards, (card: QslCard) => {
@@ -326,12 +328,12 @@ export struct QslPage {
 
                 Column({ space: 2 }) {
                   Row({ space: 6 }) {
-                    Text(card.callsign).fontSize(15).fontWeight(FontWeight.Bold).fontColor($r('app.color.text_primary'))
-                    Text(QslService.typeText(card.type)).fontSize(10).fontColor($r('app.color.purple'))
+                    Text(card.callsign).fontSize(15).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary'))
+                    Text(QslService.typeText(card.type)).fontSize(10).fontColor(Theme.color('purple'))
                   }
-                  Text(card.date + ' ' + card.band + ' ' + card.mode).fontSize(11).fontColor($r('app.color.text_secondary'))
+                  Text(card.date + ' ' + card.band + ' ' + card.mode).fontSize(11).fontColor(Theme.color('text_secondary'))
                   if (card.message !== '') {
-                    Text(card.message).fontSize(10).fontColor($r('app.color.text_tertiary'))
+                    Text(card.message).fontSize(10).fontColor(Theme.color('text_tertiary'))
                   }
                 }
                 .layoutWeight(1)
@@ -349,12 +351,12 @@ export struct QslPage {
                 Button('×')
                   .height(24).width(24)
                   .fontSize(14)
-                  .backgroundColor($r('app.color.fill_bg'))
+                  .backgroundColor(Theme.color('fill_bg'))
                   .onClick(() => { this.deleteCard(card.id); })
               }
               .width('100%')
               .padding(8)
-              .backgroundColor($r('app.color.card_bg'))
+              .backgroundColor(Theme.color('card_bg'))
               .borderRadius(8)
             }
           }, (card: QslCard) => card.id.toString() + '_' + card.status)

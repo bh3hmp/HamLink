@@ -1,3 +1,4 @@
+import { Theme } from '../common/Theme';
 /**
  * 五路云同步页（v0.5.1 增强）
  * LoTW / QRZ Logbook / ClubLog / Wavelog / eQSL 统一配置与同步
@@ -15,6 +16,7 @@ import { I18n } from '../common/I18n';
 
 @Component
 export struct SyncPage {
+  @StorageProp('theme_ver') themeVer: number = 0;
   @State cfg: SyncConfig = {
     lotwUser: '', lotwPass: '', lotwP12: '', lotwP12Pass: '',
     qrzKey: '',
@@ -324,7 +326,7 @@ export struct SyncPage {
       Column({ space: 12 }) {
         Row() {
           Blank()
-          Text(`本地 ${this.totalQso.toString()} 条`).fontSize(12).fontColor($r('app.color.text_secondary'))
+          Text(`本地 ${this.totalQso.toString()} 条`).fontSize(12).fontColor(Theme.color('text_secondary'))
         }
         .width('100%')
 
@@ -332,14 +334,14 @@ export struct SyncPage {
         Button(this.syncing ? '同步中…' : '☁ 一键全部同步')
           .width('100%')
           .height(48)
-          .backgroundColor($r('app.color.accent'))
+          .backgroundColor(Theme.color('accent'))
           .enabled(!this.syncing)
           .onClick(() => { this.syncAll(); })
 
         // ===== LoTW（.p12 签名上传 + 下载确认） =====
         Column({ space: 8 }) {
           Row() {
-            Text('LoTW (ARRL)').fontSize(15).fontWeight(FontWeight.Bold).fontColor($r('app.color.success'))
+            Text('LoTW (ARRL)').fontSize(15).fontWeight(FontWeight.Bold).fontColor(Theme.color('success'))
               .layoutWeight(1)
             Button(this.showLotw ? '收起' : '展开')
               .height(28).fontSize(12)
@@ -349,10 +351,10 @@ export struct SyncPage {
 
           if (this.showLotw) {
             // .p12 证书导入
-            Text('🔐 LoTW 证书 (.p12)').fontSize(13).fontColor($r('app.color.text_primary'))
+            Text('🔐 LoTW 证书 (.p12)').fontSize(13).fontColor(Theme.color('text_primary'))
             Button(this.p12Loaded ? '✅ 已导入 .p12 — 点击重新导入' : '📂 导入 .p12 证书文件')
               .width('100%')
-              .backgroundColor(this.p12Loaded ? $r('app.color.success_strong') : $r('app.color.fill_bg'))
+              .backgroundColor(this.p12Loaded ? Theme.color('success_strong') : Theme.color('fill_bg'))
               .onClick(() => { this.importP12(); })
             TextInput({ text: this.cfg.lotwP12Pass, placeholder: '.p12 密码' })
               .type(InputType.Password)
@@ -360,16 +362,16 @@ export struct SyncPage {
               .width('100%')
             Button('验证证书')
               .width('100%')
-              .backgroundColor($r('app.color.fill_bg'))
+              .backgroundColor(Theme.color('fill_bg'))
               .onClick(() => { this.verifyCert(); })
             if (this.certInfo !== '') {
-              Text(this.certInfo).fontSize(12).fontColor($r('app.color.success')).width('100%')
+              Text(this.certInfo).fontSize(12).fontColor(Theme.color('success')).width('100%')
             }
 
-            Divider().color($r('app.color.border')).margin({ top: 4, bottom: 4 })
+            Divider().color(Theme.color('border')).margin({ top: 4, bottom: 4 })
 
             // LoTW 账号（用于下载确认）
-            Text('📥 LoTW 账号（下载确认用）').fontSize(13).fontColor($r('app.color.text_primary'))
+            Text('📥 LoTW 账号（下载确认用）').fontSize(13).fontColor(Theme.color('text_primary'))
             TextInput({ text: this.cfg.lotwUser, placeholder: 'LoTW 用户名（呼号）' })
               .onChange((v: string) => { this.cfg.lotwUser = v; })
               .width('100%')
@@ -379,23 +381,23 @@ export struct SyncPage {
               .width('100%')
 
             // 操作按钮
-            this.SyncButton('🔐 签名上传到 LoTW', $r('app.color.success_strong'), () => { this.lotwSignUpload(); })
-            this.SyncButton('📥 下载 LoTW 确认', $r('app.color.success'), () => { this.syncLotwOnly(); })
+            this.SyncButton('🔐 签名上传到 LoTW', Theme.color('success_strong'), () => { this.lotwSignUpload(); })
+            this.SyncButton('📥 下载 LoTW 确认', Theme.color('success'), () => { this.syncLotwOnly(); })
 
             Text('💡 .p12 文件从 TQSL 导出：Callsign Certificates → 右键 → Save Certificate File (.p12)')
-              .fontSize(10).fontColor($r('app.color.text_secondary'))
+              .fontSize(10).fontColor(Theme.color('text_secondary'))
           }
         }
         .width('100%')
         .padding(14)
-        .backgroundColor($r('app.color.card_bg'))
+        .backgroundColor(Theme.color('card_bg'))
         .borderRadius(12)
         .alignItems(HorizontalAlign.Start)
 
         // ===== QRZ =====
         Column({ space: 8 }) {
           Row() {
-            Text('QRZ Logbook').fontSize(15).fontWeight(FontWeight.Bold).fontColor($r('app.color.purple'))
+            Text('QRZ Logbook').fontSize(15).fontWeight(FontWeight.Bold).fontColor(Theme.color('purple'))
               .layoutWeight(1)
             Button(this.showQrz ? '收起' : '展开')
               .height(28).fontSize(12)
@@ -409,20 +411,20 @@ export struct SyncPage {
               .onChange((v: string) => { this.cfg.qrzKey = v; })
               .width('100%')
             Text('在 QRZ.com → Logbook → Settings 获取 API Key')
-              .fontSize(11).fontColor($r('app.color.text_secondary'))
-            this.SyncButton('上传到 QRZ', $r('app.color.purple'), () => { this.syncQrzOnly(); })
+              .fontSize(11).fontColor(Theme.color('text_secondary'))
+            this.SyncButton('上传到 QRZ', Theme.color('purple'), () => { this.syncQrzOnly(); })
           }
         }
         .width('100%')
         .padding(14)
-        .backgroundColor($r('app.color.card_bg'))
+        .backgroundColor(Theme.color('card_bg'))
         .borderRadius(12)
         .alignItems(HorizontalAlign.Start)
 
         // ===== ClubLog =====
         Column({ space: 8 }) {
           Row() {
-            Text('ClubLog').fontSize(15).fontWeight(FontWeight.Bold).fontColor($r('app.color.warning'))
+            Text('ClubLog').fontSize(15).fontWeight(FontWeight.Bold).fontColor(Theme.color('warning'))
               .layoutWeight(1)
             Button(this.showClublog ? '收起' : '展开')
               .height(28).fontSize(12)
@@ -444,19 +446,19 @@ export struct SyncPage {
             TextInput({ text: this.cfg.clublogApi, placeholder: 'ClubLog API Key（可选）' })
               .onChange((v: string) => { this.cfg.clublogApi = v; })
               .width('100%')
-            this.SyncButton('上传到 ClubLog', $r('app.color.warning'), () => { this.syncClublogOnly(); })
+            this.SyncButton('上传到 ClubLog', Theme.color('warning'), () => { this.syncClublogOnly(); })
           }
         }
         .width('100%')
         .padding(14)
-        .backgroundColor($r('app.color.card_bg'))
+        .backgroundColor(Theme.color('card_bg'))
         .borderRadius(12)
         .alignItems(HorizontalAlign.Start)
 
         // ===== Wavelog =====
         Column({ space: 8 }) {
           Row() {
-            Text('Wavelog').fontSize(15).fontWeight(FontWeight.Bold).fontColor($r('app.color.danger'))
+            Text('Wavelog').fontSize(15).fontWeight(FontWeight.Bold).fontColor(Theme.color('danger'))
               .layoutWeight(1)
             Button(this.showWavelog ? '收起' : '展开')
               .height(28).fontSize(12)
@@ -476,19 +478,19 @@ export struct SyncPage {
               .type(InputType.Number)
               .onChange((v: string) => { this.cfg.wavelogProfile = v; })
               .width('100%')
-            this.SyncButton('上传到 Wavelog', $r('app.color.danger'), () => { this.syncWavelogOnly(); })
+            this.SyncButton('上传到 Wavelog', Theme.color('danger'), () => { this.syncWavelogOnly(); })
           }
         }
         .width('100%')
         .padding(14)
-        .backgroundColor($r('app.color.card_bg'))
+        .backgroundColor(Theme.color('card_bg'))
         .borderRadius(12)
         .alignItems(HorizontalAlign.Start)
 
         // ===== eQSL =====
         Column({ space: 8 }) {
           Row() {
-            Text('eQSL.cc').fontSize(15).fontWeight(FontWeight.Bold).fontColor($r('app.color.purple_light'))
+            Text('eQSL.cc').fontSize(15).fontWeight(FontWeight.Bold).fontColor(Theme.color('purple_light'))
               .layoutWeight(1)
             Button(this.showEqsl ? '收起' : '展开')
               .height(28).fontSize(12)
@@ -504,13 +506,13 @@ export struct SyncPage {
               .type(InputType.Password)
               .onChange((v: string) => { this.cfg.eqslPass = v; })
               .width('100%')
-            Text('eQSL.cc — 全球电子 QSL 服务，上传 QSO 后对方可在线确认').fontSize(10).fontColor($r('app.color.text_secondary'))
-            this.SyncButton('同步 eQSL（上传+下载）', $r('app.color.purple_light'), () => { this.syncEqslOnly(); })
+            Text('eQSL.cc — 全球电子 QSL 服务，上传 QSO 后对方可在线确认').fontSize(10).fontColor(Theme.color('text_secondary'))
+            this.SyncButton('同步 eQSL（上传+下载）', Theme.color('purple_light'), () => { this.syncEqslOnly(); })
           }
         }
         .width('100%')
         .padding(14)
-        .backgroundColor($r('app.color.card_bg'))
+        .backgroundColor(Theme.color('card_bg'))
         .borderRadius(12)
         .alignItems(HorizontalAlign.Start)
 
@@ -527,7 +529,7 @@ export struct SyncPage {
               Row({ space: 6 }) {
                 Text(r.success ? '✅' : '❌').fontSize(14)
                 Text(r.message).fontSize(12)
-                  .fontColor(r.success ? $r('app.color.success') : $r('app.color.danger'))
+                  .fontColor(r.success ? Theme.color('success') : Theme.color('danger'))
                   .layoutWeight(1)
               }
               .width('100%')
@@ -535,7 +537,7 @@ export struct SyncPage {
           }
           .width('100%')
           .padding(12)
-          .backgroundColor($r('app.color.card_bg'))
+          .backgroundColor(Theme.color('card_bg'))
           .borderRadius(10)
           .alignItems(HorizontalAlign.Start)
         }

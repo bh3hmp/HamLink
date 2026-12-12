@@ -1,3 +1,4 @@
+import { Theme } from '../common/Theme';
 /**
  * 天线计算器页（v0.7.1 新增）
  * 输入频率或选择波段，计算常见业余天线的振子尺寸：
@@ -29,6 +30,7 @@ interface DimData {
 
 @Component
 export struct AntennaPage {
+  @StorageProp('theme_ver') themeVer: number = 0;
   @State freqText: string = '14.05';
 
   private bands: BandPreset[] = [
@@ -128,15 +130,15 @@ export struct AntennaPage {
     Row() {
       Text(data.label)
         .fontSize(13)
-        .fontColor($r('app.color.text_secondary'))
+        .fontColor(Theme.color('text_secondary'))
         .layoutWeight(1)
       Text(this.fmtM(data.m))
         .fontSize(14)
         .fontWeight(FontWeight.Bold)
-        .fontColor($r('app.color.accent'))
+        .fontColor(Theme.color('accent'))
       Text(this.fmtEn(data.m))
         .fontSize(11)
-        .fontColor($r('app.color.text_tertiary'))
+        .fontColor(Theme.color('text_tertiary'))
         .margin({ left: 8 })
         .width(74)
         .textAlign(TextAlign.End)
@@ -154,11 +156,11 @@ export struct AntennaPage {
         Text(title)
           .fontSize(15)
           .fontWeight(FontWeight.Bold)
-          .fontColor($r('app.color.text_primary'))
+          .fontColor(Theme.color('text_primary'))
           .layoutWeight(1)
         Text(formula)
           .fontSize(10)
-          .fontColor($r('app.color.text_tertiary'))
+          .fontColor(Theme.color('text_tertiary'))
       }
       .width('100%')
       .margin({ bottom: 2 })
@@ -176,25 +178,25 @@ export struct AntennaPage {
             Text('工作频率')
               .fontSize(14)
               .fontWeight(FontWeight.Bold)
-              .fontColor($r('app.color.text_primary'))
+              .fontColor(Theme.color('text_primary'))
             TextInput({ text: this.freqText, placeholder: 'MHz' })
               .type(InputType.NUMBER_DECIMAL)
               .fontSize(16)
               .fontWeight(FontWeight.Bold)
-              .fontColor($r('app.color.accent'))
-              .backgroundColor($r('app.color.page_bg'))
+              .fontColor(Theme.color('accent'))
+              .backgroundColor(Theme.color('page_bg'))
               .width(130)
               .onChange((v: string) => {
                 this.freqText = v;
               })
             Text('MHz')
               .fontSize(13)
-              .fontColor($r('app.color.text_secondary'))
+              .fontColor(Theme.color('text_secondary'))
             Blank()
             if (this.freq() > 0) {
               Text('λ ≈ ' + this.fmtM(this.fullWave()))
                 .fontSize(12)
-                .fontColor($r('app.color.purple'))
+                .fontColor(Theme.color('purple'))
             }
           }
           .width('100%')
@@ -204,12 +206,12 @@ export struct AntennaPage {
             ForEach(this.bands, (b: BandPreset, i: number) => {
               Text(b.name)
                 .fontSize(12)
-                .fontColor(this.activeBandIdx() === i ? '#ffffff' : $r('app.color.text_secondary'))
+                .fontColor(this.activeBandIdx() === i ? '#ffffff' : Theme.color('text_secondary'))
                 .padding({ left: 10, right: 10, top: 5, bottom: 5 })
                 .borderRadius(12)
                 .backgroundColor(this.activeBandIdx() === i
-                  ? $r('app.color.accent') : $r('app.color.page_bg'))
-                .border({ width: 1, color: $r('app.color.border') })
+                  ? Theme.color('accent') : Theme.color('page_bg'))
+                .border({ width: 1, color: Theme.color('border') })
                 .margin({ right: 6, bottom: 6, top: 2 })
                 .onClick(() => {
                   this.freqText = b.freq.toString();
@@ -221,13 +223,13 @@ export struct AntennaPage {
           if (this.freq() === 0) {
             Text('请输入 0.1 – 3000 MHz 范围内的频率')
               .fontSize(12)
-              .fontColor($r('app.color.danger'))
+              .fontColor(Theme.color('danger'))
           }
         }
         .width('100%')
         .padding(14)
         .borderRadius(12)
-        .backgroundColor($r('app.color.card_bg'))
+        .backgroundColor(Theme.color('card_bg'))
         .alignItems(HorizontalAlign.Start)
 
         if (this.freq() > 0) {
@@ -241,7 +243,7 @@ export struct AntennaPage {
           .width('100%')
           .padding(14)
           .borderRadius(12)
-          .backgroundColor($r('app.color.card_bg'))
+          .backgroundColor(Theme.color('card_bg'))
 
           // ===== 半波偶极 =====
           Column({ space: 2 }) {
@@ -250,13 +252,13 @@ export struct AntennaPage {
         this.dimRow({ label: '单臂振子（×2）', m: this.dipoleTotal() / 2 })
             Text('· 水平架设，中心馈电，离地高度 ≥ λ/4 效果最佳')
               .fontSize(11)
-              .fontColor($r('app.color.text_tertiary'))
+              .fontColor(Theme.color('text_tertiary'))
               .margin({ top: 4 })
           }
           .width('100%')
           .padding(14)
           .borderRadius(12)
-          .backgroundColor($r('app.color.card_bg'))
+          .backgroundColor(Theme.color('card_bg'))
           .alignItems(HorizontalAlign.Start)
 
           // ===== 倒 V =====
@@ -266,13 +268,13 @@ export struct AntennaPage {
         this.dimRow({ label: '单臂振子（×2）', m: this.invertedVTotal() / 2 })
             Text('· 顶角 90°–120°，馈点挂最高处，仅需一棵树/一根杆')
               .fontSize(11)
-              .fontColor($r('app.color.text_tertiary'))
+              .fontColor(Theme.color('text_tertiary'))
               .margin({ top: 4 })
           }
           .width('100%')
           .padding(14)
           .borderRadius(12)
-          .backgroundColor($r('app.color.card_bg'))
+          .backgroundColor(Theme.color('card_bg'))
           .alignItems(HorizontalAlign.Start)
 
           // ===== 1/4 波垂直 GP =====
@@ -282,13 +284,13 @@ export struct AntennaPage {
         this.dimRow({ label: '地网单根（×4 根）', m: this.radialLen() })
             Text('· 地网 45° 下倾可改善匹配与低仰角辐射')
               .fontSize(11)
-              .fontColor($r('app.color.text_tertiary'))
+              .fontColor(Theme.color('text_tertiary'))
               .margin({ top: 4 })
           }
           .width('100%')
           .padding(14)
           .borderRadius(12)
-          .backgroundColor($r('app.color.card_bg'))
+          .backgroundColor(Theme.color('card_bg'))
           .alignItems(HorizontalAlign.Start)
 
           // ===== 5/8 波垂直 =====
@@ -297,13 +299,13 @@ export struct AntennaPage {
             this.dimRow({ label: '振子长度', m: this.fiveEighth() })
             Text('· 低仰角增益优于 1/4 波，底端需加匹配线圈')
               .fontSize(11)
-              .fontColor($r('app.color.text_tertiary'))
+              .fontColor(Theme.color('text_tertiary'))
               .margin({ top: 4 })
           }
           .width('100%')
           .padding(14)
           .borderRadius(12)
-          .backgroundColor($r('app.color.card_bg'))
+          .backgroundColor(Theme.color('card_bg'))
           .alignItems(HorizontalAlign.Start)
 
           // ===== 2 单元八木 =====
@@ -315,13 +317,13 @@ export struct AntennaPage {
         this.dimRow({ label: '横担长度', m: this.yagiBoom() })
             Text('· 增益约 4–5 dBd，方向性明显，适合定点通联')
               .fontSize(11)
-              .fontColor($r('app.color.text_tertiary'))
+              .fontColor(Theme.color('text_tertiary'))
               .margin({ top: 4 })
           }
           .width('100%')
           .padding(14)
           .borderRadius(12)
-          .backgroundColor($r('app.color.card_bg'))
+          .backgroundColor(Theme.color('card_bg'))
           .alignItems(HorizontalAlign.Start)
 
           // ===== 说明 =====
@@ -329,18 +331,18 @@ export struct AntennaPage {
             Text('💡 制作提示')
               .fontSize(13)
               .fontWeight(FontWeight.Bold)
-              .fontColor($r('app.color.warning'))
+              .fontColor(Theme.color('warning'))
             Text('· 公式含 0.95 缩短因子（末端效应），实际长度受离地高度、线径、周围环境影响')
-              .fontSize(11).fontColor($r('app.color.text_secondary'))
+              .fontSize(11).fontColor(Theme.color('text_secondary'))
             Text('· 建议下料时每端预留 3%–5% 长度，架设后用驻波表修剪到最低 SWR')
-              .fontSize(11).fontColor($r('app.color.text_secondary'))
+              .fontSize(11).fontColor(Theme.color('text_secondary'))
             Text('· 倒 V / 偶极的谐振频率对振子末端最敏感，修剪时两端对称进行')
-              .fontSize(11).fontColor($r('app.color.text_secondary'))
+              .fontSize(11).fontColor(Theme.color('text_secondary'))
           }
           .width('100%')
           .padding(14)
           .borderRadius(12)
-          .backgroundColor($r('app.color.card_bg'))
+          .backgroundColor(Theme.color('card_bg'))
           .alignItems(HorizontalAlign.Start)
         }
       }

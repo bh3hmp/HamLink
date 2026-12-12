@@ -1,3 +1,4 @@
+import { Theme } from '../common/Theme';
 /**
  * 电台控制页 — ICOM WLAN（RS-BA1）专用
  * 通过网络连接 IC-705 / IC-9700 / IC-7610 / IC-905 等机型，
@@ -36,6 +37,7 @@ const QUICK_FREQS: RadioQuickFreq[] = [
 
 @Component
 export struct RadioPage {
+  @StorageProp('theme_ver') themeVer: number = 0;
   @State modelName: string = 'IC-705';
   @State civAddress: number = 0xA4;
   @State host: string = '';
@@ -344,7 +346,7 @@ export struct RadioPage {
   }
 
   private statusColor(): ResourceColor {
-    return this.connected ? $r('app.color.success') : $r('app.color.text_tertiary');
+    return this.connected ? Theme.color('success') : Theme.color('text_tertiary');
   }
 
   private sMeterText(): string {
@@ -371,24 +373,24 @@ export struct RadioPage {
               Text(this.modelName)
                 .fontSize(16)
                 .fontWeight(FontWeight.Bold)
-                .fontColor($r('app.color.text_primary'))
+                .fontColor(Theme.color('text_primary'))
               Text(this.host !== '' ? this.host : '未配置网络地址')
                 .fontSize(11)
-                .fontColor($r('app.color.text_secondary'))
+                .fontColor(Theme.color('text_secondary'))
             }
             .alignItems(HorizontalAlign.Start)
             .layoutWeight(1)
             if (this.connecting) {
-              LoadingProgress().width(28).height(28).color($r('app.color.accent'))
+              LoadingProgress().width(28).height(28).color(Theme.color('accent'))
             } else if (this.connected) {
               Button('断开')
                 .height(32).fontSize(12)
-                .backgroundColor($r('app.color.danger'))
+                .backgroundColor(Theme.color('danger'))
                 .onClick(() => { this.doDisconnect(); })
             } else {
               Button('连接')
                 .height(32).fontSize(12)
-                .backgroundColor($r('app.color.accent'))
+                .backgroundColor(Theme.color('accent'))
                 .onClick(() => { this.doConnect(); })
             }
           }
@@ -396,7 +398,7 @@ export struct RadioPage {
 
           Text(this.statusMsg)
             .fontSize(11)
-            .fontColor($r('app.color.text_secondary'))
+            .fontColor(Theme.color('text_secondary'))
             .width('100%')
 
           // 频率大屏
@@ -406,10 +408,10 @@ export struct RadioPage {
                 .fontSize(34)
                 .fontWeight(FontWeight.Bold)
                 .fontFamily('monospace')
-                .fontColor(this.connected ? $r('app.color.text_primary') : $r('app.color.text_disabled'))
+                .fontColor(this.connected ? Theme.color('text_primary') : Theme.color('text_disabled'))
               Text('MHz  ·  ' + MODES[this.modeIndex] + (this.dataMode ? '  ·  DATA' : ''))
                 .fontSize(11)
-                .fontColor($r('app.color.text_secondary'))
+                .fontColor(Theme.color('text_secondary'))
                 .fontFamily('monospace')
             }
             .alignItems(HorizontalAlign.Start)
@@ -417,13 +419,13 @@ export struct RadioPage {
             Column({ space: 4 }) {
               Text(this.sMeterText())
                 .fontSize(12)
-                .fontColor($r('app.color.success'))
+                .fontColor(Theme.color('success'))
                 .fontFamily('monospace')
               Stack({ alignContent: Alignment.Start }) {
                 Column().width('100%').height(6)
-                  .backgroundColor($r('app.color.fill_bg')).borderRadius(3)
+                  .backgroundColor(Theme.color('fill_bg')).borderRadius(3)
                 Column().width(((this.sMeter / 18) * 100).toFixed(0) + '%').height(6)
-                  .backgroundColor(this.sMeter > 13 ? $r('app.color.danger') : $r('app.color.success'))
+                  .backgroundColor(this.sMeter > 13 ? Theme.color('danger') : Theme.color('success'))
                   .borderRadius(3)
               }
               .width(72).height(6)
@@ -436,18 +438,18 @@ export struct RadioPage {
         .width('100%')
         .padding(16)
         .borderRadius(16)
-        .backgroundColor($r('app.color.card_bg'))
+        .backgroundColor(Theme.color('card_bg'))
 
         // ===== WLAN 配置 =====
         Column({ space: 10 }) {
           Row() {
             Text('ICOM WLAN')
-              .fontSize(15).fontWeight(FontWeight.Bold).fontColor($r('app.color.text_primary'))
+              .fontSize(15).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary'))
             Blank()
             Button(this.showAdvanced ? '收起' : '高级')
               .height(26).fontSize(11)
-              .backgroundColor($r('app.color.fill_bg'))
-              .fontColor($r('app.color.text_secondary'))
+              .backgroundColor(Theme.color('fill_bg'))
+              .fontColor(Theme.color('text_secondary'))
               .onClick(() => { this.showAdvanced = !this.showAdvanced; })
           }
           .width('100%')
@@ -487,41 +489,41 @@ export struct RadioPage {
             }
             .width('100%')
             Text(`CI-V 地址: 0x${this.civAddress.toString(16).toUpperCase()}`)
-              .fontSize(11).fontColor($r('app.color.warning'))
+              .fontSize(11).fontColor(Theme.color('warning'))
           }
 
           Row({ space: 8 }) {
             Button('保存配置')
               .height(34).fontSize(12)
-              .backgroundColor($r('app.color.fill_bg'))
-              .fontColor($r('app.color.text_primary'))
+              .backgroundColor(Theme.color('fill_bg'))
+              .fontColor(Theme.color('text_primary'))
               .onClick(() => { this.saveConfigs(); })
             Button(this.connected ? '重新连接' : '连接电台')
               .height(34).fontSize(12).layoutWeight(1)
-              .backgroundColor($r('app.color.accent'))
+              .backgroundColor(Theme.color('accent'))
               .onClick(() => { this.doConnect(); })
           }
           .width('100%')
 
           Text('请在电台 MENU → WLAN 中开启网络控制，并设置 Network User ID / Password')
-            .fontSize(10).fontColor($r('app.color.text_tertiary'))
+            .fontSize(10).fontColor(Theme.color('text_tertiary'))
         }
         .width('100%')
         .padding(16)
         .borderRadius(16)
-        .backgroundColor($r('app.color.card_bg'))
+        .backgroundColor(Theme.color('card_bg'))
         .alignItems(HorizontalAlign.Start)
 
         // ===== CAT 控制 =====
         Column({ space: 12 }) {
           Row() {
             Text('CAT 控制')
-              .fontSize(15).fontWeight(FontWeight.Bold).fontColor($r('app.color.text_primary'))
+              .fontSize(15).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary'))
             Blank()
             Button('刷新')
               .height(26).fontSize(11)
-              .backgroundColor($r('app.color.fill_bg'))
-              .fontColor($r('app.color.text_secondary'))
+              .backgroundColor(Theme.color('fill_bg'))
+              .fontColor(Theme.color('text_secondary'))
               .onClick(() => { this.refreshState(); })
           }
           .width('100%')
@@ -535,7 +537,7 @@ export struct RadioPage {
               .layoutWeight(1)
             Button('设置')
               .height(40).fontSize(12)
-              .backgroundColor($r('app.color.accent'))
+              .backgroundColor(Theme.color('accent'))
               .enabled(this.connected)
               .onClick(() => { this.applyManualFreq(); })
           }
@@ -544,14 +546,14 @@ export struct RadioPage {
           // 波段快捷
           Column({ space: 6 }) {
             Text('常用 FT8 频率')
-              .fontSize(11).fontColor($r('app.color.text_secondary'))
+              .fontSize(11).fontColor(Theme.color('text_secondary'))
             Scroll() {
               Row({ space: 6 }) {
                 ForEach(QUICK_FREQS, (item: RadioQuickFreq) => {
                 Text(item.label)
                   .fontSize(11)
-                  .fontColor(this.freqMHz === item.freq ? '#ffffff' : $r('app.color.text_secondary'))
-                  .backgroundColor(this.freqMHz === item.freq ? $r('app.color.accent') : $r('app.color.fill_bg'))
+                  .fontColor(this.freqMHz === item.freq ? '#ffffff' : Theme.color('text_secondary'))
+                  .backgroundColor(this.freqMHz === item.freq ? Theme.color('accent') : Theme.color('fill_bg'))
                   .padding({ left: 10, right: 10, top: 5, bottom: 5 })
                   .borderRadius(10)
                   .onClick(() => {
@@ -581,13 +583,13 @@ export struct RadioPage {
               .layoutWeight(1)
             Button('应用')
               .height(40).fontSize(12)
-              .backgroundColor($r('app.color.accent'))
+              .backgroundColor(Theme.color('accent'))
               .enabled(this.connected)
               .onClick(() => { this.applyMode(); })
             Row({ space: 4 }) {
               Toggle({ type: ToggleType.Switch, isOn: this.dataMode })
                 .onChange(() => { this.toggleDataMode(); })
-              Text('DATA').fontSize(11).fontColor($r('app.color.text_secondary'))
+              Text('DATA').fontSize(11).fontColor(Theme.color('text_secondary'))
             }
           }
           .width('100%')
@@ -598,27 +600,27 @@ export struct RadioPage {
             .height(54)
             .fontSize(16)
             .fontWeight(FontWeight.Bold)
-            .backgroundColor(this.pttOn ? $r('app.color.danger') : $r('app.color.success_strong'))
+            .backgroundColor(this.pttOn ? Theme.color('danger') : Theme.color('success_strong'))
             .enabled(this.connected)
             .onClick(() => { this.togglePtt(); })
         }
         .width('100%')
         .padding(16)
         .borderRadius(16)
-        .backgroundColor($r('app.color.card_bg'))
+        .backgroundColor(Theme.color('card_bg'))
         .alignItems(HorizontalAlign.Start)
 
         // ===== 记忆频道 =====
         Column({ space: 10 }) {
           Row({ space: 8 }) {
             Text('记忆频道')
-              .fontSize(15).fontWeight(FontWeight.Bold).fontColor($r('app.color.text_primary'))
+              .fontSize(15).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary'))
             Text(this.channels.length.toString() + ' 个')
-              .fontSize(11).fontColor($r('app.color.text_secondary'))
+              .fontSize(11).fontColor(Theme.color('text_secondary'))
             Blank()
             Button('+ 新建')
               .height(26).fontSize(11)
-              .backgroundColor($r('app.color.success_strong'))
+              .backgroundColor(Theme.color('success_strong'))
               .onClick(() => { this.openEditor(null); })
           }
           .width('100%')
@@ -628,8 +630,8 @@ export struct RadioPage {
               ForEach(MemoryChannelService.getGroups(this.channels), (g: string, idx: number) => {
                 Text(g)
                   .fontSize(11)
-                  .fontColor(this.selectedGroup === idx ? '#ffffff' : $r('app.color.text_secondary'))
-                  .backgroundColor(this.selectedGroup === idx ? $r('app.color.accent') : $r('app.color.fill_bg'))
+                  .fontColor(this.selectedGroup === idx ? '#ffffff' : Theme.color('text_secondary'))
+                  .backgroundColor(this.selectedGroup === idx ? Theme.color('accent') : Theme.color('fill_bg'))
                   .padding({ top: 4, bottom: 4, left: 10, right: 10 })
                   .borderRadius(10)
                   .onClick(() => {
@@ -651,39 +653,39 @@ export struct RadioPage {
                 Row({ space: 8 }) {
                   Column({ space: 1 }) {
                     Text(ch.name)
-                      .fontSize(13).fontColor($r('app.color.text_primary'))
+                      .fontSize(13).fontColor(Theme.color('text_primary'))
                     Text(MemoryChannelService.formatFreq(ch.freqMHz) + '  ' + ch.mode +
                       (ch.band !== '---' ? '  ' + ch.band : ''))
-                      .fontSize(10).fontColor($r('app.color.text_secondary'))
+                      .fontSize(10).fontColor(Theme.color('text_secondary'))
                       .fontFamily('monospace')
                   }
                   .alignItems(HorizontalAlign.Start)
                   .layoutWeight(1)
                   Button('切换')
                     .height(24).fontSize(10)
-                    .backgroundColor($r('app.color.accent'))
+                    .backgroundColor(Theme.color('accent'))
                     .onClick(() => { this.recallChannel(ch); })
                   Button('删除')
                     .height(24).fontSize(10)
-                    .backgroundColor($r('app.color.danger'))
+                    .backgroundColor(Theme.color('danger'))
                     .onClick(() => { this.deleteChannel(ch.id); })
                 }
                 .width('100%')
                 .padding(8)
-                .backgroundColor($r('app.color.page_bg'))
+                .backgroundColor(Theme.color('page_bg'))
                 .borderRadius(8)
                 .onClick(() => { this.openEditor(ch); })
               }, (ch: MemoryChannel) => ch.id.toString())
             }
           } else {
             Text('暂无频道，点击「新建」添加')
-              .fontSize(11).fontColor($r('app.color.text_tertiary'))
+              .fontSize(11).fontColor(Theme.color('text_tertiary'))
           }
 
           if (this.showChannelEditor) {
             Column({ space: 8 }) {
               Text(this.editingId > 0 ? '编辑频道' : '新建频道')
-                .fontSize(14).fontWeight(FontWeight.Bold).fontColor($r('app.color.text_primary'))
+                .fontSize(14).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary'))
               TextInput({ text: this.editName, placeholder: '频道名称（如 20m FT8）' })
                 .fontSize(12)
                 .onChange((v: string) => { this.editName = v; })
@@ -705,12 +707,12 @@ export struct RadioPage {
               Row({ space: 8 }) {
                 Button('取消')
                   .height(34).fontSize(12).layoutWeight(1)
-                  .backgroundColor($r('app.color.fill_bg'))
-                  .fontColor($r('app.color.text_primary'))
+                  .backgroundColor(Theme.color('fill_bg'))
+                  .fontColor(Theme.color('text_primary'))
                   .onClick(() => { this.showChannelEditor = false; })
                 Button('保存')
                   .height(34).fontSize(12).layoutWeight(1)
-                  .backgroundColor($r('app.color.success_strong'))
+                  .backgroundColor(Theme.color('success_strong'))
                   .onClick(() => { this.saveChannel(); })
               }
               .width('100%')
@@ -718,18 +720,18 @@ export struct RadioPage {
             .width('100%')
             .padding(12)
             .borderRadius(12)
-            .backgroundColor($r('app.color.fill_bg'))
+            .backgroundColor(Theme.color('fill_bg'))
           }
         }
         .width('100%')
         .padding(16)
         .borderRadius(16)
-        .backgroundColor($r('app.color.card_bg'))
+        .backgroundColor(Theme.color('card_bg'))
         .alignItems(HorizontalAlign.Start)
 
         Text('⚠ 发射功能仅供持照业余无线电操作员使用，请遵守当地无线电法规')
           .fontSize(11)
-          .fontColor($r('app.color.warning'))
+          .fontColor(Theme.color('warning'))
           }
           .padding(16)
         }
@@ -741,9 +743,9 @@ export struct RadioPage {
           Text('🧪')
             .fontSize(40)
           Text(I18n.t('cat.exp_disabled_title'))
-            .fontSize(16).fontWeight(FontWeight.Bold).fontColor($r('app.color.text_primary'))
+            .fontSize(16).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary'))
           Text(I18n.t('cat.exp_disabled_hint'))
-            .fontSize(12).fontColor($r('app.color.text_secondary')).textAlign(TextAlign.Center)
+            .fontSize(12).fontColor(Theme.color('text_secondary')).textAlign(TextAlign.Center)
         }
         .width('100%')
         .height('100%')
@@ -753,7 +755,7 @@ export struct RadioPage {
     }
     .width('100%')
     .height('100%')
-    .backgroundColor($r('app.color.page_bg'))
+    .backgroundColor(Theme.color('page_bg'))
   }
 }
 

@@ -1,3 +1,4 @@
+import { Theme } from '../common/Theme';
 /**
  * QslService — QSL 电子卡片管理
  * 卡片设计模板、发送/接收/确认状态、本地数据库存储
@@ -272,11 +273,11 @@ export class QslService {
   /** 状态颜色 */
   static statusColor(status: QslStatus): ResourceColor {
     switch (status) {
-      case 'pending': return $r('app.color.text_secondary');
-      case 'sent': return $r('app.color.accent');
-      case 'received': return $r('app.color.warning');
-      case 'confirmed': return $r('app.color.success');
-      default: return $r('app.color.text_secondary');
+      case 'pending': return Theme.color('text_secondary');
+      case 'sent': return Theme.color('accent');
+      case 'received': return Theme.color('warning');
+      case 'confirmed': return Theme.color('success');
+      default: return Theme.color('text_secondary');
     }
   }
 

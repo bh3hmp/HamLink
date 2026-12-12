@@ -1,3 +1,4 @@
+import { Theme } from '../common/Theme';
 /**
  * HamLinkCard 桌面服务卡片 UI（v0.8.0 新增，2x2）
  * 显示太阳通量 SFI、K 指数、A 指数、地磁场状态
@@ -53,11 +54,11 @@ struct HamLinkCard {
         Text('☀️ 太阳活动')
           .fontSize(13)
           .fontWeight(FontWeight.Bold)
-          .fontColor($r('app.color.text_primary'))
+          .fontColor(Theme.color('text_primary'))
         Blank()
         Text(this.updated)
           .fontSize(10)
-          .fontColor($r('app.color.text_tertiary'))
+          .fontColor(Theme.color('text_tertiary'))
           .fontFamily('monospace')
       }
       .width('100%')
@@ -68,11 +69,11 @@ struct HamLinkCard {
           Text(this.sfi)
             .fontSize(26)
             .fontWeight(FontWeight.Bold)
-            .fontColor($r('app.color.accent'))
+            .fontColor(Theme.color('accent'))
             .maxLines(1)
           Text('SFI 通量')
             .fontSize(9)
-            .fontColor($r('app.color.text_secondary'))
+            .fontColor(Theme.color('text_secondary'))
         }
         .layoutWeight(1)
 
@@ -84,7 +85,7 @@ struct HamLinkCard {
             .maxLines(1)
           Text('K 指数')
             .fontSize(9)
-            .fontColor($r('app.color.text_secondary'))
+            .fontColor(Theme.color('text_secondary'))
         }
         .layoutWeight(1)
 
@@ -92,11 +93,11 @@ struct HamLinkCard {
           Text(this.aIndex)
             .fontSize(26)
             .fontWeight(FontWeight.Bold)
-            .fontColor($r('app.color.text_secondary'))
+            .fontColor(Theme.color('text_secondary'))
             .maxLines(1)
           Text('A 指数')
             .fontSize(9)
-            .fontColor($r('app.color.text_secondary'))
+            .fontColor(Theme.color('text_secondary'))
         }
         .layoutWeight(1)
       }
@@ -110,12 +111,12 @@ struct HamLinkCard {
         if (this.geoField !== '') {
           Text('· ' + this.geoField)
             .fontSize(10)
-            .fontColor($r('app.color.text_tertiary'))
+            .fontColor(Theme.color('text_tertiary'))
         }
         Blank()
         Text('黑子 ' + this.sunspots)
           .fontSize(10)
-          .fontColor($r('app.color.text_tertiary'))
+          .fontColor(Theme.color('text_tertiary'))
       }
       .width('100%')
     }
@@ -123,7 +124,7 @@ struct HamLinkCard {
     .width('100%')
     .height('100%')
     .borderRadius(16)
-    .backgroundColor($r('app.color.card_bg'))
+    .backgroundColor(Theme.color('card_bg'))
     .onClick(() => {
       postCardAction(this, {
         'action': 'router',
