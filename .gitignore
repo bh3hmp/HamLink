@@ -38,3 +38,6 @@ docs/agc-submission.md
 
 # 本地实验/临时文件
 /_1_old.ets
+/dist/
+/build-profile.json5
+/build-profile.local.json5

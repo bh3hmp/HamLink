@@ -1,0 +1,67 @@
+{
+  app: {
+    signingConfigs: [
+      {
+        "name": "default",
+        "type": "HarmonyOS",
+        "material": {
+          "certpath": "path/to/your/certificate.cer",
+          "keyAlias": "your-key-alias",
+          "keyPassword": "YOUR_ENCRYPTED_KEY_PASSWORD",
+          "profile": "path/to/your/profile.p7b",
+          "signAlg": "SHA256withECDSA",
+          "storeFile": "path/to/your/keystore.p12",
+          "storePassword": "YOUR_ENCRYPTED_STORE_PASSWORD"
+        }
+      },
+      {
+        "name": "debug",
+        "type": "HarmonyOS",
+        "material": {
+          "certpath": "path/to/debug.cer",
+          "keyAlias": "debugKey",
+          "keyPassword": "YOUR_ENCRYPTED_KEY_PASSWORD",
+          "profile": "path/to/debug.p7b",
+          "signAlg": "SHA256withECDSA",
+          "storeFile": "path/to/debug.p12",
+          "storePassword": "YOUR_ENCRYPTED_STORE_PASSWORD"
+        }
+      }
+    ],
+    products: [
+      {
+        name: 'default',
+        signingConfig: 'debug',
+        targetSdkVersion: '26.0.0',
+        compatibleSdkVersion: '5.0.0(12)',
+        runtimeOS: 'HarmonyOS',
+        buildOption: {
+          strictMode: {
+            caseSensitiveCheck: true,
+            useNormalizedOHMUrl: true,
+          },
+          nativeCompiler: 'BiSheng',
+        },
+      },
+    ],
+    buildModeSet: [
+      {
+        name: 'debug',
+      },
+      {
+        name: 'release',
+      },
+    ],
+  },
+  modules: [
+    {
+      name: 'entry',
+      srcPath: './entry',
+      targets: [
+        {
+          name: 'default',
+        },
+      ],
+    },
+  ],
+}

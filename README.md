@@ -63,7 +63,9 @@
 ## 🎨 界面
 
 - **深浅色双主题**：跟随系统自动切换（`resources/base` + `resources/dark` 资源限定符，23 个语义化颜色 token）
-- **底部 5 标签导航**（首页 / 通联 / 观测 / 记录 / 更多）：自绘标签栏，手机全宽均分、宽屏限宽居中；功能页由 Navigation 路由表推入，系统标题栏 + 手势返回`n- **wavelog 风格首页**：UTC 时钟、通联地图卡、传播条件（SFI/K/A 与状态评估）、最近通联与统计（通联/网格/DXCC）`n- **QSO 快捷记录浮窗**：数字通联 / CW / 卫星等实时场景中一键补录日志（自动补全时间、DXCC、CQ/ITU 分区）
+- **底部 5 标签导航**（首页 / 通联 / 观测 / 记录 / 更多）：自绘标签栏，手机全宽均分、宽屏限宽居中；功能页由 Navigation 路由表推入，系统标题栏 + 手势返回
+- **wavelog 风格首页**：UTC 时钟、通联地图卡、传播条件（SFI/K/A 与状态评估）、最近通联与统计（通联/网格/DXCC）
+- **QSO 快捷记录浮窗**：数字通联 / CW / 卫星等实时场景中一键补录日志（自动补全时间、DXCC、CQ/ITU 分区）
 - **wavelog 风格通联地图**：首页内嵌世界地图（Maidenhead field 网格 + 已通联网格高亮），地图页支持缩放平移与 QSO / 大圆路径 / 昼夜晨昏线 / DX / 卫星 / 网格图层开关
 
 ## 🛠 技术栈
@@ -79,7 +81,8 @@
 
 1. 安装 [DevEco Studio](https://developer.huawei.com/consumer/cn/deveco-studio/) 5.0 及以上（API 12+）
 2. 打开项目根目录，等待 hvigor 同步完成
-3. 连接 HarmonyOS 设备（需开启开发者模式），配置签名后运行
+3. 复制 `build-profile.example.json5` 为 `build-profile.json5`，填入自己的签名配置（该文件已被 `.gitignore` 忽略，请勿提交）
+4. 连接 HarmonyOS 设备（需开启开发者模式），配置签名后运行
 
 命令行方式：
 
