@@ -297,5 +297,4 @@ export function StatsBuilder() {
     StatsPage()
   }
   .title(I18n.t('title.stats'))
-  .systemTransition(NavigationSystemTransitionType.FADE)
 }

@@ -372,5 +372,4 @@ export function CallsignBuilder() {
     CallsignPage()
   }
   .title(I18n.t('title.callsign'))
-  .systemTransition(NavigationSystemTransitionType.FADE)
 }

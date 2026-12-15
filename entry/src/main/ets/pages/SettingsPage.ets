@@ -4,7 +4,7 @@ import { Theme, ThemeOption } from '../common/Theme';
  * 统一管理本台信息、数据备份/恢复、语言切换、关于
  * v1.0.2：文本接入 I18n，语言切换即时生效（@StorageProp('app_lang') 驱动刷新）
  */
-import { common } from '@kit.AbilityKit';
+import { common, bundleManager } from '@kit.AbilityKit';
 import { preferences } from '@kit.ArkData';
 import { fileIo as fs } from '@kit.CoreFileKit';
 import { LocationService } from '../common/LocationService';
@@ -69,6 +69,26 @@ export struct SettingsPage {
     this.getUIContext().getPromptAction().showToast({ message: I18n.t('set.saved') });
   }
 
+  /** 主题名本地化 */
+  private themeName(opt: ThemeOption): string {
+    if (opt.id === 'system') {
+      return I18n.t('theme.system');
+    }
+    if (opt.id === 'ocean') {
+      return I18n.t('theme.ocean');
+    }
+    if (opt.id === 'forest') {
+      return I18n.t('theme.forest');
+    }
+    if (opt.id === 'sunset') {
+      return I18n.t('theme.sunset');
+    }
+    if (opt.id === 'midnight') {
+      return I18n.t('theme.midnight');
+    }
+    return opt.name;
+  }
+
   private pickTheme(id: string): void {
     const ctx = this.getUIContext().getHostContext() as common.UIAbilityContext;
     // 先应用主题色板，再更新本地状态触发重绘（顺序反了会用旧色板重建）
@@ -81,7 +101,7 @@ export struct SettingsPage {
       Column({ space: 14 }) {
         // ===== 主题 =====
         Column({ space: 10 }) {
-          Text('主题')
+          Text(I18n.t('theme.title'))
             .fontSize(15).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary'))
           Scroll() {
             Row({ space: 10 }) {
@@ -91,7 +111,7 @@ export struct SettingsPage {
                     .width(34).height(34)
                     .borderRadius(17)
                     .backgroundColor(opt.accent)
-                  Text(opt.name)
+                  Text(this.themeName(opt))
                     .fontSize(11)
                     .fontColor(this.activeTheme === opt.id
                       ? Theme.color('accent') : Theme.color('text_secondary'))
@@ -256,7 +276,8 @@ export struct SettingsPage {
 
           if (this.showAbout) {
             Column({ space: 4 }) {
-              Text(I18n.t('home.app_name') + ' v1.0.0')
+              Text(I18n.t('home.app_name') + ' v' + bundleManager.getBundleInfoForSelfSync(
+                bundleManager.BundleFlag.GET_BUNDLE_INFO_DEFAULT).versionName)
                 .fontSize(14).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary'))
               Text(I18n.t('set.tagline')).fontSize(12).fontColor(Theme.color('text_secondary'))
               Text('').fontSize(10)
@@ -330,5 +351,4 @@ export function SettingsBuilder() {
     SettingsPage()
   }
   .title(I18n.t('title.settings'))
-  .systemTransition(NavigationSystemTransitionType.FADE)
 }

@@ -303,6 +303,47 @@ const STRINGS: Record<string, I18nEntry> = {
   'sat.max_el': { zh: '最大仰角', en: 'Max Elev' },
   'sat.uplink': { zh: '上行', en: 'Uplink' },
   'sat.downlink': { zh: '下行', en: 'Downlink' },
+
+  // 底部标签栏
+  'tabbar.home': { zh: '首页', en: 'Home' },
+  'tabbar.comm': { zh: '通联', en: 'Operate' },
+  'tabbar.obs': { zh: '观测', en: 'Observe' },
+  'tabbar.record': { zh: '记录', en: 'Logbook' },
+  'tabbar.more': { zh: '更多', en: 'More' },
+
+  // 退出确认
+  'exit.title': { zh: '同步到云端？', en: 'Sync to cloud?' },
+  'exit.message': { zh: '本地通联记录有变化，退出前是否上传到云端？', en: 'Local QSO log has changed. Upload to cloud before exiting?' },
+  'exit.later': { zh: '暂不上传', en: 'Not now' },
+  'exit.upload': { zh: '上传并退出', en: 'Upload & Exit' },
+  'exit.uploading': { zh: '正在上传云端…', en: 'Uploading to cloud...' },
+
+  // 主题
+  'theme.title': { zh: '主题', en: 'Theme' },
+  'theme.system': { zh: '跟随系统', en: 'System' },
+  'theme.ocean': { zh: '经典蓝', en: 'Ocean Blue' },
+  'theme.forest': { zh: '森林绿', en: 'Forest Green' },
+  'theme.sunset': { zh: '暖阳橙', en: 'Sunset Orange' },
+  'theme.midnight': { zh: '午夜紫', en: 'Midnight Purple' },
+
+  // 首页仪表盘
+  'home.propagation': { zh: '传播条件', en: 'Propagation' },
+  'home.detail': { zh: '详情 ›', en: 'Details ›' },
+  'home.k_index': { zh: 'K 指数', en: 'K index' },
+  'home.a_index': { zh: 'A 指数', en: 'A index' },
+  'home.status': { zh: '状态', en: 'Status' },
+  'home.recent': { zh: '最近通联', en: 'Recent QSOs' },
+  'home.view_all': { zh: '查看全部 ›', en: 'View all ›' },
+  'home.no_qso': { zh: '暂无通联记录，去「通联」标签开始吧', en: 'No QSOs yet. Start from the Operate tab.' },
+  'home.summary': { zh: ' 通联 · ', en: ' QSOs · ' },
+  'home.summary_grid': { zh: ' 网格 · ', en: ' grids · ' },
+  'home.summary_dxcc': { zh: ' DXCC', en: ' DXCC' },
+  'home.mood.excellent': { zh: '极佳', en: 'Excellent' },
+  'home.mood.good': { zh: '良好', en: 'Good' },
+  'home.mood.fair': { zh: '一般', en: 'Fair' },
+  'home.mood.weak': { zh: '偏弱', en: 'Weak' },
+  'home.mood.disturbed': { zh: '扰动', en: 'Disturbed' },
+  'home.refresh_fail': { zh: '传播数据获取失败（请检查网络）', en: 'Failed to fetch propagation data (check network)' },
 };
 
 export class I18n {

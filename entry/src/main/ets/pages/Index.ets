@@ -13,11 +13,14 @@ import { preferences } from '@kit.ArkData';
 import { DbService } from '../common/DbService';
 import { SyncService } from '../common/SyncService';
 import { QsoAnalyzer } from '../common/QsoAnalyzer';
+import { I18n } from '../common/I18n';
 
 @Entry
 @Component
 struct Index {
   @StorageProp('theme_ver') themeVer: number = 0;
+  /** 跟随语言变化重建标签内容，让所有页面按新语言渲染 */
+  @StorageProp('app_lang') appLang: string = 'zh';
   /** 路由栈：同时以 'index' 提供，供各子页面 @Consume 使用 */
   @Provide('index') index: NavPathStack = new NavPathStack();
   @State ready: boolean = false;
@@ -38,17 +41,35 @@ struct Index {
   }
 
   private agree(): void {
-    const ctx = this.getUIContext().getHostContext() as common.UIAbilityContext;
-    preferences.getPreferences(ctx, 'hamlink_settings').then((store: preferences.Preferences) => {
-      store.putSync('privacy_agreed', '1');
-      store.flush();
+    try {
+      const ctx = this.getUIContext().getHostContext() as common.UIAbilityContext;
+      preferences.getPreferences(ctx, 'hamlink_settings').then((store: preferences.Preferences) => {
+        store.putSync('privacy_agreed', '1');
+        store.flush();
+        this.privacyAgreed = true;
+      }).catch(() => {
+        // 写入失败时仍允许本次会话使用
+        this.privacyAgreed = true;
+      });
+    } catch (_e) {
       this.privacyAgreed = true;
-    });
+    }
   }
 
   private decline(): void {
-    const ctx = this.getUIContext().getHostContext() as common.UIAbilityContext;
-    ctx.terminateSelf();
+    this.terminateSelfSafely();
+  }
+
+  /** 退出应用，吞掉 terminateSelf 可能抛出的异常，避免崩溃 */
+  private terminateSelfSafely(): void {
+    try {
+      const ctx = this.getUIContext().getHostContext() as common.UIAbilityContext;
+      ctx.terminateSelf().catch(() => {
+        // 退出失败时保持前台
+      });
+    } catch (_e) {
+      // 上下文不可用时忽略
+    }
   }
 
   private switchTab(idx: number): void {
@@ -78,16 +99,16 @@ struct Index {
 
   private promptUploadOnExit(): void {
     this.getUIContext().showAlertDialog({
-      title: '同步到云端？',
-      message: '本地通联记录有变化，退出前是否上传到云端？',
+      title: I18n.t('exit.title'),
+      message: I18n.t('exit.message'),
       primaryButton: {
-        value: '暂不上传',
+        value: I18n.t('exit.later'),
         action: (): void => {
           this.exitApp();
         }
       },
       secondaryButton: {
-        value: '上传并退出',
+        value: I18n.t('exit.upload'),
         fontColor: Theme.color('accent'),
         action: (): void => {
           this.uploadAndExit();
@@ -97,14 +118,13 @@ struct Index {
   }
 
   private exitApp(): void {
-    const ctx = this.getUIContext().getHostContext() as common.UIAbilityContext;
-    ctx.terminateSelf();
+    this.terminateSelfSafely();
   }
 
   private async uploadAndExit(): Promise<void> {
     const ctx = this.getUIContext().getHostContext() as common.UIAbilityContext;
     try {
-      this.getUIContext().getPromptAction().showToast({ message: '正在上传云端…' });
+      this.getUIContext().getPromptAction().showToast({ message: I18n.t('exit.uploading') });
       const all = await DbService.loadAllQsos(ctx);
       if (all.length > 0) {
         const adif = QsoAnalyzer.buildAdifEnhanced(all);
@@ -124,7 +144,7 @@ struct Index {
     } catch (_e) {
       // 上传失败仍允许退出
     }
-    ctx.terminateSelf();
+    this.terminateSelfSafely();
   }
 
   /** 底部标签项（等宽均分，选中态高亮） */
@@ -188,11 +208,11 @@ struct Index {
               // ===== 自适应底部标签栏（手机全宽均分，宽屏限宽居中） =====
               Column() {
                 Row() {
-                  this.tabBarItem(0, '🏠', '首页')
-                  this.tabBarItem(1, '📡', '通联')
-                  this.tabBarItem(2, '🌍', '观测')
-                  this.tabBarItem(3, '📒', '记录')
-                  this.tabBarItem(4, '🧰', '更多')
+                  this.tabBarItem(0, '🏠', I18n.t('tabbar.home'))
+                  this.tabBarItem(1, '📡', I18n.t('tabbar.comm'))
+                  this.tabBarItem(2, '🌍', I18n.t('tabbar.obs'))
+                  this.tabBarItem(3, '📒', I18n.t('tabbar.record'))
+                  this.tabBarItem(4, '🧰', I18n.t('tabbar.more'))
                 }
                 .width('100%')
                 .constraintSize({ maxWidth: 720 })
@@ -205,7 +225,7 @@ struct Index {
             }
             .width('100%')
             .height('100%')
-          }, (v: number) => 'theme_' + v.toString())
+          }, (v: number) => 'theme_' + v.toString() + '_' + this.appLang)
         }
         .width('100%')
         .height('100%')

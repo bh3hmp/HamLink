@@ -1414,7 +1414,7 @@ export struct sstv_decoder {
   private async startListening(): Promise<void> {
     const hasPermission = await this.requestMicPermission();
     if (!hasPermission) {
-      this.promptAction.showToast({ message: '需要麦克风权限' });
+      this.toastSafe('需要麦克风权限');
       return;
     }
 
@@ -1458,7 +1458,7 @@ export struct sstv_decoder {
     } catch (e) {
       const errorMsg = e instanceof Error ? e.message : String(e);
       console.error('[SSTVDecoder] 启动失败: ' + errorMsg);
-      this.promptAction.showToast({ message: `启动失败: ${errorMsg}` });
+      this.toastSafe('启动失败: ' + errorMsg);
     }
   }
 
@@ -1569,10 +1569,10 @@ export struct sstv_decoder {
       const file = await fs.open(uri, fs.OpenMode.READ_WRITE | fs.OpenMode.CREATE);
       await fs.write(file.fd, data);
       await fs.close(file.fd);
-      this.promptAction.showToast({ message: '已保存至相册' });
+      this.toastSafe('已保存至相册');
     } catch (e) {
       const errorMsg = e instanceof Error ? e.message : String(e);
-      this.promptAction.showToast({ message: '保存失败: ' + errorMsg });
+      this.toastSafe('保存失败: ' + errorMsg);
     } finally {
       if (packer !== null) {
         try {
@@ -1603,22 +1603,47 @@ export struct sstv_decoder {
     });
   }
 
+  /** 安全提示：showToast 可能抛异常，统一兜底避免影响业务流程 */
+  private toastSafe(message: string): void {
+    try {
+      this.promptAction.showToast({ message: message });
+    } catch (_e) {
+      // 忽略提示异常
+    }
+  }
+
   private startManualDecode(): void {
     if (!this.isListening) {
-      this.promptAction.showToast({ message: '请先开始采集' });
+      try {
+        this.promptAction.showToast({ message: '请先开始采集' });
+      } catch (_e) {
+        // 提示失败不影响解码状态
+      }
       return;
     }
     if (this.manualSpec === null) {
-      this.promptAction.showToast({ message: '请先选择模式' });
+      try {
+        this.promptAction.showToast({ message: '请先选择模式' });
+      } catch (_e) {
+        // 提示失败不影响解码状态
+      }
       return;
     }
     if (this.core.phase === 'decoding' || this.core.phase === 'await_line' || this.core.phase === 'await_first') {
-      this.promptAction.showToast({ message: '正在解码中' });
+      try {
+        this.promptAction.showToast({ message: '正在解码中' });
+      } catch (_e) {
+        // 提示失败不影响解码状态
+      }
       return;
     }
     const ok = this.core.startManualDecode(this.manualSpec);
     if (!ok) {
-      this.promptAction.showToast({ message: '正在解码中' });
+      try {
+        this.promptAction.showToast({ message: '正在解码中' });
+      } catch (_e) {
+        // 提示失败不影响解码状态
+      }
       return;
     }
     this.knownSessionId = -2; // 强制刷新会话相关状态
@@ -1694,7 +1719,7 @@ export struct sstv_decoder {
                     if (result === SaveButtonOnClickResult.SUCCESS) {
                       await this.savePreview();
                     } else {
-                      this.promptAction.showToast({ message: '未获得保存授权' });
+                      this.toastSafe('未获得保存授权');
                     }
                   })
               }
@@ -1879,7 +1904,6 @@ export struct sstv_decoder {
       .edgeEffect(EdgeEffect.Spring)
     }
     .title('SSTV 解码')
-    .systemTransition(NavigationSystemTransitionType.FADE)
     .onBackPressed(() => {
       this.index.pop();
       return true;

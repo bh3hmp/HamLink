@@ -202,7 +202,7 @@ export struct DxClusterPage {
                   Text((spot.frequency / 1000).toFixed(3))
                     .fontSize(14).fontWeight(FontWeight.Bold).fontColor(this.bandColor(spot.band))
                   Text(spot.band)
-                    .fontSize(9).fontColor(Theme.color('text_tertiary'))
+                    .fontSize(10).fontColor(Theme.color('text_tertiary'))
                 }
                 .width(70)
                 .alignItems(HorizontalAlign.Center)
@@ -214,7 +214,7 @@ export struct DxClusterPage {
                       .fontSize(15).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary'))
                     if (spot.continent !== '') {
                       Text(spot.continent)
-                        .fontSize(9).fontColor(Theme.color('purple'))
+                        .fontSize(10).fontColor(Theme.color('purple'))
                     }
                   }
                   if (spot.country !== '') {
@@ -235,7 +235,7 @@ export struct DxClusterPage {
                     .fontSize(10).fontColor(Theme.color('text_tertiary'))
                   if (this.radioConnected) {
                     Text('→设频')
-                      .fontSize(9).fontColor(Theme.color('accent'))
+                      .fontSize(10).fontColor(Theme.color('accent'))
                   }
                 }
                 .width(50)
@@ -288,5 +288,4 @@ export function DxClusterBuilder() {
     DxClusterPage()
   }
   .title(I18n.t('title.dxcluster'))
-  .systemTransition(NavigationSystemTransitionType.FADE)
 }

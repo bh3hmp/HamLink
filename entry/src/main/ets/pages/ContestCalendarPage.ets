@@ -240,26 +240,26 @@ export struct ContestCalendarPage {
               Row({ space: 12 }) {
                 Column() {
                   Text('开始')
-                    .fontSize(9).fontColor(Theme.color('text_tertiary'))
+                    .fontSize(10).fontColor(Theme.color('text_tertiary'))
                   Text(c.startDate)
                     .fontSize(12).fontColor(Theme.color('accent_light'))
                     .fontFamily('monospace')
                 }
                 Column() {
                   Text('时长')
-                    .fontSize(9).fontColor(Theme.color('text_tertiary'))
+                    .fontSize(10).fontColor(Theme.color('text_tertiary'))
                   Text(c.duration.toString() + 'h')
                     .fontSize(12).fontColor(Theme.color('warning'))
                 }
                 Column() {
                   Text('频段')
-                    .fontSize(9).fontColor(Theme.color('text_tertiary'))
+                    .fontSize(10).fontColor(Theme.color('text_tertiary'))
                   Text(c.bands)
                     .fontSize(11).fontColor(Theme.color('text_secondary'))
                 }
                 Column() {
                   Text('主办方')
-                    .fontSize(9).fontColor(Theme.color('text_tertiary'))
+                    .fontSize(10).fontColor(Theme.color('text_tertiary'))
                   Text(c.sponsor)
                     .fontSize(11).fontColor(Theme.color('text_secondary'))
                 }
@@ -308,5 +308,4 @@ export function ContestCalendarBuilder() {
     ContestCalendarPage()
   }
   .title(I18n.t('title.contestcal'))
-  .systemTransition(NavigationSystemTransitionType.FADE)
 }

@@ -2,8 +2,8 @@
  * 敏感凭据安全存储（v0.9.1 新增，AssetStore Kit 关键资产存储服务）
  * 密码 / API Key / 证书口令等敏感数据写入系统关键资产（安全环境加密存储），不再明文放 Preferences：
  * - 读取：Asset 优先；若 Asset 无记录而旧明文存在，自动迁移并删除明文
- * - 写入：Asset 优先，成功后清除旧明文；Asset 服务不可用或数据超限时回退 Preferences（保证功能可用）
- * - 空值写入即删除（Asset 与明文同步清理）
+ * - 写入：Asset 优先，成功后清除旧明文；Asset 服务不可用或数据超限时仅保留在进程内存，绝不写入明文
+ * - 空值写入即删除（Asset、内存与明文同步清理）
  */
 import { asset } from '@kit.AssetStoreKit';
 import { util } from '@kit.ArkTS';
@@ -21,6 +21,8 @@ const ERR_ALREADY_EXISTS = 24000003;
 export class SecureStore {
   private static encoder: util.TextEncoder = new util.TextEncoder();
   private static decoder: util.TextDecoder = util.TextDecoder.create('utf-8');
+  /** Asset 不可用时的进程内兜底（不落盘，避免明文凭据写入 Preferences） */
+  private static memory: Map<string, string> = new Map<string, string>();
 
   /**
    * 读取敏感凭据
@@ -35,10 +37,12 @@ export class SecureStore {
       if (res.length > 0) {
         const secret = res[0].get(asset.Tag.SECRET);
         if (secret instanceof Uint8Array) {
-          return SecureStore.decoder.decodeToString(secret);
+          const value = SecureStore.decoder.decodeToString(secret);
+          SecureStore.memory.set(key, value);
+          return value;
         }
       }
-      return '';
+      return SecureStore.memory.has(key) ? SecureStore.memory.get(key) as string : '';
     } catch (e) {
       const err = e as BusinessError;
       if (err.code === ERR_NOT_FOUND) {
@@ -54,8 +58,11 @@ export class SecureStore {
         }
         return legacy;
       }
-      // 服务异常：回退读明文
+      // 服务异常：优先用内存值，其次读旧版明文（仅为兼容历史数据）
       hilog.warn(0x0000, TAG, 'query failed %{public}d, fallback', err.code);
+      if (SecureStore.memory.has(key)) {
+        return SecureStore.memory.get(key) as string;
+      }
       return await SecureStore.readPref(ctx, key);
     }
   }
@@ -66,17 +73,20 @@ export class SecureStore {
    */
   static async put(ctx: common.Context, key: string, value: string): Promise<void> {
     if (value === '') {
+      SecureStore.memory.delete(key);
       await SecureStore.removeFromAsset(key);
       await SecureStore.deletePref(ctx, key);
       return;
     }
     try {
       await SecureStore.addToAsset(key, value);
+      SecureStore.memory.set(key, value);
       await SecureStore.deletePref(ctx, key);
     } catch (e) {
       const err = e as BusinessError;
-      hilog.warn(0x0000, TAG, 'put %{public}s failed %{public}d, fallback', key, err.code);
-      await SecureStore.writePref(ctx, key, value);
+      // 安全兜底：仅保留在内存，不写明文，避免凭据以明文形式落盘
+      hilog.warn(0x0000, TAG, 'put %{public}s failed %{public}d, keep in memory only', key, err.code);
+      SecureStore.memory.set(key, value);
     }
   }
 
@@ -120,12 +130,6 @@ export class SecureStore {
     } catch (e) {
       return '';
     }
-  }
-
-  private static async writePref(ctx: common.Context, key: string, value: string): Promise<void> {
-    const p = await preferences.getPreferences(ctx, 'hamlink_settings');
-    await p.put(key, value);
-    await p.flush();
   }
 
   private static async deletePref(ctx: common.Context, key: string): Promise<void> {

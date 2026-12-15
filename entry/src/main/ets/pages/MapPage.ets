@@ -178,7 +178,7 @@ export struct MapPage {
           .textAlign(TextAlign.Center)
 
         Text(I18n.t('map.attribution'))
-          .fontSize(9)
+          .fontSize(10)
           .fontColor(Theme.color('text_tertiary'))
           .width('100%')
           .textAlign(TextAlign.Center)
@@ -243,5 +243,4 @@ export function MapBuilder() {
     MapPage()
   }
   .title(I18n.t('title.map'))
-  .systemTransition(NavigationSystemTransitionType.FADE)
 }

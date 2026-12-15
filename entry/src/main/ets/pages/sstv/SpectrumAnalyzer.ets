@@ -680,7 +680,11 @@ export struct spectrum_analyzer {
   private async startListening(): Promise<void> {
     const hasPermission = await this.requestMicPermission();
     if (!hasPermission) {
-      this.promptAction.showToast({ message: '需要麦克风权限' });
+      try {
+        this.promptAction.showToast({ message: '需要麦克风权限' });
+      } catch (_e) {
+        // 提示失败仍阻止启动
+      }
       return;
     }
 
@@ -740,7 +744,11 @@ export struct spectrum_analyzer {
     } catch (e) {
       const errorMsg = e instanceof Error ? e.message : String(e);
       console.error('[SpectrumAnalyzer] 启动失败:', errorMsg);
-      this.promptAction.showToast({ message: `启动失败: ${errorMsg}` });
+      try {
+        this.promptAction.showToast({ message: `启动失败: ${errorMsg}` });
+      } catch (_e) {
+        // 提示失败不影响采集状态
+      }
     }
   }
 
@@ -1135,7 +1143,7 @@ export struct spectrum_analyzer {
           .width('100%')
 
           Text(`FFT: ${FFT_SIZE} (${(SAMPLE_RATE / FFT_SIZE).toFixed(1)}Hz) | 步进: ${HOP_SIZE} (${(HOP_SIZE * 1000 / SAMPLE_RATE).toFixed(1)}ms) | 范围: ${MIN_FREQ}-${MAX_FREQ}Hz | 样本: ${this.sampleCount}`)
-            .fontSize(9)
+            .fontSize(10)
             .fontColor($r('sys.color.font_secondary'))
             .width('100%')
             .textAlign(TextAlign.Start)
@@ -1150,7 +1158,6 @@ export struct spectrum_analyzer {
       .backgroundColor($r('sys.color.background_primary'))
     }
     .title('SSTV 频谱分析器')
-    .systemTransition(NavigationSystemTransitionType.FADE)
     .onBackPressed(() => {
       this.index.pop();
       return true;

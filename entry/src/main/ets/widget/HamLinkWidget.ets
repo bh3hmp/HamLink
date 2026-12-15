@@ -72,7 +72,7 @@ struct HamLinkCard {
             .fontColor(Theme.color('accent'))
             .maxLines(1)
           Text('SFI 通量')
-            .fontSize(9)
+            .fontSize(10)
             .fontColor(Theme.color('text_secondary'))
         }
         .layoutWeight(1)
@@ -84,7 +84,7 @@ struct HamLinkCard {
             .fontColor(this.kColor())
             .maxLines(1)
           Text('K 指数')
-            .fontSize(9)
+            .fontSize(10)
             .fontColor(Theme.color('text_secondary'))
         }
         .layoutWeight(1)
@@ -96,7 +96,7 @@ struct HamLinkCard {
             .fontColor(Theme.color('text_secondary'))
             .maxLines(1)
           Text('A 指数')
-            .fontSize(9)
+            .fontSize(10)
             .fontColor(Theme.color('text_secondary'))
         }
         .layoutWeight(1)

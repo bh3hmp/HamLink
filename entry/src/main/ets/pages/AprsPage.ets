@@ -467,5 +467,4 @@ export function AprsBuilder() {
     AprsPage()
   }
   .title(I18n.t('title.aprs'))
-  .systemTransition(NavigationSystemTransitionType.FADE)
 }

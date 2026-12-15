@@ -1814,6 +1814,5 @@ export struct sstv_full {
       .edgeEffect(EdgeEffect.Spring)
     }
     .hideTitleBar(true)
-    .systemTransition(NavigationSystemTransitionType.FADE)
   }
 }

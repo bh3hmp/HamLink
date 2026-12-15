@@ -394,7 +394,7 @@ export struct SotaPotaPage {
   statCard(label: string, value: string, color: ResourceColor) {
     Column() {
       Text(label)
-        .fontSize(9).fontColor(Theme.color('text_tertiary'))
+        .fontSize(10).fontColor(Theme.color('text_tertiary'))
       Text(value)
         .fontSize(18).fontWeight(FontWeight.Bold)
         .fontColor(color)
@@ -414,5 +414,4 @@ export function SotaPotaBuilder() {
     SotaPotaPage()
   }
   .title(I18n.t('title.sotapota'))
-  .systemTransition(NavigationSystemTransitionType.FADE)
 }

@@ -1269,7 +1269,7 @@ export struct FT8TrcvPage {
   @Builder
   private badge(text: string, color: string, width: number) {
     Text(text)
-      .fontSize(9)
+      .fontSize(10)
       .fontColor('#08121b')
       .fontWeight(FontWeight.Bold)
       .backgroundColor(color)
@@ -1318,37 +1318,10 @@ export struct FT8TrcvPage {
 
         Blank()
 
-        // 时隙奇偶 + 距下次发射
-        Row({ space: 4 }) {
-          Text(this.slotEven ? 'EVEN' : 'ODD')
-            .fontSize(9)
-            .fontWeight(FontWeight.Bold)
-            .fontColor(this.slotEven === (this.txParity === 0) ? C_GREEN : C_SUB)
-            .backgroundColor(C_CARD2)
-            .borderRadius(4)
-            .padding({ left: 5, right: 5, top: 2, bottom: 2 })
-          Text(this.running ? `发 ${this.txInSec}s` : '发 --')
-            .fontSize(9)
-            .fontColor(C_AMBER)
-            .fontFamily('monospace')
-        }
-        .alignItems(VerticalAlign.Center)
-
-        Column({ space: 1 }) {
-          Text(this.utcText)
-            .fontSize(12)
-            .fontColor(C_TEXT)
-            .fontFamily('monospace')
-          Text(this.running ? `${this.countdown}s` : '--')
-            .fontSize(10)
-            .fontColor(C_ACCENT)
-            .fontFamily('monospace')
-        }
-        .alignItems(HorizontalAlign.End)
-
         Button(this.running ? '停止' : '启动')
           .fontSize(12)
           .height(32)
+          .constraintSize({ minWidth: 64 })
           .backgroundColor(this.running ? C_RED : C_GREEN)
           .fontColor('#08121b')
           .onClick(() => {
@@ -1360,7 +1333,38 @@ export struct FT8TrcvPage {
           })
       }
       .width('100%')
-      .padding({ left: 12, right: 12, top: 10, bottom: 8 })
+      .padding({ left: 12, right: 12, top: 10, bottom: 4 })
+
+      // ===== 时隙奇偶 / 发射倒计时 / UTC 时钟（独立一行，避免窄屏挤压启动按钮） =====
+      Row({ space: 8 }) {
+        Row({ space: 4 }) {
+          Text(this.slotEven ? 'EVEN' : 'ODD')
+            .fontSize(10)
+            .fontWeight(FontWeight.Bold)
+            .fontColor(this.slotEven === (this.txParity === 0) ? C_GREEN : C_SUB)
+            .backgroundColor(C_CARD2)
+            .borderRadius(4)
+            .padding({ left: 5, right: 5, top: 2, bottom: 2 })
+          Text(this.running ? `发 ${this.txInSec}s` : '发 --')
+            .fontSize(10)
+            .fontColor(C_AMBER)
+            .fontFamily('monospace')
+        }
+        .alignItems(VerticalAlign.Center)
+
+        Blank()
+
+        Text(this.utcText)
+          .fontSize(11)
+          .fontColor(C_TEXT)
+          .fontFamily('monospace')
+        Text(this.running ? `${this.countdown}s` : '--')
+          .fontSize(11)
+          .fontColor(C_ACCENT)
+          .fontFamily('monospace')
+      }
+      .width('100%')
+      .padding({ left: 12, right: 12, bottom: 6 })
 
       // ===== 数字模式选择（FT8 可用；FT4/FT2 引擎适配中） =====
       Row({ space: 8 }) {
@@ -1372,7 +1376,7 @@ export struct FT8TrcvPage {
               .fontColor(this.modeIdx === idx ? '#08121b' : (m.supported ? C_TEXT : '#5c7189'))
             if (!m.supported) {
               Text('待适配')
-                .fontSize(8)
+                .fontSize(10)
                 .fontColor('#5c7189')
             }
           }
@@ -1389,7 +1393,7 @@ export struct FT8TrcvPage {
         }, (m: DigitalModeSpec, idx: number) => m.label)
         Blank()
         Text(`${DIGITAL_MODES[this.modeIdx].note} · 自动存日志已开启`)
-          .fontSize(9)
+          .fontSize(10)
           .fontColor(C_SUB)
       }
       .width('100%')
@@ -1441,17 +1445,17 @@ export struct FT8TrcvPage {
 
         Row({ space: 8 }) {
           Text('电平')
-            .fontSize(9).fontColor(C_SUB).width(24)
+            .fontSize(10).fontColor(C_SUB).width(24)
           Stack({ alignContent: Alignment.Start }) {
             Column().width('100%').height(6).backgroundColor(C_CARD2).borderRadius(3)
             Column().width(this.levelWidth()).height(6).backgroundColor(this.levelColor()).borderRadius(3)
           }
           .layoutWeight(1).height(6)
           Text(`${this.audioLevel.toFixed(0)}dB`)
-            .fontSize(9).fontColor(C_SUB).fontFamily('monospace').width(40)
+            .fontSize(10).fontColor(C_SUB).fontFamily('monospace').width(40)
             .textAlign(TextAlign.RIGHT)
           Text(`TX ${this.txTone}Hz`)
-            .fontSize(9).fontColor(C_AMBER).fontFamily('monospace')
+            .fontSize(10).fontColor(C_AMBER).fontFamily('monospace')
         }
         .width('100%')
       }
@@ -1463,7 +1467,7 @@ export struct FT8TrcvPage {
         Text(`解码 ${this.messages.length}`)
           .fontSize(11).fontColor(C_SUB)
         Text('点击瀑布图设置发射音调')
-          .fontSize(9).fontColor('#5c7189')
+          .fontSize(10).fontColor('#5c7189')
         Blank()
         Text(this.filterLabel())
           .fontSize(10)
@@ -1536,14 +1540,14 @@ export struct FT8TrcvPage {
                 Row({ space: 10 }) {
                   if (m.freq > 0) {
                     Text(`${m.freq}Hz`)
-                      .fontSize(8).fontColor('#5c7189').fontFamily('monospace')
+                      .fontSize(10).fontColor('#5c7189').fontFamily('monospace')
                   }
                   if (m.parsed.grid !== '') {
                     Text(`📍${m.parsed.grid}`)
-                      .fontSize(8).fontColor(C_AMBER).fontFamily('monospace')
+                      .fontSize(10).fontColor(C_AMBER).fontFamily('monospace')
                     if (this.myGrid.length >= 4 && m.parsed.grid.length >= 4) {
                       Text(this.distText(m.parsed.grid))
-                        .fontSize(8).fontColor(C_GREEN)
+                        .fontSize(10).fontColor(C_GREEN)
                     }
                   }
                 }
@@ -1601,7 +1605,7 @@ export struct FT8TrcvPage {
             })
           Blank()
           Text(this.radioConnected ? '● 电台已连' : '○ 电台未连')
-            .fontSize(9)
+            .fontSize(10)
             .fontColor(this.radioConnected ? C_GREEN : '#5c7189')
         }
         .width('100%')
@@ -1691,7 +1695,7 @@ export struct FT8TrcvPage {
                 .layoutWeight(1).maxLines(1)
               if (this.retryCount > 0) {
                 Text(`重试 ${this.retryCount}/3`)
-                  .fontSize(9).fontColor(C_RED)
+                  .fontSize(10).fontColor(C_RED)
               }
             }
             .width('100%')
@@ -1702,7 +1706,7 @@ export struct FT8TrcvPage {
               if (this.dxGrid !== '') {
                 Text(this.dxGrid).fontSize(11).fontColor(C_AMBER).fontFamily('monospace')
                 if (this.myGrid.length >= 4) {
-                  Text(this.distText(this.dxGrid)).fontSize(9).fontColor(C_GREEN)
+                  Text(this.distText(this.dxGrid)).fontSize(10).fontColor(C_GREEN)
                 }
               }
               Blank()
@@ -1813,5 +1817,4 @@ export function Ft8TrcvBuilder() {
     FT8TrcvPage()
   }
   .title(I18n.t('title.ft8trcv'))
-  .systemTransition(NavigationSystemTransitionType.FADE)
 }

@@ -578,7 +578,7 @@ export struct LogPage {
   @Builder
   syncDot(on: boolean) {
     Text('●')
-      .fontSize(8)
+      .fontSize(10)
       .fontColor(on ? Theme.color('success') : Theme.color('danger'))
   }
 
@@ -716,7 +716,7 @@ export struct LogPage {
             Text('日志平台同步状态')
               .fontSize(12).fontColor(Theme.color('text_secondary')).layoutWeight(1)
             Text('绿=已同步 · 红=未同步')
-              .fontSize(9).fontColor(Theme.color('text_tertiary'))
+              .fontSize(10).fontColor(Theme.color('text_tertiary'))
           }
           .width('100%')
 
@@ -960,7 +960,7 @@ export struct LogPage {
                   }
                   if (this.displayCountry(rec) !== '') {
                     Text(this.displayCountry(rec))
-                      .fontSize(9).fontColor(countryColorFor(this.displayCountry(rec)))
+                      .fontSize(10).fontColor(countryColorFor(this.displayCountry(rec)))
                       .maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
                   }
                 }
@@ -969,7 +969,7 @@ export struct LogPage {
 
                     Column({ space: 1 }) {
                       Text(this.dateCell(rec.qsoDate))
-                        .fontSize(9).fontColor(Theme.color('text_tertiary'))
+                        .fontSize(10).fontColor(Theme.color('text_tertiary'))
                         .maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
                       Text(this.timeCell(rec.timeOn))
                         .fontSize(11).fontColor(Theme.color('text_secondary'))
@@ -998,7 +998,7 @@ export struct LogPage {
                         .borderRadius(4)
                         .maxLines(1)
                       Text(rec.mode)
-                        .fontSize(9).fontColor(Theme.color('text_tertiary'))
+                        .fontSize(10).fontColor(Theme.color('text_tertiary'))
                         .maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
                     }
                     .layoutWeight(2)
@@ -1008,25 +1008,25 @@ export struct LogPage {
                       Row({ space: 3 }) {
                         this.syncDot(rec.syncLotw)
                         Text('LoTW')
-                          .fontSize(8)
+                          .fontSize(10)
                           .fontColor(rec.syncLotw ? Theme.color('success') : Theme.color('danger'))
                         this.syncDot(rec.syncQrz)
                         Text('QRZ')
-                          .fontSize(8)
+                          .fontSize(10)
                           .fontColor(rec.syncQrz ? Theme.color('success') : Theme.color('danger'))
                         this.syncDot(rec.syncEqsl)
                         Text('eQSL')
-                          .fontSize(8)
+                          .fontSize(10)
                           .fontColor(rec.syncEqsl ? Theme.color('success') : Theme.color('danger'))
                       }
                       Row({ space: 3 }) {
                         this.syncDot(rec.syncClubLog)
                         Text('Club')
-                          .fontSize(8)
+                          .fontSize(10)
                           .fontColor(rec.syncClubLog ? Theme.color('success') : Theme.color('danger'))
                         this.syncDot(rec.syncWavelog)
                         Text('Wave')
-                          .fontSize(8)
+                          .fontSize(10)
                           .fontColor(rec.syncWavelog ? Theme.color('success') : Theme.color('danger'))
                       }
                     }
@@ -1096,13 +1096,13 @@ export struct LogPage {
                         .maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
                       Row({ space: 4 }) {
                         if (cq.multiplier) {
-                          Text('M').fontSize(9).fontColor(Theme.color('success'))
+                          Text('M').fontSize(10).fontColor(Theme.color('success'))
                         }
                         if (cq.duplicate) {
-                          Text('DUP').fontSize(9).fontColor(Theme.color('danger'))
+                          Text('DUP').fontSize(10).fontColor(Theme.color('danger'))
                         }
                         Text(`${cq.band} ${cq.mode}`)
-                          .fontSize(9).fontColor(Theme.color('text_tertiary'))
+                          .fontSize(10).fontColor(Theme.color('text_tertiary'))
                           .maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
                       }
                     }
@@ -1111,7 +1111,7 @@ export struct LogPage {
 
                     Column({ space: 1 }) {
                       Text(this.dateCell(cq.qsoDate))
-                        .fontSize(9).fontColor(Theme.color('text_tertiary'))
+                        .fontSize(10).fontColor(Theme.color('text_tertiary'))
                         .maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
                       Text(this.timeCell(cq.timeOn))
                         .fontSize(11).fontColor(Theme.color('text_secondary'))
@@ -1180,5 +1180,4 @@ export function LogBuilder() {
     LogPage()
   }
   .title(I18n.t('title.log'))
-  .systemTransition(NavigationSystemTransitionType.FADE)
 }

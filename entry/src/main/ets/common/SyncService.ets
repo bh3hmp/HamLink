@@ -365,6 +365,10 @@ export class SyncService {
     if (baseUrl === '' || key === '') {
       return { success: false, message: '请填写 Wavelog 站点地址和 API Key', count: 0 };
     }
+    // 安全校验：API Key 随请求体传输，禁止明文 HTTP，避免凭据被窃听
+    if (!baseUrl.toLowerCase().startsWith('https://')) {
+      return { success: false, message: 'Wavelog 站点地址必须使用 https://', count: 0 };
+    }
     const body: Record<string, string> = {
       'key': key,
       'type': 'adif',

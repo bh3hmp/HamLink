@@ -428,5 +428,4 @@ export function CwDecoderBuilder() {
     CwDecoderPage()
   }
   .title(I18n.t('title.cwdecoder'))
-  .systemTransition(NavigationSystemTransitionType.FADE)
 }

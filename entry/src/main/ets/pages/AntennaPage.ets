@@ -360,5 +360,4 @@ export function AntennaBuilder() {
     AntennaPage()
   }
   .title(I18n.t('title.antenna'))
-  .systemTransition(NavigationSystemTransitionType.FADE)
 }

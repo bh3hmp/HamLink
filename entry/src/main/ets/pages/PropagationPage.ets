@@ -282,5 +282,4 @@ export function PropagationBuilder() {
     PropagationPage()
   }
   .title(I18n.t('title.propagation'))
-  .systemTransition(NavigationSystemTransitionType.FADE)
 }

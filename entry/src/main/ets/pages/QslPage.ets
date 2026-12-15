@@ -378,5 +378,4 @@ export function QslBuilder() {
     QslPage()
   }
   .title(I18n.t('title.qsl'))
-  .systemTransition(NavigationSystemTransitionType.FADE)
 }

@@ -160,8 +160,15 @@ export class SpaceWeatherService {
   }
 
   private static async alert(ctx: common.UIAbilityContext, k: number, aIndex: string): Promise<void> {
-    const p = await preferences.getPreferences(ctx, 'hamlink_settings');
-    const last = Number(p.getSync('solar_alert_last', '0') as string);
+    let last = 0;
+    let store: preferences.Preferences | null = null;
+    try {
+      store = await preferences.getPreferences(ctx, 'hamlink_settings');
+      last = Number(store.getSync('solar_alert_last', '0') as string);
+    } catch (_e) {
+      // 读取节流时间失败时按未提醒处理
+      last = 0;
+    }
     if (Date.now() - last < ALERT_INTERVAL_MS) {
       return;
     }
@@ -187,8 +194,10 @@ export class SpaceWeatherService {
     };
     try {
       await notificationManager.publish(req);
-      await p.put('solar_alert_last', Date.now().toString());
-      await p.flush();
+      if (store !== null) {
+        await store.put('solar_alert_last', Date.now().toString());
+        await store.flush();
+      }
     } catch (e) {
       hilog.error(0x0000, TAG, 'publish failed: %{public}s', (e as Error).message);
     }

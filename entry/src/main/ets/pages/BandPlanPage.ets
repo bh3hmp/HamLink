@@ -208,7 +208,7 @@ export struct BandPlanPage {
         // 功率
         Column() {
           Text('MAX')
-            .fontSize(9)
+            .fontSize(10)
             .fontColor(Theme.color('text_tertiary'))
           Text(BandPlanService.powerLabel(seg.maxPower))
             .fontSize(11)
@@ -277,5 +277,4 @@ export function BandPlanBuilder() {
     BandPlanPage()
   }
   .title(I18n.t('title.bandplan'))
-  .systemTransition(NavigationSystemTransitionType.FADE)
 }

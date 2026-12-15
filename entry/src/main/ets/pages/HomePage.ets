@@ -94,18 +94,18 @@ export struct HomePage {
       return '--';
     }
     if (k >= 5) {
-      return '扰动';
+      return I18n.t('home.mood.disturbed');
     }
     if (!Number.isNaN(sfi) && sfi >= 150) {
-      return '极佳';
+      return I18n.t('home.mood.excellent');
     }
     if (!Number.isNaN(sfi) && sfi >= 100) {
-      return '良好';
+      return I18n.t('home.mood.good');
     }
     if (k >= 4) {
-      return '一般';
+      return I18n.t('home.mood.fair');
     }
-    return '偏弱';
+    return I18n.t('home.mood.weak');
   }
 
   /** 手动刷新传播数据（网络不可用时提示） */
@@ -113,7 +113,11 @@ export struct HomePage {
     const ctx = this.getUIContext().getHostContext() as common.UIAbilityContext;
     const d = await SpaceWeatherService.fetchAndCache(ctx);
     if (d === null) {
-      this.getUIContext().getPromptAction().showToast({ message: '传播数据获取失败（请检查网络）' });
+      try {
+        this.getUIContext().getPromptAction().showToast({ message: I18n.t('home.refresh_fail') });
+      } catch (_e) {
+        // 提示失败不影响页面状态
+      }
       return;
     }
     this.solar = d;
@@ -234,7 +238,7 @@ export struct HomePage {
             .borderRadius(10)
 
           Text(I18n.t('map.attribution'))
-            .fontSize(9)
+            .fontSize(10)
             .fontColor(Theme.color('text_tertiary'))
             .width('100%')
             .textAlign(TextAlign.Center)
@@ -292,7 +296,7 @@ export struct HomePage {
           Row({ space: 6 }) {
             Text('☀️')
               .fontSize(14)
-            Text('传播条件')
+            Text(I18n.t('home.propagation'))
               .fontSize(15)
               .fontWeight(FontWeight.Bold)
               .fontColor(Theme.color('text_primary'))
@@ -304,7 +308,7 @@ export struct HomePage {
               .onClick(() => {
                 this.refreshSolar();
               })
-            Text('详情 ›')
+            Text(I18n.t('home.detail'))
               .fontSize(11)
               .fontColor(Theme.color('accent'))
               .onClick(() => {
@@ -329,7 +333,7 @@ export struct HomePage {
             .alignItems(HorizontalAlign.Center)
 
             Column({ space: 2 }) {
-              Text('K 指数')
+              Text(I18n.t('home.k_index'))
                 .fontSize(10)
                 .fontColor(Theme.color('text_tertiary'))
               Text(this.solar.k)
@@ -342,7 +346,7 @@ export struct HomePage {
             .alignItems(HorizontalAlign.Center)
 
             Column({ space: 2 }) {
-              Text('A 指数')
+              Text(I18n.t('home.a_index'))
                 .fontSize(10)
                 .fontColor(Theme.color('text_tertiary'))
               Text(this.solar.a)
@@ -355,7 +359,7 @@ export struct HomePage {
             .alignItems(HorizontalAlign.Center)
 
             Column({ space: 2 }) {
-              Text('状态')
+              Text(I18n.t('home.status'))
                 .fontSize(10)
                 .fontColor(Theme.color('text_tertiary'))
               Text(this.solarMood())
@@ -382,15 +386,17 @@ export struct HomePage {
           Row({ space: 6 }) {
             Text('📖')
               .fontSize(14)
-            Text('最近通联')
+            Text(I18n.t('home.recent'))
               .fontSize(15)
               .fontWeight(FontWeight.Bold)
               .fontColor(Theme.color('text_primary'))
             Blank()
-            Text(`${this.qsos.length} 通联 · ${this.gridCount} 网格 · ${this.dxccCount} DXCC`)
+            Text(this.qsos.length.toString() + I18n.t('home.summary')
+              + this.gridCount.toString() + I18n.t('home.summary_grid')
+              + this.dxccCount.toString() + I18n.t('home.summary_dxcc'))
               .fontSize(10)
               .fontColor(Theme.color('text_secondary'))
-            Text('查看全部 ›')
+            Text(I18n.t('home.view_all'))
               .fontSize(11)
               .fontColor(Theme.color('accent'))
               .margin({ left: 8 })
@@ -401,7 +407,7 @@ export struct HomePage {
           .width('100%')
 
           if (this.recentQsos.length === 0) {
-            Text('暂无通联记录，去「通联」标签开始吧')
+            Text(I18n.t('home.no_qso'))
               .fontSize(12)
               .fontColor(Theme.color('text_tertiary'))
               .width('100%')
@@ -420,7 +426,7 @@ export struct HomePage {
                     .fontFamily('monospace')
                   if (this.displayCountry(q) !== '') {
                     Text(this.displayCountry(q))
-                      .fontSize(8)
+                      .fontSize(10)
                       .fontColor(countryColorFor(this.displayCountry(q)))
                       .maxLines(1)
                   }

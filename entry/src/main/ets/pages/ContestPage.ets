@@ -585,23 +585,23 @@ export struct ContestPage {
       Row({ space: 8 }) {
         Column() {
           Text(this.score.validQso.toString()).fontSize(16).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary'))
-          Text('有效').fontSize(9).fontColor(Theme.color('text_secondary'))
+          Text('有效').fontSize(10).fontColor(Theme.color('text_secondary'))
         }.layoutWeight(1).alignItems(HorizontalAlign.Center)
         Column() {
           Text(this.score.duplicates.toString()).fontSize(16).fontWeight(FontWeight.Bold).fontColor(Theme.color('danger'))
-          Text('重复').fontSize(9).fontColor(Theme.color('text_secondary'))
+          Text('重复').fontSize(10).fontColor(Theme.color('text_secondary'))
         }.layoutWeight(1).alignItems(HorizontalAlign.Center)
         Column() {
           Text(this.score.multipliers.toString()).fontSize(16).fontWeight(FontWeight.Bold).fontColor(Theme.color('warning'))
-          Text('倍数').fontSize(9).fontColor(Theme.color('text_secondary'))
+          Text('倍数').fontSize(10).fontColor(Theme.color('text_secondary'))
         }.layoutWeight(1).alignItems(HorizontalAlign.Center)
         Column() {
           Text(this.score.totalPoints.toString()).fontSize(16).fontWeight(FontWeight.Bold).fontColor(Theme.color('success'))
-          Text('积分').fontSize(9).fontColor(Theme.color('text_secondary'))
+          Text('积分').fontSize(10).fontColor(Theme.color('text_secondary'))
         }.layoutWeight(1).alignItems(HorizontalAlign.Center)
         Column() {
           Text(this.score.finalScore.toString()).fontSize(20).fontWeight(FontWeight.Bold).fontColor(Theme.color('purple'))
-          Text('总分').fontSize(9).fontColor(Theme.color('text_secondary'))
+          Text('总分').fontSize(10).fontColor(Theme.color('text_secondary'))
         }.layoutWeight(1.5).alignItems(HorizontalAlign.Center)
       }
       .width('100%')
@@ -797,7 +797,7 @@ export struct ContestPage {
                   Text(q.callsign).fontSize(13).fontWeight(FontWeight.Bold)
                     .fontColor(q.duplicate ? Theme.color('danger') : Theme.color('text_primary'))
                     .maxLines(1)
-                  Text(this.countryOf(q.callsign)).fontSize(7)
+                  Text(this.countryOf(q.callsign)).fontSize(10)
                     .fontColor(countryColorFor(this.countryOf(q.callsign)))
                     .maxLines(1)
                 }
@@ -1079,5 +1079,4 @@ export function ContestBuilder() {
     ContestPage()
   }
   .title(I18n.t('title.contest'))
-  .systemTransition(NavigationSystemTransitionType.FADE)
 }

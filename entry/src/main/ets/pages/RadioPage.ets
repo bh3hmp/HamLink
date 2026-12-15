@@ -765,5 +765,4 @@ export function RadioBuilder() {
     RadioPage()
   }
   .title(I18n.t('title.radio'))
-  .systemTransition(NavigationSystemTransitionType.FADE)
 }

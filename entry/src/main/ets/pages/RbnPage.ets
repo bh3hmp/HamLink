@@ -358,5 +358,4 @@ export function RbnBuilder() {
     RbnPage()
   }
   .title(I18n.t('title.rbn'))
-  .systemTransition(NavigationSystemTransitionType.FADE)
 }
