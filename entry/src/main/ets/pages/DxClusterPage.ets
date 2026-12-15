@@ -288,4 +288,5 @@ export function DxClusterBuilder() {
     DxClusterPage()
   }
   .title(I18n.t('title.dxcluster'))
+  .systemTransition(NavigationSystemTransitionType.FADE)
 }

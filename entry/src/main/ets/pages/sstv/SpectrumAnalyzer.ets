@@ -1162,5 +1162,6 @@ export struct spectrum_analyzer {
       this.index.pop();
       return true;
     })
+  .systemTransition(NavigationSystemTransitionType.FADE)
   }
 }

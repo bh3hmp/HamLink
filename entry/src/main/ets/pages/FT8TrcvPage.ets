@@ -1817,4 +1817,5 @@ export function Ft8TrcvBuilder() {
     FT8TrcvPage()
   }
   .title(I18n.t('title.ft8trcv'))
+  .systemTransition(NavigationSystemTransitionType.FADE)
 }

@@ -414,4 +414,5 @@ export function SotaPotaBuilder() {
     SotaPotaPage()
   }
   .title(I18n.t('title.sotapota'))
+  .systemTransition(NavigationSystemTransitionType.FADE)
 }

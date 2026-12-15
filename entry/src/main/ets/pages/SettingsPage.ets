@@ -351,4 +351,5 @@ export function SettingsBuilder() {
     SettingsPage()
   }
   .title(I18n.t('title.settings'))
+  .systemTransition(NavigationSystemTransitionType.FADE)
 }

@@ -91,4 +91,5 @@ export function MorseBuilder() {
     MorsePage()
   }
   .title(I18n.t('title.morse'))
+  .systemTransition(NavigationSystemTransitionType.FADE)
 }

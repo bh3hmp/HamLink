@@ -557,4 +557,5 @@ export function SyncBuilder() {
     SyncPage()
   }
   .title(I18n.t('title.sync'))
+  .systemTransition(NavigationSystemTransitionType.FADE)
 }

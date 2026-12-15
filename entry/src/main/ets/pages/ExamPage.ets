@@ -1078,4 +1078,5 @@ export function ExamBuilder() {
     ExamPage()
   }
   .title(I18n.t('title.exam'))
+  .systemTransition(NavigationSystemTransitionType.FADE)
 }

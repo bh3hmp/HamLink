@@ -1079,4 +1079,5 @@ export function ContestBuilder() {
     ContestPage()
   }
   .title(I18n.t('title.contest'))
+  .systemTransition(NavigationSystemTransitionType.FADE)
 }

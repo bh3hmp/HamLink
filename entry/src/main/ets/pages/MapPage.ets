@@ -243,4 +243,5 @@ export function MapBuilder() {
     MapPage()
   }
   .title(I18n.t('title.map'))
+  .systemTransition(NavigationSystemTransitionType.FADE)
 }

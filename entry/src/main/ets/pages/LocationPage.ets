@@ -202,4 +202,5 @@ export function LocationBuilder() {
     LocationPage()
   }
   .title(I18n.t('title.location'))
+  .systemTransition(NavigationSystemTransitionType.FADE)
 }

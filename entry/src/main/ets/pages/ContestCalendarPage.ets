@@ -308,4 +308,5 @@ export function ContestCalendarBuilder() {
     ContestCalendarPage()
   }
   .title(I18n.t('title.contestcal'))
+  .systemTransition(NavigationSystemTransitionType.FADE)
 }

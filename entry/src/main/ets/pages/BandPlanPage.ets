@@ -277,4 +277,5 @@ export function BandPlanBuilder() {
     BandPlanPage()
   }
   .title(I18n.t('title.bandplan'))
+  .systemTransition(NavigationSystemTransitionType.FADE)
 }

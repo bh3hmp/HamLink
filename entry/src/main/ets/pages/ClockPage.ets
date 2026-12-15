@@ -357,4 +357,5 @@ export function ClockBuilder() {
     ClockPage()
   }
   .title(I18n.t('title.clock'))
+  .systemTransition(NavigationSystemTransitionType.FADE)
 }

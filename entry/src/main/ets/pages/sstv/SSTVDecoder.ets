@@ -1908,5 +1908,6 @@ export struct sstv_decoder {
       this.index.pop();
       return true;
     })
+  .systemTransition(NavigationSystemTransitionType.FADE)
   }
 }

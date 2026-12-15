@@ -1180,4 +1180,5 @@ export function LogBuilder() {
     LogPage()
   }
   .title(I18n.t('title.log'))
+  .systemTransition(NavigationSystemTransitionType.FADE)
 }

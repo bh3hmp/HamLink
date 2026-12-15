@@ -546,4 +546,5 @@ export function SatelliteBuilder() {
     SatellitePage()
   }
   .title(I18n.t('title.satellite'))
+  .systemTransition(NavigationSystemTransitionType.FADE)
 }

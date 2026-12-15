@@ -2,7 +2,7 @@
 
 **业余无线电全能工具箱** —— 一个为 HarmonyOS（鸿蒙）打造的 HAM 一站式 App：数字通联（FT8 深度解码）、11 类竞赛模式（标准交换码 + Cabrillo 导出）、通联地图、卫星追踪、SSTV、QSL 与日志同步，覆盖通联、观测、记录、户外激活等 24 项功能。
 
-![HarmonyOS](https://img.shields.io/badge/HarmonyOS-NEXT%2FAPI12+-0a0a0a?logo=harmonyos)
+![HarmonyOS](https://img.shields.io/badge/HarmonyOS-NEXT%2FAPI15+-0a0a0a?logo=harmonyos)
 ![Version](https://img.shields.io/badge/version-v1.1.2-blue)
 ![License](https://img.shields.io/badge/ft8__lib-MIT-green)
 
@@ -79,7 +79,7 @@
 
 ## 📦 环境要求与编译
 
-1. 安装 [DevEco Studio](https://developer.huawei.com/consumer/cn/deveco-studio/) 5.0 及以上（API 12+）
+1. 安装 [DevEco Studio](https://developer.huawei.com/consumer/cn/deveco-studio/) 5.0 及以上（API 15+）
 2. 打开项目根目录，等待 hvigor 同步完成
 3. 复制 `build-profile.example.json5` 为 `build-profile.json5`，填入自己的签名配置（该文件已被 `.gitignore` 忽略，请勿提交）
 4. 连接 HarmonyOS 设备（需开启开发者模式），配置签名后运行
@@ -119,7 +119,7 @@ HamLink
 
 | 版本 | 主要内容 |
 |---|---|
-| v1.1.2 | 审核问题修复：设置页主题与底部导航、首页仪表盘文案接入多语言（切换语言后即时刷新）；全应用最小字号提升至 10fp；数字通联页顶部控制栏拆分两行，修复窄屏「启动」按钮显示不全；应用图标更新为 1024×1024 方角不透明单层图 |
+| v1.1.2 | 审核问题修复：设置页主题与底部导航、首页仪表盘文案接入多语言（切换语言后即时刷新）；全应用最小字号提升至 10fp；数字通联页顶部控制栏拆分两行，修复窄屏「启动」按钮显示不全；应用图标改为 1024×1024 分层图标（透明前景 + 纯色背景），页面统一系统 FADE 转场 |
 | v1.1.1 | 商店审核体验修复：全部页面系统 FADE 转场（≥250ms）、列表/滚动区弹簧边界反馈、标签切换动效；分层应用图标（前景/背景分离，适配系统主题与圆角遮罩）；RBN 监测改用官方现行端口 7000（旧 7300/7373 已停用）+ telnet CRLF 登录；地图图层/竞赛录入/FT8 设置等宽行窄窗口横向滚动，首页标题省略自适应分屏与竖屏 |
 | v1.1.0 | 竞赛大版本：11 类主流赛事按官方规则定制交换码（CQ 分区 / 序号 001 起 / Maidenhead 网格 / ITU 分区 / 州省+功率 / 类别+分区 / Sweepstakes 复合码）；竞赛会话管理（类型 + 起止时间、按窗口统计与单独导出）；Cabrillo v3 导出（UTC/kHz/标准 CONTEST 标识/LOCATION 与邮寄地址，系统保存对话框选路径）；竞赛页操作逻辑重构（类型·会话·导出一张卡）；日志页竞赛筛选；通联日志多选批量删除；新增 CQ VHF / IARU HF / ARRL 10m / ARRL VHF 赛事 |
 | v1.0.3 | 数字通联大版本：FT8 双遍深度解码（可开关）+ 奇偶时隙交替发射（30s 节奏）；FT4/FT2 模式框架预留；数字/CW/卫星页新增 QSO 快捷记录浮窗（自动补全 DXCC/时间）；底部 5 标签导航（自适应宽屏限宽居中）；首页 wavelog 化（最近通联/传播条件/统计）；频谱页固定控制栏+刷新频率可调；SSTV 解码图保存相册；地图滚动性能根因修复 |
