@@ -205,6 +205,8 @@ export struct ContestCalendarPage {
                 .backgroundColor(this.selectedMonth === idx ? Theme.color('success_strong') : Theme.color('fill_bg'))
                 .padding({ top: 4, bottom: 4, left: 10, right: 10 })
                 .borderRadius(12)
+                .stateStyles({ pressed: { .opacity(0.7) } })
+                .responseRegion({ x: 0, y: -8, width: '100%', height: 40 })
                 .onClick(() => {
                   this.selectedMonth = idx;
                   this.filterContests();
@@ -235,6 +237,8 @@ export struct ContestCalendarPage {
                     ? Theme.color('accent') : Theme.color('text_disabled'))
                   .width(26)
                   .textAlign(TextAlign.Center)
+                  .stateStyles({ pressed: { .opacity(0.6) } })
+                  .responseRegion({ x: -7, y: -10, width: 40, height: 40 })
                   .onClick(() => {
                     this.toggleReminder(c);
                   })

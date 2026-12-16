@@ -170,6 +170,8 @@ export struct SotaPotaPage {
                 .backgroundColor(this.filterType === idx ? Theme.color('success_strong') : Theme.color('fill_bg'))
                 .padding({ top: 4, bottom: 4, left: 10, right: 10 })
                 .borderRadius(12)
+                .stateStyles({ pressed: { .opacity(0.7) } })
+                .responseRegion({ x: 0, y: -8, width: '100%', height: 40 })
                 .onClick(() => { this.filterType = idx; })
             }, (label: string) => label)
           }
@@ -249,10 +251,12 @@ export struct SotaPotaPage {
                 Button(I18n.t('common.edit'))
                   .height(24).fontSize(10)
                   .backgroundColor(Theme.color('border'))
+                  .responseRegion({ x: 0, y: -6, width: '100%', height: 36 })
                   .onClick(() => { this.openEditor(act); })
                 Button(I18n.t('common.delete'))
                   .height(24).fontSize(10)
                   .backgroundColor(Theme.color('danger'))
+                  .responseRegion({ x: 0, y: -6, width: '100%', height: 36 })
                   .onClick(() => { this.deleteActivation(act.id); })
               }
               .width('100%')

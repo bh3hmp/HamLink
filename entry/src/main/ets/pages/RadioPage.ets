@@ -556,6 +556,8 @@ export struct RadioPage {
                   .backgroundColor(this.freqMHz === item.freq ? Theme.color('accent') : Theme.color('fill_bg'))
                   .padding({ left: 10, right: 10, top: 5, bottom: 5 })
                   .borderRadius(10)
+                  .stateStyles({ pressed: { .opacity(0.7) } })
+                  .responseRegion({ x: 0, y: -7, width: '100%', height: 40 })
                   .onClick(() => {
                     if (this.connected) {
                       this.applyFreq(parseFloat(item.freq));
@@ -634,6 +636,8 @@ export struct RadioPage {
                   .backgroundColor(this.selectedGroup === idx ? Theme.color('accent') : Theme.color('fill_bg'))
                   .padding({ top: 4, bottom: 4, left: 10, right: 10 })
                   .borderRadius(10)
+                  .stateStyles({ pressed: { .opacity(0.7) } })
+                  .responseRegion({ x: 0, y: -8, width: '100%', height: 40 })
                   .onClick(() => {
                     this.selectedGroup = idx;
                     this.updateFiltered();
@@ -664,16 +668,19 @@ export struct RadioPage {
                   Button(I18n.t('radio.switch_btn'))
                     .height(24).fontSize(10)
                     .backgroundColor(Theme.color('accent'))
+                    .responseRegion({ x: 0, y: -6, width: '100%', height: 36 })
                     .onClick(() => { this.recallChannel(ch); })
                   Button(I18n.t('common.delete'))
                     .height(24).fontSize(10)
                     .backgroundColor(Theme.color('danger'))
+                    .responseRegion({ x: 0, y: -6, width: '100%', height: 36 })
                     .onClick(() => { this.deleteChannel(ch.id); })
                 }
                 .width('100%')
                 .padding(8)
                 .backgroundColor(Theme.color('page_bg'))
                 .borderRadius(8)
+                .stateStyles({ pressed: { .opacity(0.85) } })
                 .onClick(() => { this.openEditor(ch); })
               }, (ch: MemoryChannel) => ch.id.toString())
             }

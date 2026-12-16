@@ -499,6 +499,7 @@ export struct ExamPage {
             this.optionState(i, q) === 1 ? Theme.color('accent') : Theme.color('border')
     })
     .margin({ bottom: 8 })
+    .stateStyles({ pressed: { .opacity(0.8) } })
     .onClick(() => {
       this.optionTap(i);
     })
@@ -544,6 +545,7 @@ export struct ExamPage {
               width: 1,
               color: this.cls === r.cls ? Theme.color('accent') : Theme.color('border')
             })
+            .stateStyles({ pressed: { .opacity(0.8) } })
             .onClick(() => {
               this.cls = r.cls;
             })

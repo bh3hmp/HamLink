@@ -134,6 +134,8 @@ export struct RbnPage {
                 .borderRadius(12)
                 .backgroundColor(this.modeIdx === idx ? Theme.color('accent') : Theme.color('page_bg'))
                 .border({ width: 1, color: Theme.color('border') })
+                .stateStyles({ pressed: { .opacity(0.7) } })
+                .responseRegion({ x: 0, y: -6, width: '100%', height: 40 })
                 .onClick(() => {
                   if (this.connected) {
                     this.getUIContext().getPromptAction().showToast({ message: I18n.t('rbn.err_disconnect_first') });
@@ -225,6 +227,8 @@ export struct RbnPage {
             .borderRadius(12)
             .backgroundColor(this.onlyMine ? Theme.color('accent') : Theme.color('card_bg'))
             .border({ width: 1, color: Theme.color('border') })
+            .stateStyles({ pressed: { .opacity(0.7) } })
+            .responseRegion({ x: 0, y: -7, width: '100%', height: 40 })
             .onClick(() => { this.onlyMine = !this.onlyMine; })
           Scroll() {
             Row({ space: 6 }) {
@@ -236,6 +240,8 @@ export struct RbnPage {
                   .borderRadius(12)
                   .backgroundColor(this.filterBand === b ? Theme.color('accent') : Theme.color('card_bg'))
                   .border({ width: 1, color: Theme.color('border') })
+                  .stateStyles({ pressed: { .opacity(0.7) } })
+                  .responseRegion({ x: 0, y: -7, width: '100%', height: 40 })
                   .onClick(() => { this.filterBand = b; })
               }, (b: string) => b)
             }

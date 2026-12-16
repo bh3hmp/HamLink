@@ -174,6 +174,8 @@ export struct DxClusterPage {
                   .borderRadius(6)
                   .backgroundColor(this.filterBand === band ? Theme.color('accent') : Theme.color('fill_bg'))
                   .margin({ right: 4 })
+                  .stateStyles({ pressed: { .opacity(0.7) } })
+                  .responseRegion({ x: 0, y: -9, width: '100%', height: 40 })
                   .onClick(() => { this.filterBand = band; })
               }, (band: string) => band)
             }

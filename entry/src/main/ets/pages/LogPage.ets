@@ -1043,6 +1043,7 @@ export struct LogPage {
                           .padding(0)
                           .backgroundColor(Theme.color('accent_soft'))
                           .fontColor(Theme.color('accent'))
+                          .responseRegion({ x: 0, y: -7, width: '100%', height: 40 })
                           .onClick(() => { this.editQso(rec); })
                         Button('×')
                           .fontSize(13)
@@ -1050,6 +1051,7 @@ export struct LogPage {
                           .padding(0)
                           .backgroundColor(Theme.color('danger_soft'))
                           .fontColor(Theme.color('danger'))
+                          .responseRegion({ x: 0, y: -7, width: '100%', height: 40 })
                           .onClick(() => { this.confirmDeleteQso(rec); })
                       }
                       .width(56)

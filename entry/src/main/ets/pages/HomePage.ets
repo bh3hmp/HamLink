@@ -281,6 +281,7 @@ export struct HomePage {
             .border({ width: 1, color: Theme.color('border') })
             .alignItems(HorizontalAlign.Center)
             .margin({ bottom: 10 })
+            .stateStyles({ pressed: { .opacity(0.8) } })
             .onClick(() => {
               this.stack.pushPathByName(it.route, null);
             })
@@ -305,12 +306,16 @@ export struct HomePage {
               .fontSize(13)
               .fontColor(Theme.color('text_secondary'))
               .padding({ left: 6, right: 6 })
+              .stateStyles({ pressed: { .opacity(0.6) } })
+              .responseRegion({ x: 0, y: -8, width: '100%', height: 40 })
               .onClick(() => {
                 this.refreshSolar();
               })
             Text(I18n.t('home.detail'))
               .fontSize(11)
               .fontColor(Theme.color('accent'))
+              .stateStyles({ pressed: { .opacity(0.6) } })
+              .responseRegion({ x: 0, y: -8, width: '100%', height: 40 })
               .onClick(() => {
                 this.stack.pushPathByName('propagation', null);
               })
