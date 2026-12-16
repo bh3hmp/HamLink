@@ -817,6 +817,7 @@ export struct ContestPage {
                 if (!this.selMode) {
                   Button('×').height(20).width(20).fontSize(10)
                     .backgroundColor(Theme.color('fill_bg'))
+                    .responseRegion({ x: 0, y: -10, width: '100%', height: 40 })
                     .onClick(() => { this.deleteQso(q.id); })
                 }
               }
@@ -826,6 +827,7 @@ export struct ContestPage {
                 ? Theme.color('accent_soft')
                 : (q.duplicate ? Theme.color('danger_soft') : Theme.color('page_bg')))
               .borderRadius(6)
+              .stateStyles({ pressed: { .opacity(0.85) } })
               .onClick(() => {
                 if (this.selMode) {
                   this.toggleSelect(q.id);

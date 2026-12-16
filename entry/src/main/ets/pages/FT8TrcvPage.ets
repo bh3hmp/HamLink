@@ -1483,6 +1483,8 @@ export struct FT8TrcvPage {
           .backgroundColor(this.filterMode !== 0 ? '#133040' : C_CARD2)
           .borderRadius(8)
           .padding({ left: 8, right: 8, top: 3, bottom: 3 })
+          .stateStyles({ pressed: { .opacity(0.7) } })
+          .responseRegion({ x: 0, y: -9, width: '100%', height: 40 })
           .onClick(() => {
             this.filterMode = (this.filterMode + 1) % 3;
             this.saveSettings();
@@ -1490,6 +1492,8 @@ export struct FT8TrcvPage {
         Text(I18n.t('ft8.clear'))
           .fontSize(10).fontColor(C_SUB)
           .padding({ left: 6, right: 6, top: 3, bottom: 3 })
+          .stateStyles({ pressed: { .opacity(0.7) } })
+          .responseRegion({ x: 0, y: -9, width: '100%', height: 40 })
           .onClick(() => { this.messages = []; })
       }
       .width('100%')
@@ -1527,6 +1531,7 @@ export struct FT8TrcvPage {
                     .padding({ left: 8, right: 8 })
                     .backgroundColor(C_ACCENT)
                     .fontColor('#08121b')
+                    .responseRegion({ x: 0, y: -5, width: '100%', height: 32 })
                     .onClick(() => {
                       this.answerCq(m);
                     })
@@ -1537,6 +1542,7 @@ export struct FT8TrcvPage {
                     .padding({ left: 8, right: 8 })
                     .backgroundColor(this.savedIds.has(m.time + m.msg) ? C_GREEN : C_CARD2)
                     .fontColor(this.savedIds.has(m.time + m.msg) ? '#08121b' : C_SUB)
+                    .responseRegion({ x: 0, y: -5, width: '100%', height: 32 })
                     .onClick(() => {
                       this.saveToLog(m);
                     })

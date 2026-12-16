@@ -257,6 +257,7 @@ export struct QslPage {
                   .backgroundColor(this.selectedTemplate === tpl.id ? tpl.bgColor : Theme.color('fill_bg'))
                   .borderWidth(this.selectedTemplate === tpl.id ? 2 : 0)
                   .borderColor(tpl.borderColor)
+                  .responseRegion({ x: 0, y: -6, width: '100%', height: 40 })
                   .onClick(() => { this.selectedTemplate = tpl.id; this.redrawPreview(); })
               }, (tpl: QslTemplate) => tpl.id.toString())
             }
@@ -345,6 +346,8 @@ export struct QslPage {
                   .backgroundColor(QslService.statusColor(card.status))
                   .borderRadius(4)
                   .padding({ left: 6, right: 6, top: 2, bottom: 2 })
+                  .stateStyles({ pressed: { .opacity(0.7) } })
+                  .responseRegion({ x: 0, y: -12, width: '100%', height: 40 })
                   .onClick(() => { this.cycleStatus(card); })
 
                 // 删除
@@ -352,6 +355,7 @@ export struct QslPage {
                   .height(24).width(24)
                   .fontSize(14)
                   .backgroundColor(Theme.color('fill_bg'))
+                  .responseRegion({ x: 0, y: -8, width: '100%', height: 40 })
                   .onClick(() => { this.deleteCard(card.id); })
               }
               .width('100%')

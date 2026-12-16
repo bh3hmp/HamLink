@@ -348,6 +348,7 @@ export struct SyncPage {
               .layoutWeight(1)
             Button(this.showLotw ? I18n.t('set.collapse') : I18n.t('set.expand'))
               .height(28).fontSize(12)
+              .responseRegion({ x: 0, y: -6, width: '100%', height: 40 })
               .onClick(() => { this.showLotw = !this.showLotw; })
           }
           .width('100%')
@@ -404,6 +405,7 @@ export struct SyncPage {
               .layoutWeight(1)
             Button(this.showQrz ? I18n.t('set.collapse') : I18n.t('set.expand'))
               .height(28).fontSize(12)
+              .responseRegion({ x: 0, y: -6, width: '100%', height: 40 })
               .onClick(() => { this.showQrz = !this.showQrz; })
           }
           .width('100%')
@@ -431,6 +433,7 @@ export struct SyncPage {
               .layoutWeight(1)
             Button(this.showClublog ? I18n.t('set.collapse') : I18n.t('set.expand'))
               .height(28).fontSize(12)
+              .responseRegion({ x: 0, y: -6, width: '100%', height: 40 })
               .onClick(() => { this.showClublog = !this.showClublog; })
           }
           .width('100%')
@@ -465,6 +468,7 @@ export struct SyncPage {
               .layoutWeight(1)
             Button(this.showWavelog ? I18n.t('set.collapse') : I18n.t('set.expand'))
               .height(28).fontSize(12)
+              .responseRegion({ x: 0, y: -6, width: '100%', height: 40 })
               .onClick(() => { this.showWavelog = !this.showWavelog; })
           }
           .width('100%')
@@ -497,6 +501,7 @@ export struct SyncPage {
               .layoutWeight(1)
             Button(this.showEqsl ? I18n.t('set.collapse') : I18n.t('set.expand'))
               .height(28).fontSize(12)
+              .responseRegion({ x: 0, y: -6, width: '100%', height: 40 })
               .onClick(() => { this.showEqsl = !this.showEqsl; })
           }
           .width('100%')

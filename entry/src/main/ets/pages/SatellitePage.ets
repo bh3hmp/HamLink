@@ -471,6 +471,8 @@ export struct SatellitePage {
                   ? Theme.color('accent') : Theme.color('text_disabled'))
                 .width(26)
                 .textAlign(TextAlign.Center)
+                .stateStyles({ pressed: { .opacity(0.6) } })
+                .responseRegion({ x: -7, y: -12, width: 40, height: 40 })
                 .onClick(() => { this.toggleReminder(pass); })
             }
             .width('100%')
