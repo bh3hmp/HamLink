@@ -114,7 +114,7 @@ export struct ClockPage {
         // 本地时间
         Row() {
           Column() {
-            Text('本地时间')
+            Text(I18n.t('clock.local_time'))
               .fontSize(12)
               .fontColor(Theme.color('text_secondary'))
             Text(this.localTime)
@@ -148,7 +148,7 @@ export struct ClockPage {
         // 日出日落
         Row() {
           Column() {
-            Text('日出')
+            Text(I18n.t('clock.sunrise'))
               .fontSize(12)
               .fontColor(Theme.color('text_secondary'))
             Text(this.sunrise)
@@ -162,7 +162,7 @@ export struct ClockPage {
           .alignItems(HorizontalAlign.Center)
 
           Column() {
-            Text('日落')
+            Text(I18n.t('clock.sunset'))
               .fontSize(12)
               .fontColor(Theme.color('text_secondary'))
             Text(this.sunset)
@@ -183,7 +183,7 @@ export struct ClockPage {
 
         // 太阳活动指数
         Column() {
-          Text('太阳活动指数')
+          Text(I18n.t('clock.solar_indices'))
             .fontSize(14)
             .fontColor(Theme.color('text_secondary'))
             .margin({ bottom: 12 })
@@ -205,7 +205,7 @@ export struct ClockPage {
 
           // 传播条件
           Row() {
-            Text('传播条件')
+            Text(I18n.t('clock.prop_condition'))
               .fontSize(14)
               .fontColor(Theme.color('text_secondary'))
             Text(this.propCondition)
@@ -217,7 +217,7 @@ export struct ClockPage {
           .justifyContent(FlexAlign.Center)
           .margin({ top: 16 })
 
-          Text('更新: ' + this.solar.updateTime + ' UTC')
+          Text(I18n.t('clock.updated') + this.solar.updateTime + ' UTC')
             .fontSize(10)
             .fontColor(Theme.color('text_tertiary'))
             .margin({ top: 4 })
@@ -230,15 +230,15 @@ export struct ClockPage {
 
         // QTH 信息
         Column() {
-          Text('本台 QTH')
+          Text(I18n.t('clock.home_qth'))
             .fontSize(14)
             .fontColor(Theme.color('text_secondary'))
             .margin({ bottom: 8 })
           Row() {
-            Text('网格')
+            Text(I18n.t('call.grid'))
               .fontSize(12)
               .fontColor(Theme.color('text_secondary'))
-            Text(this.homeGrid !== '' ? this.homeGrid : '未设置')
+            Text(this.homeGrid !== '' ? this.homeGrid : I18n.t('clock.not_set'))
               .fontSize(14)
               .fontColor(Theme.color('text_primary'))
               .margin({ left: 8 })
@@ -248,7 +248,7 @@ export struct ClockPage {
           .margin({ bottom: 4 })
 
           Row() {
-            Text('坐标')
+            Text(I18n.t('clock.coords'))
               .fontSize(12)
               .fontColor(Theme.color('text_secondary'))
             Text(this.lat.toFixed(2) + '°, ' + this.lon.toFixed(2) + '°')
@@ -267,7 +267,7 @@ export struct ClockPage {
 
         // ADIF/Cabrillo 时间格式预览
         Column() {
-          Text('日志时间格式')
+          Text(I18n.t('clock.log_time_formats'))
             .fontSize(14)
             .fontColor(Theme.color('text_secondary'))
             .margin({ bottom: 8 })

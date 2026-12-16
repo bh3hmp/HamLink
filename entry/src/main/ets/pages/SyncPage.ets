@@ -54,7 +54,7 @@ export struct SyncPage {
   private async saveConfig(): Promise<void> {
     const ctx = this.getUIContext().getHostContext() as common.UIAbilityContext;
     await SyncService.saveConfig(ctx, this.cfg);
-    this.getUIContext().getPromptAction().showToast({ message: '配置已保存' });
+    this.getUIContext().getPromptAction().showToast({ message: I18n.t('sync.config_saved') });
   }
 
   private async countQsos(): Promise<void> {
@@ -77,7 +77,7 @@ export struct SyncPage {
   /** 一键全部同步 */
   private async syncAll(): Promise<void> {
     if (this.totalQso === 0) {
-      this.getUIContext().getPromptAction().showToast({ message: '本地没有 QSO 记录' });
+      this.getUIContext().getPromptAction().showToast({ message: I18n.t('sync.no_qso') });
       return;
     }
     this.syncing = true;
@@ -106,7 +106,7 @@ export struct SyncPage {
       // 统一调用 syncAll，内部会根据参数决定 LoTW 签名上传还是下载确认
       this.results = await SyncService.syncAll(this.cfg, adif, qsos, station);
     } catch (e) {
-      this.results.push({ success: false, message: '同步失败: ' + (e as Error).message, count: 0 });
+      this.results.push({ success: false, message: I18n.t('sync.sync_fail_prefix') + (e as Error).message, count: 0 });
     }
     this.syncing = false;
   }
@@ -205,23 +205,26 @@ export struct SyncPage {
       // ArrayBuffer → base64
       this.cfg.lotwP12 = this.arrayBufferToBase64(buf);
       this.p12Loaded = true;
-      this.getUIContext().getPromptAction().showToast({ message: '.p12 已导入（' + stat.size + ' 字节），已保存' });
+      this.getUIContext().getPromptAction().showToast({
+        message: I18n.t('sync.p12_imported_prefix') + stat.size + I18n.t('sync.p12_imported_suffix')
+      });
       // 自动验证证书
       this.verifyCert();
     } catch (e) {
-      this.getUIContext().getPromptAction().showToast({ message: '导入失败: ' + (e as Error).message });
+      this.getUIContext().getPromptAction().showToast({ message: I18n.t('sync.import_fail_prefix') + (e as Error).message });
     }
   }
 
   /** 验证 .p12 证书 */
   private verifyCert(): void {
     if (this.cfg.lotwP12 === '') {
-      this.certInfo = '请先导入 .p12 文件';
+      this.certInfo = I18n.t('sync.p12_required');
       return;
     }
     const r = SyncService.lotwVerifyCert(this.cfg.lotwP12, this.cfg.lotwP12Pass);
     if (r.valid) {
-      this.certInfo = `✅ 证书有效\n呼号: ${r.callsign}\n有效期至: ${r.validTo}`;
+      this.certInfo = I18n.t('sync.cert_valid') + '\n' + I18n.t('sync.cert_callsign_prefix') + r.callsign +
+        '\n' + I18n.t('sync.cert_valid_until_prefix') + r.validTo;
     } else {
       this.certInfo = `❌ ${r.error}`;
     }
@@ -230,11 +233,11 @@ export struct SyncPage {
   /** LoTW 签名上传 */
   private async lotwSignUpload(): Promise<void> {
     if (this.totalQso === 0) {
-      this.getUIContext().getPromptAction().showToast({ message: '本地没有 QSO 记录' });
+      this.getUIContext().getPromptAction().showToast({ message: I18n.t('sync.no_qso') });
       return;
     }
     if (this.cfg.lotwP12 === '') {
-      this.getUIContext().getPromptAction().showToast({ message: '请先导入 .p12 证书' });
+      this.getUIContext().getPromptAction().showToast({ message: I18n.t('sync.p12_cert_required') });
       return;
     }
     this.syncing = true;
@@ -326,12 +329,12 @@ export struct SyncPage {
       Column({ space: 12 }) {
         Row() {
           Blank()
-          Text(`本地 ${this.totalQso.toString()} 条`).fontSize(12).fontColor(Theme.color('text_secondary'))
+          Text(I18n.t('sync.local_count_prefix') + this.totalQso.toString() + I18n.t('sync.local_count_suffix')).fontSize(12).fontColor(Theme.color('text_secondary'))
         }
         .width('100%')
 
         // ===== 一键全部同步 =====
-        Button(this.syncing ? '同步中…' : '☁ 一键全部同步')
+        Button(this.syncing ? I18n.t('sync.syncing') : '☁ ' + I18n.t('sync.sync_all'))
           .width('100%')
           .height(48)
           .backgroundColor(Theme.color('accent'))
@@ -341,9 +344,9 @@ export struct SyncPage {
         // ===== LoTW（.p12 签名上传 + 下载确认） =====
         Column({ space: 8 }) {
           Row() {
-            Text('LoTW (ARRL)').fontSize(15).fontWeight(FontWeight.Bold).fontColor(Theme.color('success'))
+            Text(I18n.t('sync.lotw')).fontSize(15).fontWeight(FontWeight.Bold).fontColor(Theme.color('success'))
               .layoutWeight(1)
-            Button(this.showLotw ? '收起' : '展开')
+            Button(this.showLotw ? I18n.t('set.collapse') : I18n.t('set.expand'))
               .height(28).fontSize(12)
               .onClick(() => { this.showLotw = !this.showLotw; })
           }
@@ -351,16 +354,16 @@ export struct SyncPage {
 
           if (this.showLotw) {
             // .p12 证书导入
-            Text('🔐 LoTW 证书 (.p12)').fontSize(13).fontColor(Theme.color('text_primary'))
-            Button(this.p12Loaded ? '✅ 已导入 .p12 — 点击重新导入' : '📂 导入 .p12 证书文件')
+            Text(I18n.t('sync.lotw_cert_title')).fontSize(13).fontColor(Theme.color('text_primary'))
+            Button(this.p12Loaded ? I18n.t('sync.p12_reimport') : I18n.t('sync.p12_import_btn'))
               .width('100%')
               .backgroundColor(this.p12Loaded ? Theme.color('success_strong') : Theme.color('fill_bg'))
               .onClick(() => { this.importP12(); })
-            TextInput({ text: this.cfg.lotwP12Pass, placeholder: '.p12 密码' })
+            TextInput({ text: this.cfg.lotwP12Pass, placeholder: I18n.t('sync.p12_pass_ph') })
               .type(InputType.Password)
               .onChange((v: string) => { this.cfg.lotwP12Pass = v; })
               .width('100%')
-            Button('验证证书')
+            Button(I18n.t('sync.verify_cert'))
               .width('100%')
               .backgroundColor(Theme.color('fill_bg'))
               .onClick(() => { this.verifyCert(); })
@@ -371,20 +374,20 @@ export struct SyncPage {
             Divider().color(Theme.color('border')).margin({ top: 4, bottom: 4 })
 
             // LoTW 账号（用于下载确认）
-            Text('📥 LoTW 账号（下载确认用）').fontSize(13).fontColor(Theme.color('text_primary'))
-            TextInput({ text: this.cfg.lotwUser, placeholder: 'LoTW 用户名（呼号）' })
+            Text(I18n.t('sync.lotw_account')).fontSize(13).fontColor(Theme.color('text_primary'))
+            TextInput({ text: this.cfg.lotwUser, placeholder: I18n.t('sync.lotw_user_ph') })
               .onChange((v: string) => { this.cfg.lotwUser = v; })
               .width('100%')
-            TextInput({ text: this.cfg.lotwPass, placeholder: 'LoTW 密码' })
+            TextInput({ text: this.cfg.lotwPass, placeholder: I18n.t('sync.lotw_pass_ph') })
               .type(InputType.Password)
               .onChange((v: string) => { this.cfg.lotwPass = v; })
               .width('100%')
 
             // 操作按钮
-            this.SyncButton('🔐 签名上传到 LoTW', Theme.color('success_strong'), () => { this.lotwSignUpload(); })
-            this.SyncButton('📥 下载 LoTW 确认', Theme.color('success'), () => { this.syncLotwOnly(); })
+            this.SyncButton('🔐 ' + I18n.t('sync.sign_upload'), Theme.color('success_strong'), () => { this.lotwSignUpload(); })
+            this.SyncButton(I18n.t('sync.download_lotw'), Theme.color('success'), () => { this.syncLotwOnly(); })
 
-            Text('💡 .p12 文件从 TQSL 导出：Callsign Certificates → 右键 → Save Certificate File (.p12)')
+            Text(I18n.t('sync.tqsl_hint'))
               .fontSize(10).fontColor(Theme.color('text_secondary'))
           }
         }
@@ -397,22 +400,22 @@ export struct SyncPage {
         // ===== QRZ =====
         Column({ space: 8 }) {
           Row() {
-            Text('QRZ Logbook').fontSize(15).fontWeight(FontWeight.Bold).fontColor(Theme.color('purple'))
+            Text(I18n.t('sync.qrz')).fontSize(15).fontWeight(FontWeight.Bold).fontColor(Theme.color('purple'))
               .layoutWeight(1)
-            Button(this.showQrz ? '收起' : '展开')
+            Button(this.showQrz ? I18n.t('set.collapse') : I18n.t('set.expand'))
               .height(28).fontSize(12)
               .onClick(() => { this.showQrz = !this.showQrz; })
           }
           .width('100%')
 
           if (this.showQrz) {
-            TextInput({ text: this.cfg.qrzKey, placeholder: 'QRZ Logbook API Key' })
+            TextInput({ text: this.cfg.qrzKey, placeholder: I18n.t('sync.qrz_key_ph') })
               .type(InputType.Password)
               .onChange((v: string) => { this.cfg.qrzKey = v; })
               .width('100%')
-            Text('在 QRZ.com → Logbook → Settings 获取 API Key')
+            Text(I18n.t('sync.qrz_key_hint'))
               .fontSize(11).fontColor(Theme.color('text_secondary'))
-            this.SyncButton('上传到 QRZ', Theme.color('purple'), () => { this.syncQrzOnly(); })
+            this.SyncButton(I18n.t('sync.upload_qrz'), Theme.color('purple'), () => { this.syncQrzOnly(); })
           }
         }
         .width('100%')
@@ -424,29 +427,29 @@ export struct SyncPage {
         // ===== ClubLog =====
         Column({ space: 8 }) {
           Row() {
-            Text('ClubLog').fontSize(15).fontWeight(FontWeight.Bold).fontColor(Theme.color('warning'))
+            Text(I18n.t('sync.clublog')).fontSize(15).fontWeight(FontWeight.Bold).fontColor(Theme.color('warning'))
               .layoutWeight(1)
-            Button(this.showClublog ? '收起' : '展开')
+            Button(this.showClublog ? I18n.t('set.collapse') : I18n.t('set.expand'))
               .height(28).fontSize(12)
               .onClick(() => { this.showClublog = !this.showClublog; })
           }
           .width('100%')
 
           if (this.showClublog) {
-            TextInput({ text: this.cfg.clublogCallsign, placeholder: '呼号' })
+            TextInput({ text: this.cfg.clublogCallsign, placeholder: I18n.t('log.callsign') })
               .onChange((v: string) => { this.cfg.clublogCallsign = v.toUpperCase(); })
               .width('100%')
-            TextInput({ text: this.cfg.clublogEmail, placeholder: 'ClubLog 注册邮箱' })
+            TextInput({ text: this.cfg.clublogEmail, placeholder: I18n.t('sync.clublog_email_ph') })
               .onChange((v: string) => { this.cfg.clublogEmail = v; })
               .width('100%')
-            TextInput({ text: this.cfg.clublogPass, placeholder: 'ClubLog 密码' })
+            TextInput({ text: this.cfg.clublogPass, placeholder: I18n.t('sync.clublog_pass_ph') })
               .type(InputType.Password)
               .onChange((v: string) => { this.cfg.clublogPass = v; })
               .width('100%')
-            TextInput({ text: this.cfg.clublogApi, placeholder: 'ClubLog API Key（可选）' })
+            TextInput({ text: this.cfg.clublogApi, placeholder: I18n.t('sync.clublog_api_ph') })
               .onChange((v: string) => { this.cfg.clublogApi = v; })
               .width('100%')
-            this.SyncButton('上传到 ClubLog', Theme.color('warning'), () => { this.syncClublogOnly(); })
+            this.SyncButton(I18n.t('sync.upload_clublog'), Theme.color('warning'), () => { this.syncClublogOnly(); })
           }
         }
         .width('100%')
@@ -458,27 +461,27 @@ export struct SyncPage {
         // ===== Wavelog =====
         Column({ space: 8 }) {
           Row() {
-            Text('Wavelog').fontSize(15).fontWeight(FontWeight.Bold).fontColor(Theme.color('danger'))
+            Text(I18n.t('sync.wavelog')).fontSize(15).fontWeight(FontWeight.Bold).fontColor(Theme.color('danger'))
               .layoutWeight(1)
-            Button(this.showWavelog ? '收起' : '展开')
+            Button(this.showWavelog ? I18n.t('set.collapse') : I18n.t('set.expand'))
               .height(28).fontSize(12)
               .onClick(() => { this.showWavelog = !this.showWavelog; })
           }
           .width('100%')
 
           if (this.showWavelog) {
-            TextInput({ text: this.cfg.wavelogUrl, placeholder: '站点地址，如 https://log.example.com' })
+            TextInput({ text: this.cfg.wavelogUrl, placeholder: I18n.t('sync.wavelog_url_ph') })
               .onChange((v: string) => { this.cfg.wavelogUrl = v; })
               .width('100%')
-            TextInput({ text: this.cfg.wavelogKey, placeholder: 'API Key（读写权限）' })
+            TextInput({ text: this.cfg.wavelogKey, placeholder: I18n.t('sync.wavelog_key_ph') })
               .type(InputType.Password)
               .onChange((v: string) => { this.cfg.wavelogKey = v; })
               .width('100%')
-            TextInput({ text: this.cfg.wavelogProfile, placeholder: '电台档案 ID（可选）' })
+            TextInput({ text: this.cfg.wavelogProfile, placeholder: I18n.t('sync.wavelog_profile_ph') })
               .type(InputType.Number)
               .onChange((v: string) => { this.cfg.wavelogProfile = v; })
               .width('100%')
-            this.SyncButton('上传到 Wavelog', Theme.color('danger'), () => { this.syncWavelogOnly(); })
+            this.SyncButton(I18n.t('sync.upload_wavelog'), Theme.color('danger'), () => { this.syncWavelogOnly(); })
           }
         }
         .width('100%')
@@ -492,22 +495,22 @@ export struct SyncPage {
           Row() {
             Text('eQSL.cc').fontSize(15).fontWeight(FontWeight.Bold).fontColor(Theme.color('purple_light'))
               .layoutWeight(1)
-            Button(this.showEqsl ? '收起' : '展开')
+            Button(this.showEqsl ? I18n.t('set.collapse') : I18n.t('set.expand'))
               .height(28).fontSize(12)
               .onClick(() => { this.showEqsl = !this.showEqsl; })
           }
           .width('100%')
 
           if (this.showEqsl) {
-            TextInput({ text: this.cfg.eqslUser, placeholder: 'eQSL 用户名（呼号）' })
+            TextInput({ text: this.cfg.eqslUser, placeholder: I18n.t('sync.eqsl_user_ph') })
               .onChange((v: string) => { this.cfg.eqslUser = v.toUpperCase(); })
               .width('100%')
-            TextInput({ text: this.cfg.eqslPass, placeholder: 'eQSL 密码' })
+            TextInput({ text: this.cfg.eqslPass, placeholder: I18n.t('sync.eqsl_pass_ph') })
               .type(InputType.Password)
               .onChange((v: string) => { this.cfg.eqslPass = v; })
               .width('100%')
-            Text('eQSL.cc — 全球电子 QSL 服务，上传 QSO 后对方可在线确认').fontSize(10).fontColor(Theme.color('text_secondary'))
-            this.SyncButton('同步 eQSL（上传+下载）', Theme.color('purple_light'), () => { this.syncEqslOnly(); })
+            Text(I18n.t('sync.eqsl_hint')).fontSize(10).fontColor(Theme.color('text_secondary'))
+            this.SyncButton(I18n.t('sync.sync_eqsl'), Theme.color('purple_light'), () => { this.syncEqslOnly(); })
           }
         }
         .width('100%')
@@ -517,14 +520,14 @@ export struct SyncPage {
         .alignItems(HorizontalAlign.Start)
 
         // ===== 保存配置 =====
-        Button('💾 保存全部配置')
+        Button(I18n.t('sync.save_all'))
           .width('100%')
           .onClick(() => { this.saveConfig(); })
 
         // ===== 同步结果 =====
         if (this.results.length > 0) {
           Column({ space: 6 }) {
-            Text('同步结果').fontSize(14).fontWeight(FontWeight.Bold)
+            Text(I18n.t('sync.results')).fontSize(14).fontWeight(FontWeight.Bold)
             ForEach(this.results, (r: SyncResult, idx: number) => {
               Row({ space: 6 }) {
                 Text(r.success ? '✅' : '❌').fontSize(14)

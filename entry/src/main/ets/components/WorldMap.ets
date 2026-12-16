@@ -14,6 +14,7 @@ import { DxSpot } from '../common/DxClusterService';
 import { Satellite, SatelliteService } from '../common/SatelliteService';
 import { gridToLatLng, latLngToGrid } from '../common/GridLocator';
 import { WORLD_OUTLINES, SEA_OVERLAYS, CHINA_KEY_ISLANDS, NINE_DASH_LINES } from './WorldOutlineData';
+import { I18n } from '../common/I18n';
 
 /** 频段颜色映射 */
 export const BAND_COLORS: Record<string, string> = {
@@ -1000,8 +1001,8 @@ export struct WorldMapCanvas {
       this.allPoints.push({
         type: 'sat', x: satPt.x, y: satPt.y, lat: curPos.lat, lon: curPos.lon,
         label: sat.name,
-        detail: '高度: ' + curPos.alt.toFixed(0) + 'km 仰角: ' + curPos.elevation.toFixed(1) +
-          '° 方位: ' + curPos.azimuth.toFixed(1) + '° 距离: ' + curPos.range.toFixed(0) + 'km',
+        detail: I18n.t('map.sat_alt') + curPos.alt.toFixed(0) + 'km ' + I18n.t('map.sat_elev') + curPos.elevation.toFixed(1) +
+          '° ' + I18n.t('map.sat_az') + curPos.azimuth.toFixed(1) + '° ' + I18n.t('map.sat_range') + curPos.range.toFixed(0) + 'km',
         color: '#3fb950'
       });
     }
@@ -1028,7 +1029,8 @@ export struct WorldMapCanvas {
 
     // ===== 屏幕空间覆盖层 =====
     // 纬线名称（左缘）
-    const latNames: string[] = ['赤道', '北回归线', '南回归线', '北极圈', '南极圈'];
+    const latNames: string[] = [I18n.t('map.equator'), I18n.t('map.tropic_cancer'),
+      I18n.t('map.tropic_capricorn'), I18n.t('map.arctic_circle'), I18n.t('map.antarctic_circle')];
     const latVals: number[] = [0, 23.436, -23.436, 66.564, -66.564];
     const nameFs = Math.max(9, 10 * d);
     canvas.font = nameFs.toFixed(1) + 'px sans-serif';

@@ -93,19 +93,19 @@ export struct StatsPage {
       Column({ space: 12 }) {
         Row() {
           Blank()
-          Button('刷新')
+          Button(I18n.t('common.refresh'))
             .height(32)
             .onClick(() => { this.loadStats(); })
         }
         .width('100%')
 
         if (this.loading) {
-          Text('加载中…').fontSize(14).fontColor(Theme.color('text_secondary')).margin({ top: 40 })
+          Text(I18n.t('common.loading')).fontSize(14).fontColor(Theme.color('text_secondary')).margin({ top: 40 })
         } else if (this.stats === null) {
           Column({ space: 8 }) {
             Text('📭').fontSize(48)
-            Text('暂无通联数据').fontSize(16).fontColor(Theme.color('text_secondary'))
-            Text('先在日志页录入 QSO，或从 Wavelog 同步导入').fontSize(12).fontColor(Theme.color('text_secondary'))
+            Text(I18n.t('stats.no_data')).fontSize(16).fontColor(Theme.color('text_secondary'))
+            Text(I18n.t('stats.no_data_hint')).fontSize(12).fontColor(Theme.color('text_secondary'))
           }
           .width('100%')
           .margin({ top: 60 })
@@ -113,21 +113,21 @@ export struct StatsPage {
         } else {
           // 核心指标卡片
           Row({ space: 10 }) {
-            this.StatCard('总通联', this.stats.totalQso.toString(), '', Theme.color('accent'))
-            this.StatCard('DXCC 实体', this.stats.uniqueDxccCount.toString(), `/${this.stats.uniqueCountries.length} 国家`, Theme.color('purple'))
+            this.StatCard(I18n.t('stats.total_qso'), this.stats.totalQso.toString(), '', Theme.color('accent'))
+            this.StatCard(I18n.t('stats.dxcc_count'), this.stats.uniqueDxccCount.toString(), '/' + this.stats.uniqueCountries.length + I18n.t('stats.countries_suffix'), Theme.color('purple'))
           }
           .width('100%')
 
           Row({ space: 10 }) {
-            this.StatCard('VUCC 四位网格', this.stats.uniqueGrids4.toString(), '', Theme.color('success'))
-            this.StatCard('六位网格', this.stats.uniqueGrids6.toString(), '', Theme.color('warning'))
+            this.StatCard(I18n.t('stats.vucc_grids4'), this.stats.uniqueGrids4.toString(), '', Theme.color('success'))
+            this.StatCard(I18n.t('stats.grids6'), this.stats.uniqueGrids6.toString(), '', Theme.color('warning'))
           }
           .width('100%')
 
           // 最远通联
           if (this.stats.maxDistance !== null) {
             Column({ space: 6 }) {
-              Text('🏆 最远通联').fontSize(15).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary'))
+              Text('🏆 ' + I18n.t('stats.max_distance')).fontSize(15).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary'))
               Text(this.stats.maxDistance.callsign)
                 .fontSize(20).fontWeight(FontWeight.Bold).fontColor(Theme.color('success'))
               Row({ space: 8 }) {
@@ -153,7 +153,7 @@ export struct StatsPage {
           // 大洲分布
           if (this.stats.continentStats.size > 0) {
             Column({ space: 8 }) {
-              Text('🌍 大洲分布').fontSize(15).fontWeight(FontWeight.Bold)
+              Text('🌍 ' + I18n.t('stats.continents')).fontSize(15).fontWeight(FontWeight.Bold)
               ForEach(Array.from(this.stats.continentStats.entries()).sort((a, b) => b[1] - a[1]),
                 (item: [string, number]) => {
                   Row() {
@@ -175,13 +175,13 @@ export struct StatsPage {
           // Band × Mode 矩阵
           if (this.stats.bandModeMatrix.size > 0) {
             Column({ space: 8 }) {
-              Text('📊 频段 × 模式矩阵').fontSize(15).fontWeight(FontWeight.Bold)
+              Text('📊 ' + I18n.t('stats.band_mode_matrix')).fontSize(15).fontWeight(FontWeight.Bold)
               Row() {
-                Text('Band').fontSize(10).fontColor(Theme.color('text_secondary')).width('20%')
+                Text(I18n.t('stats.band_header')).fontSize(10).fontColor(Theme.color('text_secondary')).width('20%')
                 ForEach(this.sortedModes(), (m: string) => {
                   Text(m).fontSize(10).fontColor(Theme.color('text_secondary')).layoutWeight(1).textAlign(TextAlign.Center)
                 }, (m: string) => m)
-                Text('合计').fontSize(10).fontColor(Theme.color('text_secondary')).width('15%').textAlign(TextAlign.Center)
+                Text(I18n.t('stats.total_col')).fontSize(10).fontColor(Theme.color('text_secondary')).width('15%').textAlign(TextAlign.Center)
               }
               .width('100%')
               ForEach(Array.from(this.stats.bandStats.keys()).sort(), (band: string) => {
@@ -211,12 +211,12 @@ export struct StatsPage {
           // Top DXCC
           if (this.stats.topDxcc.length > 0) {
             Column({ space: 8 }) {
-              Text('🏆 DXCC Top 10').fontSize(15).fontWeight(FontWeight.Bold)
+              Text('🏆 ' + I18n.t('stats.dxcc_top10')).fontSize(15).fontWeight(FontWeight.Bold)
               ForEach(this.stats.topDxcc, (item: QsoAnDxccCount, idx: number) => {
                 Row() {
                   Text(`${(idx + 1).toString()}. ${item.entity.flag} ${item.entity.name}`)
                     .fontSize(13).fontColor(Theme.color('text_primary')).layoutWeight(1)
-                  Text(`${item.count} 次`).fontSize(13).fontColor(Theme.color('purple'))
+                  Text(item.count + I18n.t('stats.times_suffix')).fontSize(13).fontColor(Theme.color('purple'))
                 }
                 .width('100%')
               }, (item: QsoAnDxccCount) => item.entity.name)
@@ -231,12 +231,12 @@ export struct StatsPage {
           // Top 网格
           if (this.stats.topGrids.length > 0) {
             Column({ space: 8 }) {
-              Text('📍 网格 Top 10').fontSize(15).fontWeight(FontWeight.Bold)
+              Text('📍 ' + I18n.t('stats.grids_top10')).fontSize(15).fontWeight(FontWeight.Bold)
               ForEach(this.stats.topGrids, (item: QsoAnGridCount, idx: number) => {
                 Row() {
                   Text(`${(idx + 1).toString()}. ${item.grid}`)
                     .fontSize(13).fontColor(Theme.color('text_primary')).layoutWeight(1)
-                  Text(`${item.count} 次`).fontSize(13).fontColor(Theme.color('success'))
+                  Text(item.count + I18n.t('stats.times_suffix')).fontSize(13).fontColor(Theme.color('success'))
                 }
                 .width('100%')
               }, (item: QsoAnGridCount) => item.grid)
@@ -251,13 +251,13 @@ export struct StatsPage {
           // CQ 分区
           if (this.stats.cqZoneStats.size > 0) {
             Column({ space: 8 }) {
-              Text('🗺 CQ 分区分布').fontSize(15).fontWeight(FontWeight.Bold)
+              Text('🗺 ' + I18n.t('stats.cq_zones')).fontSize(15).fontWeight(FontWeight.Bold)
               ForEach(Array.from(this.stats.cqZoneStats.entries()).sort((a, b) => a[0] - b[0]),
                 (item: [number, number]) => {
                   Row() {
                     Text(`CQ ${this.pad2(item[0])}`)
                       .fontSize(13).fontColor(Theme.color('text_primary')).layoutWeight(1)
-                    Text(`${item[1]} 次`).fontSize(13).fontColor(Theme.color('text_secondary'))
+                    Text(item[1] + I18n.t('stats.times_suffix')).fontSize(13).fontColor(Theme.color('text_secondary'))
                   }
                   .width('100%')
                 }, (item: [number, number]) => item[0].toString())
@@ -279,12 +279,12 @@ export struct StatsPage {
 
   private continentLabel(code: string): string {
     const map: Record<string, string> = {
-      'AS': '亚洲',
-      'EU': '欧洲',
-      'NA': '北美',
-      'SA': '南美',
-      'AF': '非洲',
-      'OC': '大洋洲'
+      'AS': I18n.t('stats.continent_as'),
+      'EU': I18n.t('stats.continent_eu'),
+      'NA': I18n.t('stats.continent_na'),
+      'SA': I18n.t('stats.continent_sa'),
+      'AF': I18n.t('stats.continent_af'),
+      'OC': I18n.t('stats.continent_oc')
     };
     return map[code] || code;
   }

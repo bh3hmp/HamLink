@@ -1,4 +1,5 @@
 import { Theme } from '../common/Theme';
+import { I18n } from './I18n';
 /**
  * Ft8MessageParser — FT8 报文解析器
  * 从 FT8 解码文本中提取呼号、网格、信号报告、消息类型
@@ -222,13 +223,13 @@ export class Ft8MessageParser {
     const map: Record<string, string> = {
       'cq': 'CQ',
       'cq_dx': 'CQ DX',
-      'call': '呼叫',
-      'report': '信号',
-      'r_report': '确认',
-      'rr73': '完成',
-      'signoff': '结束',
-      'free': '自由',
-      'unknown': '未知'
+      'call': I18n.t('ft8.msgtype.call'),
+      'report': I18n.t('ft8.msgtype.report'),
+      'r_report': I18n.t('ft8.msgtype.r_report'),
+      'rr73': I18n.t('ft8.msgtype.rr73'),
+      'signoff': I18n.t('ft8.msgtype.signoff'),
+      'free': I18n.t('ft8.msgtype.free'),
+      'unknown': I18n.t('ft8.msgtype.unknown')
     };
     return map[type] || type;
   }

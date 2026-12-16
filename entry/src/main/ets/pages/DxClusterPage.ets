@@ -19,7 +19,7 @@ export struct DxClusterPage {
   @State serverIdx: number = 0;
   @State callsign: string = '';
   @State connected: boolean = false;
-  @State statusMsg: string = '未连接';
+  @State statusMsg: string = I18n.t('dx.status_disconnected');
   @State spots: DxSpot[] = [];
   @State filterBand: string = 'ALL';
   @State searchQuery: string = '';
@@ -62,11 +62,11 @@ export struct DxClusterPage {
   private async doConnect(): Promise<void> {
     const cs = this.callsign.trim().toUpperCase();
     if (cs === '') {
-      this.getUIContext().getPromptAction().showToast({ message: '请输入呼号' });
+      this.getUIContext().getPromptAction().showToast({ message: I18n.t('dx.callsign_required') });
       return;
     }
     const server: ClusterServer = DxClusterService.SERVERS[this.serverIdx];
-    this.statusMsg = '连接中…';
+    this.statusMsg = I18n.t('dx.connecting');
     await this.svc.connect(server.host, server.port, cs);
   }
 
@@ -82,9 +82,9 @@ export struct DxClusterPage {
       const freqHz = Math.round(spot.frequency * 1000); // kHz → Hz
       const ok = await this.mgr.setFrequency(freqHz);
       if (ok) {
-        this.getUIContext().getPromptAction().showToast({ message: `已设频率: ${(spot.frequency / 1000).toFixed(3)} MHz` });
+        this.getUIContext().getPromptAction().showToast({ message: I18n.t('dx.freq_set_prefix') + (spot.frequency / 1000).toFixed(3) + ' MHz' });
       } else {
-        this.getUIContext().getPromptAction().showToast({ message: '设置频率失败' });
+        this.getUIContext().getPromptAction().showToast({ message: I18n.t('dx.freq_set_fail') });
       }
     } else {
       // 显示详情
@@ -118,7 +118,7 @@ export struct DxClusterPage {
       Column({ space: 10 }) {
         // ===== 连接配置 =====
         Column({ space: 8 }) {
-          Text('服务器')
+          Text(I18n.t('dx.server'))
             .fontSize(14).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary'))
 
           Select(DxClusterService.SERVERS.map((s: ClusterServer): SelectOption => {
@@ -129,18 +129,18 @@ export struct DxClusterPage {
             .onSelect((idx: number) => { this.serverIdx = idx; })
             .width('100%')
 
-          TextInput({ text: this.callsign, placeholder: '你的呼号（用于登录 Cluster）' })
+          TextInput({ text: this.callsign, placeholder: I18n.t('dx.callsign_ph') })
             .onChange((v: string) => { this.callsign = v; })
             .width('100%')
 
           Row({ space: 10 }) {
             if (this.connected) {
-              Button('断开')
+              Button(I18n.t('common.disconnect'))
                 .layoutWeight(1)
                 .backgroundColor(Theme.color('danger'))
                 .onClick(() => { this.doDisconnect(); })
             } else {
-              Button('连接')
+              Button(I18n.t('common.connect'))
                 .layoutWeight(1)
                 .backgroundColor(Theme.color('success_strong'))
                 .onClick(() => { this.doConnect(); })
@@ -160,14 +160,14 @@ export struct DxClusterPage {
         // ===== 筛选和搜索 =====
         if (this.connected) {
           Column({ space: 8 }) {
-            TextInput({ text: this.searchQuery, placeholder: '搜索呼号/国家…' })
+            TextInput({ text: this.searchQuery, placeholder: I18n.t('dx.search_ph') })
               .onChange((v: string) => { this.searchQuery = v; })
               .width('100%')
 
             // 频段筛选
             Row() {
               ForEach(BANDS, (band: string) => {
-                Text(band)
+                Text(band === 'ALL' ? I18n.t('dx.all_bands') : band)
                   .fontSize(11)
                   .fontColor(this.filterBand === band ? '#ffffff' : Theme.color('text_secondary'))
                   .padding({ left: 8, right: 8, top: 4, bottom: 4 })
@@ -186,13 +186,13 @@ export struct DxClusterPage {
 
           // ===== Spot 列表 =====
           if (this.getFilteredSpots().length === 0) {
-            Text('暂无 spot 数据，等待接收中…')
+            Text(I18n.t('dx.no_spots'))
               .fontSize(13).fontColor(Theme.color('text_secondary'))
               .width('100%')
               .textAlign(TextAlign.Center)
               .padding(20)
           } else {
-            Text(`共 ${this.getFilteredSpots().length.toString()} 条 spot`)
+            Text(I18n.t('dx.total_prefix') + this.getFilteredSpots().length.toString() + I18n.t('dx.spots_suffix'))
               .fontSize(12).fontColor(Theme.color('text_secondary'))
 
             ForEach(this.getFilteredSpots(), (spot: DxSpot) => {
@@ -234,7 +234,7 @@ export struct DxClusterPage {
                   Text(spot.time)
                     .fontSize(10).fontColor(Theme.color('text_tertiary'))
                   if (this.radioConnected) {
-                    Text('→设频')
+                    Text(I18n.t('dx.set_freq'))
                       .fontSize(10).fontColor(Theme.color('accent'))
                   }
                 }
@@ -253,17 +253,17 @@ export struct DxClusterPage {
         // ===== 说明 =====
         if (!this.connected) {
           Column({ space: 6 }) {
-            Text('📡 DX Cluster 使用说明')
+            Text(I18n.t('dx.guide_title'))
               .fontSize(14).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary'))
-            Text('· 选择服务器并输入呼号，点击连接')
+            Text(I18n.t('dx.guide_step1'))
               .fontSize(12).fontColor(Theme.color('text_secondary'))
-            Text('· 连接后自动接收全球火腿发布的 spot')
+            Text(I18n.t('dx.guide_step2'))
               .fontSize(12).fontColor(Theme.color('text_secondary'))
-            Text('· 按频段筛选或搜索特定呼号/国家')
+            Text(I18n.t('dx.guide_step3'))
               .fontSize(12).fontColor(Theme.color('text_secondary'))
-            Text('· 点击 spot 可查看详情或设电台频率（需先连接电台）')
+            Text(I18n.t('dx.guide_step4'))
               .fontSize(12).fontColor(Theme.color('text_secondary'))
-            Text('· 蓝色频率 = 20m，绿色 = 40m，黄色 = 80m 等')
+            Text(I18n.t('dx.guide_step5'))
               .fontSize(12).fontColor(Theme.color('text_secondary'))
           }
           .width('100%')

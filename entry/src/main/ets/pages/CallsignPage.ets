@@ -136,11 +136,11 @@ export struct CallsignPage {
   private async getSession(): Promise<string> {
     if (this.sessionId !== '') return this.sessionId;
     if (this.user === '' || this.pass === '') {
-      throw new Error('请先填写 HamQTH 用户名和密码（hamqth.com 免费注册）');
+      throw new Error(I18n.t('call.err_need_creds'));
     }
     const xml = await httpGet(`https://www.hamqth.com/xml.php?u=${encodeURIComponent(this.user)}&p=${encodeURIComponent(this.pass)}`);
     const sid = extractTag(xml, 'session_id');
-    if (sid === '') throw new Error('登录失败：请检查 HamQTH 账号密码');
+    if (sid === '') throw new Error(I18n.t('call.err_login_failed'));
     this.sessionId = sid;
     return sid;
   }
@@ -159,7 +159,7 @@ export struct CallsignPage {
     const target = gridToLatLng(grid);
     const dist = distanceKm(home, target);
     const brng = bearingDeg(home, target);
-    this.distInfo = `距离 ${dist} km · 方位 ${brng}° ${bearingText(brng)}`;
+    this.distInfo = I18n.t('call.distance') + ' ' + dist + ' km · ' + I18n.t('call.bearing') + ' ' + brng + '° ' + bearingText(brng);
   }
 
   private async doLookup(): Promise<void> {
@@ -169,7 +169,7 @@ export struct CallsignPage {
     this.saveCreds();
     const cs = this.callsign.trim().toUpperCase();
     if (cs === '') {
-      this.error = '请输入呼号';
+      this.error = I18n.t('call.err_empty_call');
       return;
     }
 
@@ -228,10 +228,10 @@ export struct CallsignPage {
         this.result = {
           callsign: cs, name: '', country: ent.name, grid: '', addr: '',
           dxccName: ent.name, cqZone: ent.cqZone, ituZone: ent.ituZone,
-          continent: ent.continent, updated: 'DXCC 匹配'
+          continent: ent.continent, updated: I18n.t('call.src_dxcc')
         };
       } else {
-        this.error = '未找到该呼号，请检查拼写';
+        this.error = I18n.t('call.err_not_found');
       }
       return;
     }
@@ -250,7 +250,7 @@ export struct CallsignPage {
       cqZone: 0,
       ituZone: 0,
       continent: '',
-      updated: '在线查询'
+      updated: I18n.t('call.src_online')
     };
     const ent = lookupDxcc(cs);
     if (ent !== null && this.result !== null) {
@@ -266,22 +266,22 @@ export struct CallsignPage {
   build() {
     Scroll() {
       Column({ space: 12 }) {
-        TextInput({ text: this.callsign, placeholder: '呼号，如 JA1ABC / BG1XYZ' })
+        TextInput({ text: this.callsign, placeholder: I18n.t('call.placeholder') })
           .onChange((v: string) => { this.callsign = v; })
           .width('100%')
 
         Row({ space: 8 }) {
-          TextInput({ text: this.user, placeholder: 'HamQTH 用户名' })
+          TextInput({ text: this.user, placeholder: I18n.t('call.hamqth_user') })
             .onChange((v: string) => { this.user = v; })
             .layoutWeight(1)
-          TextInput({ text: this.pass, placeholder: '密码' })
+          TextInput({ text: this.pass, placeholder: I18n.t('call.password') })
             .type(InputType.Password)
             .onChange((v: string) => { this.pass = v; })
             .layoutWeight(1)
         }
         .width('100%')
 
-        Button(this.loading ? '查询中…' : '查询')
+        Button(this.loading ? I18n.t('call.searching') : I18n.t('call.search'))
           .width('100%')
           .backgroundColor(Theme.color('accent'))
           .onClick(() => { this.doLookup(); })
@@ -296,16 +296,16 @@ export struct CallsignPage {
             Text(this.result.callsign)
               .fontSize(24).fontWeight(FontWeight.Bold).fontColor(Theme.color('success'))
             if (this.result.name !== '') {
-              Text('姓名: ' + this.result.name).fontSize(13).fontColor(Theme.color('text_primary'))
+              Text(I18n.t('log.name') + ': ' + this.result.name).fontSize(13).fontColor(Theme.color('text_primary'))
             }
             if (this.result.addr !== '') {
-              Text('地址: ' + this.result.addr).fontSize(13).fontColor(Theme.color('text_secondary'))
+              Text(I18n.t('call.address') + ': ' + this.result.addr).fontSize(13).fontColor(Theme.color('text_secondary'))
             }
             if (this.result.country !== '') {
-              Text('国家: ' + this.result.country).fontSize(13).fontColor(Theme.color('text_primary'))
+              Text(I18n.t('call.country') + ': ' + this.result.country).fontSize(13).fontColor(Theme.color('text_primary'))
             }
             if (this.result.grid !== '') {
-              Text('网格: ' + this.result.grid).fontSize(13).fontColor(Theme.color('warning'))
+              Text(I18n.t('call.grid') + ': ' + this.result.grid).fontSize(13).fontColor(Theme.color('warning'))
             }
             if (this.distInfo !== '') {
               Text(this.distInfo).fontSize(13).fontColor(Theme.color('purple'))
@@ -316,7 +316,7 @@ export struct CallsignPage {
               Text(`CQ: ${this.result.cqZone.toString()} · ITU: ${this.result.ituZone.toString()} · ${this.result.continent}`)
                 .fontSize(12).fontColor(Theme.color('text_secondary'))
             }
-            Text('来源: ' + this.result.updated).fontSize(10).fontColor(Theme.color('text_tertiary'))
+            Text(I18n.t('call.source') + ': ' + this.result.updated).fontSize(10).fontColor(Theme.color('text_tertiary'))
           }
           .width('100%')
           .padding(16)
@@ -328,7 +328,7 @@ export struct CallsignPage {
         // ===== 查询历史 =====
         if (this.history.length > 0) {
           Column({ space: 6 }) {
-            Text('📋 查询历史（点击可快速查看）').fontSize(13).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_secondary'))
+            Text(I18n.t('call.history_hint')).fontSize(13).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_secondary'))
             ForEach(this.history, (item: CachedCall) => {
               Row({ space: 8 }) {
                 Text(item.callsign)

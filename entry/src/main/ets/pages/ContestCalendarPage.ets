@@ -18,74 +18,74 @@ interface ContestEvent {
   bands: string;        // 频段概述
   sponsor: string;      // 主办方
   cabrilloType: string; // Cabrillo 竞赛类型代码
-  weekend: string;      // 第几个周末 如 '1月第4周末'
-  note: string;
+  weekend: string;      // 第几个周末 如 'm1w4'
+  note: string;         // I18n key
 }
 
 /** 全年竞赛日程（按月份排序） */
 const CONTESTS: ContestEvent[] = [
   // ===== 1月 =====
-  { name: 'ARRL RTTY Roundup', startDate: '01-04', duration: 24, mode: 'DIGI', bands: 'HF 80-10m', sponsor: 'ARRL', cabrilloType: 'ARRL-RTTY', weekend: '1月第1周末', note: 'RTTY 模式，DX + W/VE' },
-  { name: 'EuroBull', startDate: '01-05', duration: 3, mode: 'CW', bands: '160m', sponsor: 'AGCW', cabrilloType: 'AGCW-EU', weekend: '1月第1周末', note: '160m CW 短时竞赛' },
-  { name: 'Hungarian DX Contest', startDate: '01-11', duration: 24, mode: 'Mixed', bands: 'HF 160-10m', sponsor: 'MRARCSZ', cabrilloType: 'HADX', weekend: '1月第2周末', note: '匈牙利 DX 竞赛' },
-  { name: 'North American QSO Party (SSB)', startDate: '01-18', duration: 12, mode: 'SSB', bands: 'HF 160-10m', sponsor: 'NCJ', cabrilloType: 'NAQP-SSB', weekend: '1月第3周末', note: 'NAQP SSB，100W 限功率' },
-  { name: 'CQ WW 160m Contest (CW)', startDate: '01-25', duration: 48, mode: 'CW', bands: '160m', sponsor: 'CQ Magazine', cabrilloType: 'CQ-WW-160-CW', weekend: '1月第4周末', note: '160m CW — Top Band 圣杯' },
+  { name: 'ARRL RTTY Roundup', startDate: '01-04', duration: 24, mode: 'DIGI', bands: 'HF 80-10m', sponsor: 'ARRL', cabrilloType: 'ARRL-RTTY', weekend: 'm1w1', note: 'contestcal.note.arrl_rtty' },
+  { name: 'EuroBull', startDate: '01-05', duration: 3, mode: 'CW', bands: '160m', sponsor: 'AGCW', cabrilloType: 'AGCW-EU', weekend: 'm1w1', note: 'contestcal.note.eurobull' },
+  { name: 'Hungarian DX Contest', startDate: '01-11', duration: 24, mode: 'Mixed', bands: 'HF 160-10m', sponsor: 'MRARCSZ', cabrilloType: 'HADX', weekend: 'm1w2', note: 'contestcal.note.hadx' },
+  { name: 'North American QSO Party (SSB)', startDate: '01-18', duration: 12, mode: 'SSB', bands: 'HF 160-10m', sponsor: 'NCJ', cabrilloType: 'NAQP-SSB', weekend: 'm1w3', note: 'contestcal.note.naqp_ssb' },
+  { name: 'CQ WW 160m Contest (CW)', startDate: '01-25', duration: 48, mode: 'CW', bands: '160m', sponsor: 'CQ Magazine', cabrilloType: 'CQ-WW-160-CW', weekend: 'm1w4', note: 'contestcal.note.cqww160cw' },
 
   // ===== 2月 =====
-  { name: 'CQ WW WPX Contest (SSB)', startDate: '02-08', duration: 48, mode: 'SSB', bands: 'HF 160-10m', sponsor: 'CQ Magazine', cabrilloType: 'CQ-WW-WPX-SSB', weekend: '2月第2周末', note: 'WPX SSB — 通联不同前缀' },
-  { name: 'ARRL International DX Contest (CW)', startDate: '02-15', duration: 48, mode: 'CW', bands: 'HF 160-10m', sponsor: 'ARRL', cabrilloType: 'ARRL-DX-CW', weekend: '2月第3周末', note: 'ARRL DX CW — W/VE vs DX' },
-  { name: 'North American QSO Party (CW)', startDate: '02-22', duration: 12, mode: 'CW', bands: 'HF 160-10m', sponsor: 'NCJ', cabrilloType: 'NAQP-CW', weekend: '2月第4周末', note: 'NAQP CW，100W 限功率' },
+  { name: 'CQ WW WPX Contest (SSB)', startDate: '02-08', duration: 48, mode: 'SSB', bands: 'HF 160-10m', sponsor: 'CQ Magazine', cabrilloType: 'CQ-WW-WPX-SSB', weekend: 'm2w2', note: 'contestcal.note.wpx_ssb' },
+  { name: 'ARRL International DX Contest (CW)', startDate: '02-15', duration: 48, mode: 'CW', bands: 'HF 160-10m', sponsor: 'ARRL', cabrilloType: 'ARRL-DX-CW', weekend: 'm2w3', note: 'contestcal.note.arrldx_cw' },
+  { name: 'North American QSO Party (CW)', startDate: '02-22', duration: 12, mode: 'CW', bands: 'HF 160-10m', sponsor: 'NCJ', cabrilloType: 'NAQP-CW', weekend: 'm2w4', note: 'contestcal.note.naqp_cw' },
 
   // ===== 3月 =====
-  { name: 'ARRL International DX Contest (SSB)', startDate: '03-01', duration: 48, mode: 'SSB', bands: 'HF 160-10m', sponsor: 'ARRL', cabrilloType: 'ARRL-DX-SSB', weekend: '3月第1周末', note: 'ARRL DX SSB — 最大 SSB 竞赛' },
-  { name: 'Bermuda Contest', startDate: '03-08', duration: 24, mode: 'Mixed', bands: 'HF 160-10m', sponsor: 'BARS', cabrilloType: 'BERMUDA', weekend: '3月第2周末', note: '百慕大竞赛' },
-  { name: 'Russian DX Contest', startDate: '03-15', duration: 48, mode: 'Mixed', bands: 'HF 160-10m', sponsor: 'SRR', cabrilloType: 'RDXC', weekend: '3月第3周末', note: '俄罗斯 DX 竞赛' },
-  { name: 'CQ WW WPX Contest (CW)', startDate: '03-22', duration: 48, mode: 'CW', bands: 'HF 160-10m', sponsor: 'CQ Magazine', cabrilloType: 'CQ-WW-WPX-CW', weekend: '3月第4周末', note: 'WPX CW — 通联不同前缀' },
-  { name: 'SP DX Contest', startDate: '03-29', duration: 24, mode: 'Mixed', bands: 'HF 160-10m', sponsor: 'PZK', cabrilloType: 'SP-DX', weekend: '3月第5周末', note: '波兰 DX 竞赛' },
+  { name: 'ARRL International DX Contest (SSB)', startDate: '03-01', duration: 48, mode: 'SSB', bands: 'HF 160-10m', sponsor: 'ARRL', cabrilloType: 'ARRL-DX-SSB', weekend: 'm3w1', note: 'contestcal.note.arrldx_ssb' },
+  { name: 'Bermuda Contest', startDate: '03-08', duration: 24, mode: 'Mixed', bands: 'HF 160-10m', sponsor: 'BARS', cabrilloType: 'BERMUDA', weekend: 'm3w2', note: 'contestcal.note.bermuda' },
+  { name: 'Russian DX Contest', startDate: '03-15', duration: 48, mode: 'Mixed', bands: 'HF 160-10m', sponsor: 'SRR', cabrilloType: 'RDXC', weekend: 'm3w3', note: 'contestcal.note.rdxc' },
+  { name: 'CQ WW WPX Contest (CW)', startDate: '03-22', duration: 48, mode: 'CW', bands: 'HF 160-10m', sponsor: 'CQ Magazine', cabrilloType: 'CQ-WW-WPX-CW', weekend: 'm3w4', note: 'contestcal.note.wpx_cw' },
+  { name: 'SP DX Contest', startDate: '03-29', duration: 24, mode: 'Mixed', bands: 'HF 160-10m', sponsor: 'PZK', cabrilloType: 'SP-DX', weekend: 'm3w5', note: 'contestcal.note.spdx' },
 
   // ===== 4月 =====
-  { name: 'Japan International DX Contest (CW)', startDate: '04-05', duration: 33, mode: 'CW', bands: 'HF 160-10m', sponsor: 'JARL', cabrilloType: 'JIDX-CW', weekend: '4月第1周末', note: '日本国际 DX CW' },
-  { name: 'CQ MM DX Contest', startDate: '04-12', duration: 24, mode: 'Mixed', bands: 'HF 160-10m', sponsor: 'CQ Magazine', cabrilloType: 'CQ-MM', weekend: '4月第2周末', note: 'CQ 超距离竞赛' },
-  { name: 'EU Spring Sprint (CW)', startDate: '04-16', duration: 4, mode: 'CW', bands: 'HF 80-10m', sponsor: 'HA', cabrilloType: 'EU-SPRINT', weekend: '4月第3周末', note: '欧洲春季冲刺 CW' },
+  { name: 'Japan International DX Contest (CW)', startDate: '04-05', duration: 33, mode: 'CW', bands: 'HF 160-10m', sponsor: 'JARL', cabrilloType: 'JIDX-CW', weekend: 'm4w1', note: 'contestcal.note.jidx_cw' },
+  { name: 'CQ MM DX Contest', startDate: '04-12', duration: 24, mode: 'Mixed', bands: 'HF 160-10m', sponsor: 'CQ Magazine', cabrilloType: 'CQ-MM', weekend: 'm4w2', note: 'contestcal.note.cqmm' },
+  { name: 'EU Spring Sprint (CW)', startDate: '04-16', duration: 4, mode: 'CW', bands: 'HF 80-10m', sponsor: 'HA', cabrilloType: 'EU-SPRINT', weekend: 'm4w3', note: 'contestcal.note.eu_sprint_cw' },
 
   // ===== 5月 =====
-  { name: 'Volta RTTY DX Contest', startDate: '05-03', duration: 24, mode: 'DIGI', bands: 'HF 80-10m', sponsor: 'ARI', cabrilloType: 'VOLTA-RTTY', weekend: '5月第1周末', note: '意大利 RTTY 竞赛' },
-  { name: 'CQ-M International DX Contest', startDate: '05-10', duration: 48, mode: 'Mixed', bands: 'HF 160-10m', sponsor: 'SRR', cabrilloType: 'CQ-M', weekend: '5月第2周末', note: 'CQ-M 国际 DX 竞赛' },
-  { name: 'EU Spring Sprint (SSB)', startDate: '05-14', duration: 4, mode: 'SSB', bands: 'HF 80-10m', sponsor: 'HA', cabrilloType: 'EU-SPRINT', weekend: '5月第3周末', note: '欧洲春季冲刺 SSB' },
-  { name: 'EU Spring Sprint (CW)', startDate: '05-21', duration: 4, mode: 'CW', bands: 'HF 80-10m', sponsor: 'HA', cabrilloType: 'EU-SPRINT', weekend: '5月第3周末', note: '欧洲春季冲刺 CW II' },
+  { name: 'Volta RTTY DX Contest', startDate: '05-03', duration: 24, mode: 'DIGI', bands: 'HF 80-10m', sponsor: 'ARI', cabrilloType: 'VOLTA-RTTY', weekend: 'm5w1', note: 'contestcal.note.volta' },
+  { name: 'CQ-M International DX Contest', startDate: '05-10', duration: 48, mode: 'Mixed', bands: 'HF 160-10m', sponsor: 'SRR', cabrilloType: 'CQ-M', weekend: 'm5w2', note: 'contestcal.note.cqm' },
+  { name: 'EU Spring Sprint (SSB)', startDate: '05-14', duration: 4, mode: 'SSB', bands: 'HF 80-10m', sponsor: 'HA', cabrilloType: 'EU-SPRINT', weekend: 'm5w3', note: 'contestcal.note.eu_sprint_ssb' },
+  { name: 'EU Spring Sprint (CW)', startDate: '05-21', duration: 4, mode: 'CW', bands: 'HF 80-10m', sponsor: 'HA', cabrilloType: 'EU-SPRINT', weekend: 'm5w3', note: 'contestcal.note.eu_sprint_cw2' },
 
   // ===== 6月 =====
-  { name: 'ARRL Field Day', startDate: '06-21', duration: 24, mode: 'Mixed', bands: 'HF+VHF 160-2m', sponsor: 'ARRL', cabrilloType: 'ARRL-FD', weekend: '6月第4周末', note: '户外日 — 最受欢迎的 ARRL 竞赛' },
-  { name: 'Marconi Memorial HF Contest', startDate: '06-14', duration: 24, mode: 'CW', bands: 'HF 80-10m', sponsor: 'ARI', cabrilloType: 'MARCONI', weekend: '6月第2周末', note: '马可尼纪念 CW 竞赛' },
+  { name: 'ARRL Field Day', startDate: '06-21', duration: 24, mode: 'Mixed', bands: 'HF+VHF 160-2m', sponsor: 'ARRL', cabrilloType: 'ARRL-FD', weekend: 'm6w4', note: 'contestcal.note.fieldday' },
+  { name: 'Marconi Memorial HF Contest', startDate: '06-14', duration: 24, mode: 'CW', bands: 'HF 80-10m', sponsor: 'ARI', cabrilloType: 'MARCONI', weekend: 'm6w2', note: 'contestcal.note.marconi' },
 
   // ===== 7月 =====
-  { name: 'IARU HF World Championship', startDate: '07-12', duration: 24, mode: 'Mixed', bands: 'HF 160-10m', sponsor: 'IARU', cabrilloType: 'IARU-HF', weekend: '7月第2周末', note: 'IARU 世界锦标赛 — 通联 HQ 台倍数' },
-  { name: 'Russian Radio Team Championship', startDate: '07-19', duration: 24, mode: 'Mixed', bands: 'HF 160-10m', sponsor: 'SRR', cabrilloType: 'RRTC', weekend: '7月第3周末', note: '俄罗斯无线电团队锦标赛' },
+  { name: 'IARU HF World Championship', startDate: '07-12', duration: 24, mode: 'Mixed', bands: 'HF 160-10m', sponsor: 'IARU', cabrilloType: 'IARU-HF', weekend: 'm7w2', note: 'contestcal.note.iaru' },
+  { name: 'Russian Radio Team Championship', startDate: '07-19', duration: 24, mode: 'Mixed', bands: 'HF 160-10m', sponsor: 'SRR', cabrilloType: 'RRTC', weekend: 'm7w3', note: 'contestcal.note.rrtc' },
 
   // ===== 8月 =====
-  { name: 'European HF Championship', startDate: '08-02', duration: 24, mode: 'Mixed', bands: 'HF 160-10m', sponsor: 'DARC', cabrilloType: 'EU-HF', weekend: '8月第1周末', note: '欧洲 HF 锦标赛' },
-  { name: 'WCARS / ARRL Rookie Roundup (SSB)', startDate: '08-17', duration: 6, mode: 'SSB', bands: 'HF 80-10m', sponsor: 'ARRL', cabrilloType: 'ARRL-ROOKIE', weekend: '8月第3周末', note: '新手竞赛 SSB' },
-  { name: 'SARTG RTTY Contest', startDate: '08-30', duration: 24, mode: 'DIGI', bands: 'HF 160-10m', sponsor: 'SARTG', cabrilloType: 'SARTG-RTTY', weekend: '8月第5周末', note: 'SARTG RTTY 竞赛' },
+  { name: 'European HF Championship', startDate: '08-02', duration: 24, mode: 'Mixed', bands: 'HF 160-10m', sponsor: 'DARC', cabrilloType: 'EU-HF', weekend: 'm8w1', note: 'contestcal.note.euhf' },
+  { name: 'WCARS / ARRL Rookie Roundup (SSB)', startDate: '08-17', duration: 6, mode: 'SSB', bands: 'HF 80-10m', sponsor: 'ARRL', cabrilloType: 'ARRL-ROOKIE', weekend: 'm8w3', note: 'contestcal.note.rookie' },
+  { name: 'SARTG RTTY Contest', startDate: '08-30', duration: 24, mode: 'DIGI', bands: 'HF 160-10m', sponsor: 'SARTG', cabrilloType: 'SARTG-RTTY', weekend: 'm8w5', note: 'contestcal.note.sartg' },
 
   // ===== 9月 =====
-  { name: 'South American DX Contest', startDate: '09-06', duration: 24, mode: 'Mixed', bands: 'HF 160-10m', sponsor: 'RCEA/LRA', cabrilloType: 'SADC', weekend: '9月第1周末', note: '南美 DX 竞赛' },
-  { name: 'CQ WW DX Contest (RTTY)', startDate: '09-27', duration: 48, mode: 'DIGI', bands: 'HF 160-10m', sponsor: 'CQ Magazine', cabrilloType: 'CQ-WW-RTTY', weekend: '9月第4周末', note: 'CQ WW RTTY — 全球最大 RTTY 竞赛' },
+  { name: 'South American DX Contest', startDate: '09-06', duration: 24, mode: 'Mixed', bands: 'HF 160-10m', sponsor: 'RCEA/LRA', cabrilloType: 'SADC', weekend: 'm9w1', note: 'contestcal.note.sadc' },
+  { name: 'CQ WW DX Contest (RTTY)', startDate: '09-27', duration: 48, mode: 'DIGI', bands: 'HF 160-10m', sponsor: 'CQ Magazine', cabrilloType: 'CQ-WW-RTTY', weekend: 'm9w4', note: 'contestcal.note.cqww_rtty' },
 
   // ===== 10月 =====
-  { name: 'Oceania DX Contest (SSB)', startDate: '10-04', duration: 24, mode: 'SSB', bands: 'HF 160-10m', sponsor: 'WIA', cabrilloType: 'OCEANIA-SSB', weekend: '10月第1周末', note: '大洋洲 DX SSB' },
-  { name: 'Oceania DX Contest (CW)', startDate: '10-05', duration: 24, mode: 'CW', bands: 'HF 160-10m', sponsor: 'WIA', cabrilloType: 'OCEANIA-CW', weekend: '10月第1周末', note: '大洋洲 DX CW' },
-  { name: 'Makrothen RTTY Contest', startDate: '10-11', duration: 24, mode: 'DIGI', bands: 'HF 80-10m', sponsor: 'Makrothen', cabrilloType: 'MAKROTHEN', weekend: '10月第2周末', note: 'Makrothen RTTY' },
-  { name: 'CQ WW DX Contest (SSB)', startDate: '10-25', duration: 48, mode: 'SSB', bands: 'HF 160-10m', sponsor: 'CQ Magazine', cabrilloType: 'CQ-WW-SSB', weekend: '10月第4周末', note: 'CQ WW SSB — 全球最大业余无线电竞赛！' },
+  { name: 'Oceania DX Contest (SSB)', startDate: '10-04', duration: 24, mode: 'SSB', bands: 'HF 160-10m', sponsor: 'WIA', cabrilloType: 'OCEANIA-SSB', weekend: 'm10w1', note: 'contestcal.note.oceania_ssb' },
+  { name: 'Oceania DX Contest (CW)', startDate: '10-05', duration: 24, mode: 'CW', bands: 'HF 160-10m', sponsor: 'WIA', cabrilloType: 'OCEANIA-CW', weekend: 'm10w1', note: 'contestcal.note.oceania_cw' },
+  { name: 'Makrothen RTTY Contest', startDate: '10-11', duration: 24, mode: 'DIGI', bands: 'HF 80-10m', sponsor: 'Makrothen', cabrilloType: 'MAKROTHEN', weekend: 'm10w2', note: 'contestcal.note.makrothen' },
+  { name: 'CQ WW DX Contest (SSB)', startDate: '10-25', duration: 48, mode: 'SSB', bands: 'HF 160-10m', sponsor: 'CQ Magazine', cabrilloType: 'CQ-WW-SSB', weekend: 'm10w4', note: 'contestcal.note.cqww_ssb' },
 
   // ===== 11月 =====
-  { name: 'CQ WW DX Contest (CW)', startDate: '11-22', duration: 48, mode: 'CW', bands: 'HF 160-10m', sponsor: 'CQ Magazine', cabrilloType: 'CQ-WW-CW', weekend: '11月第4周末', note: 'CQ WW CW — 全球最大 CW 竞赛！' },
-  { name: 'Japan International DX Contest (SSB)', startDate: '11-08', duration: 33, mode: 'SSB', bands: 'HF 160-10m', sponsor: 'JARL', cabrilloType: 'JIDX-SSB', weekend: '11月第2周末', note: '日本国际 DX SSB' },
-  { name: 'Worked All Europe (WAE) DX Contest (SSB)', startDate: '11-15', duration: 48, mode: 'SSB', bands: 'HF 160-10m', sponsor: 'DARC', cabrilloType: 'WAE-SSB', weekend: '11月第3周末', note: 'WAE SSB — 欧洲特殊 QTC 机制' },
+  { name: 'CQ WW DX Contest (CW)', startDate: '11-22', duration: 48, mode: 'CW', bands: 'HF 160-10m', sponsor: 'CQ Magazine', cabrilloType: 'CQ-WW-CW', weekend: 'm11w4', note: 'contestcal.note.cqww_cw' },
+  { name: 'Japan International DX Contest (SSB)', startDate: '11-08', duration: 33, mode: 'SSB', bands: 'HF 160-10m', sponsor: 'JARL', cabrilloType: 'JIDX-SSB', weekend: 'm11w2', note: 'contestcal.note.jidx_ssb' },
+  { name: 'Worked All Europe (WAE) DX Contest (SSB)', startDate: '11-15', duration: 48, mode: 'SSB', bands: 'HF 160-10m', sponsor: 'DARC', cabrilloType: 'WAE-SSB', weekend: 'm11w3', note: 'contestcal.note.wae_ssb' },
 
   // ===== 12月 =====
-  { name: 'ARRL 10m Contest', startDate: '12-13', duration: 48, mode: 'Mixed', bands: '10m', sponsor: 'ARRL', cabrilloType: 'ARRL-10', weekend: '12月第2周末', note: 'ARRL 10m — 太阳活动高峰期极佳' },
-  { name: 'Russian 160m Contest', startDate: '12-20', duration: 24, mode: 'Mixed', bands: '160m', sponsor: 'SRR', cabrilloType: 'RUS-160', weekend: '12月第3周末', note: '俄罗斯 160m 竞赛' },
-  { name: 'Stew Perry Topband Distance Challenge', startDate: '12-27', duration: 24, mode: 'CW', bands: '160m', sponsor: 'FISTS', cabrilloType: 'STEW-PERRY', weekend: '12月第4周末', note: 'Stew Perry 160m 距离竞赛' },
+  { name: 'ARRL 10m Contest', startDate: '12-13', duration: 48, mode: 'Mixed', bands: '10m', sponsor: 'ARRL', cabrilloType: 'ARRL-10', weekend: 'm12w2', note: 'contestcal.note.arrl10' },
+  { name: 'Russian 160m Contest', startDate: '12-20', duration: 24, mode: 'Mixed', bands: '160m', sponsor: 'SRR', cabrilloType: 'RUS-160', weekend: 'm12w3', note: 'contestcal.note.rus160' },
+  { name: 'Stew Perry Topband Distance Challenge', startDate: '12-27', duration: 24, mode: 'CW', bands: '160m', sponsor: 'FISTS', cabrilloType: 'STEW-PERRY', weekend: 'm12w4', note: 'contestcal.note.stewperry' },
 ];
 
 /** 模式颜色 */
@@ -96,15 +96,25 @@ function modeColor(mode: string): ResourceColor {
   return Theme.color('purple_light');
 }
 
-/** 月份中文名 */
-const MONTH_ZH: string[] = ['全部', '1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'];
-
 @Component
 export struct ContestCalendarPage {
   @StorageProp('theme_ver') themeVer: number = 0;
   @State selectedMonth: number = 0;  // 0=全部
   @State filteredContests: ContestEvent[] = [];
   @State reminderNames: string[] = [];
+
+  private monthOptions(): string[] {
+    const opts: string[] = [I18n.t('contestcal.all')];
+    for (let m = 1; m <= 12; m++) {
+      opts.push(I18n.t('contestcal.month.' + m.toString()));
+    }
+    return opts;
+  }
+
+  private weekendLabel(code: string): string {
+    const wIdx = code.indexOf('w');
+    return I18n.t('contestcal.month.' + code.substring(1, wIdx)) + I18n.t('contestcal.weekend.' + code.substring(wIdx + 1));
+  }
 
   aboutToAppear(): void {
     this.filterContests();
@@ -135,24 +145,24 @@ export struct ContestCalendarPage {
     if (this.hasReminder(c.name)) {
       await ContestReminderService.cancel(this.ctx(), c.name);
       this.reminderNames = this.reminderNames.filter((n: string): boolean => n !== c.name);
-      this.getUIContext().getPromptAction().showToast({ message: '已取消「' + c.name + '」的提醒' });
+      this.getUIContext().getPromptAction().showToast({ message: I18n.t('contestcal.rem_cancel_prefix') + c.name + I18n.t('contestcal.rem_cancel_suffix') });
       return;
     }
     const r = await ContestReminderService.schedule(this.ctx(), c.name, c.startDate, c.duration);
     if (r === 0) {
       this.reminderNames.push(c.name);
       this.getUIContext().getPromptAction().showToast({
-        message: '已设置提醒：开赛前 30 分钟（按 ' + c.startDate + ' 00:00 UTC 估算）'
+        message: I18n.t('contestcal.rem_set_prefix') + c.startDate + I18n.t('contestcal.rem_set_suffix')
       });
     } else if (r === 1) {
-      this.getUIContext().getPromptAction().showToast({ message: '该竞赛即将开始或已开始，无需提醒' });
+      this.getUIContext().getPromptAction().showToast({ message: I18n.t('contestcal.rem_soon') });
     } else if (r === 2) {
-      this.getUIContext().getPromptAction().showToast({ message: '通知未开启，请在系统设置中允许本应用通知' });
+      this.getUIContext().getPromptAction().showToast({ message: I18n.t('contestcal.rem_no_notif') });
     } else if (r === 3) {
       this.reminderNames.push(c.name);
-      this.getUIContext().getPromptAction().showToast({ message: '已设置应用内提醒（应用运行期间有效）' });
+      this.getUIContext().getPromptAction().showToast({ message: I18n.t('contestcal.rem_inapp') });
     } else {
-      this.getUIContext().getPromptAction().showToast({ message: '提醒设置失败，请稍后重试' });
+      this.getUIContext().getPromptAction().showToast({ message: I18n.t('contestcal.rem_fail') });
     }
   }
 
@@ -177,7 +187,7 @@ export struct ContestCalendarPage {
         // 标题
         Row() {
           Blank()
-          Text(this.filteredContests.length.toString() + ' 场')
+          Text(this.filteredContests.length.toString() + I18n.t('contestcal.count_suffix'))
             .fontSize(12)
             .fontColor(Theme.color('text_secondary'))
             .margin({ left: 8 })
@@ -188,7 +198,7 @@ export struct ContestCalendarPage {
         // 月份选择
         Scroll() {
           Row({ space: 6 }) {
-            ForEach(MONTH_ZH, (m: string, idx: number) => {
+            ForEach(this.monthOptions(), (m: string, idx: number) => {
               Text(m)
                 .fontSize(12)
                 .fontColor(this.selectedMonth === idx ? '#ffffff' : Theme.color('text_secondary'))
@@ -239,26 +249,26 @@ export struct ContestCalendarPage {
 
               Row({ space: 12 }) {
                 Column() {
-                  Text('开始')
+                  Text(I18n.t('contestcal.start'))
                     .fontSize(10).fontColor(Theme.color('text_tertiary'))
                   Text(c.startDate)
                     .fontSize(12).fontColor(Theme.color('accent_light'))
                     .fontFamily('monospace')
                 }
                 Column() {
-                  Text('时长')
+                  Text(I18n.t('contestcal.duration'))
                     .fontSize(10).fontColor(Theme.color('text_tertiary'))
                   Text(c.duration.toString() + 'h')
                     .fontSize(12).fontColor(Theme.color('warning'))
                 }
                 Column() {
-                  Text('频段')
+                  Text(I18n.t('contestcal.bands'))
                     .fontSize(10).fontColor(Theme.color('text_tertiary'))
                   Text(c.bands)
                     .fontSize(11).fontColor(Theme.color('text_secondary'))
                 }
                 Column() {
-                  Text('主办方')
+                  Text(I18n.t('contestcal.sponsor'))
                     .fontSize(10).fontColor(Theme.color('text_tertiary'))
                   Text(c.sponsor)
                     .fontSize(11).fontColor(Theme.color('text_secondary'))
@@ -267,7 +277,7 @@ export struct ContestCalendarPage {
               .width('100%')
 
               Row({ space: 8 }) {
-                Text(c.weekend)
+                Text(this.weekendLabel(c.weekend))
                   .fontSize(10).fontColor(Theme.color('text_secondary'))
                 Text('Cabrillo: ' + c.cabrilloType)
                   .fontSize(10).fontColor(Theme.color('text_tertiary'))
@@ -276,7 +286,7 @@ export struct ContestCalendarPage {
               .width('100%')
 
               if (c.note !== '') {
-                Text(c.note)
+                Text(I18n.t(c.note))
                   .fontSize(10).fontColor(Theme.color('text_secondary'))
                   .width('100%')
               }

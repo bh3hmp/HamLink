@@ -37,7 +37,7 @@ export struct MorsePage {
 
   build() {
     Column({ space: 12 }) {
-      TextInput({ text: this.input, placeholder: '输入要转换的文本' })
+      TextInput({ text: this.input, placeholder: I18n.t('morse.input_ph') })
         .onChange((v: string) => {
           this.input = v;
           this.morse = textToMorse(v);
@@ -45,7 +45,7 @@ export struct MorsePage {
         .width('100%')
 
       Row({ space: 8 }) {
-        Text('速度').fontSize(14).fontColor(Theme.color('text_secondary'))
+        Text(I18n.t('morse.speed')).fontSize(14).fontColor(Theme.color('text_secondary'))
         Slider({ value: this.speedWpm, min: 5, max: 25, step: 1 })
           .layoutWeight(1)
           .onChange((v: number) => {
@@ -58,7 +58,7 @@ export struct MorsePage {
 
       Scroll() {
         Column() {
-          Text(this.morse === '' ? '（无有效内容）' : this.morse)
+          Text(this.morse === '' ? I18n.t('morse.empty') : this.morse)
             .fontSize(18)
             .fontColor(Theme.color('accent_light2'))
             .width('100%')
@@ -70,7 +70,7 @@ export struct MorsePage {
       .align(Alignment.TopStart)
       .edgeEffect(EdgeEffect.Spring)
 
-      Button(this.playing ? '播放中…' : '▶ 播放电码')
+      Button(this.playing ? I18n.t('morse.playing') : I18n.t('morse.play_btn'))
         .width('100%')
         .enabled(!this.playing)
         .backgroundColor(Theme.color('accent'))

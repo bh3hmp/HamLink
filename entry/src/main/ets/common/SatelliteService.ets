@@ -10,6 +10,7 @@
  *   5. 时间步进扫描找过境窗口
  */
 import { httpGet } from './HttpUtil';
+import { I18n } from './I18n';
 
 /** 卫星信息 */
 export interface Satellite {
@@ -467,7 +468,18 @@ export class SatelliteService {
 
   /** 方位角转文字 */
   static azimuthText(az: number): string {
-    const dirs = ['北', '东北', '东', '东南', '南', '西南', '西', '西北', '北'];
+    const north = I18n.t('sat.az.n');
+    const dirs = [
+      north,
+      I18n.t('sat.az.ne'),
+      I18n.t('sat.az.e'),
+      I18n.t('sat.az.se'),
+      I18n.t('sat.az.s'),
+      I18n.t('sat.az.sw'),
+      I18n.t('sat.az.w'),
+      I18n.t('sat.az.nw'),
+      north
+    ];
     return dirs[Math.round(az / 45)];
   }
 }

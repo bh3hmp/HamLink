@@ -16,7 +16,7 @@ import { QuickQsoSheet } from '../components/QuickQsoSheet';
 export struct CwDecoderPage {
   @StorageProp('theme_ver') themeVer: number = 0;
   @State running: boolean = false;
-  @State statusText: string = '未开始';
+  @State statusText: string = I18n.t('cwd.status_idle');
   @State channels: CwChannelInfo[] = [];
   private engine: CwMultiDecoderEngine | null = null;
   private capturer: audio.AudioCapturer | null = null;
@@ -53,7 +53,7 @@ export struct CwDecoderPage {
     }
     const ok = await this.requestMicPermission();
     if (!ok) {
-      this.statusText = '未获得麦克风权限';
+      this.statusText = I18n.t('cwd.mic_denied');
       return;
     }
     this.engine = new CwMultiDecoderEngine();
@@ -79,7 +79,7 @@ export struct CwDecoderPage {
         this.capturer = await audio.createAudioCapturer(this.micOptions48k());
         this.downsample48 = true;
       } catch (e48k) {
-        this.statusText = '麦克风启动失败: ' + (e48k as Error).message;
+        this.statusText = I18n.t('cwd.mic_fail') + (e48k as Error).message;
         this.capturer = null;
         this.engine = null;
         return;
@@ -92,7 +92,7 @@ export struct CwDecoderPage {
     try {
       await this.capturer.start();
     } catch (eStart) {
-      this.statusText = '麦克风启动失败: ' + (eStart as Error).message;
+      this.statusText = I18n.t('cwd.mic_fail') + (eStart as Error).message;
       try {
         this.capturer.off('readData');
         await this.capturer.release();
@@ -107,12 +107,12 @@ export struct CwDecoderPage {
     this.heardChunks = 0;
     this.micStartedMs = Date.now();
     this.micFallbackDone = this.downsample48;
-    this.statusText = this.downsample48 ? '监听中 · 麦克风（48k↓12k）' : '监听中…';
+    this.statusText = this.downsample48 ? I18n.t('cwd.listen_mic_48k') : I18n.t('cwd.listening');
     this.uiTimer = setInterval(() => {
       if (this.engine !== null) {
         this.channels = this.engine.getChannels();
-        if (this.running && this.channels.length > 0 && !this.statusText.startsWith('监听中 ·')) {
-          this.statusText = '监听中 · 麦克风' + (this.downsample48 ? '（48k↓12k）' : '');
+        if (this.running && this.channels.length > 0 && this.statusText === I18n.t('cwd.listening')) {
+          this.statusText = I18n.t('cwd.listen_mic') + (this.downsample48 ? I18n.t('cwd.tag_48k') : '');
         }
       }
       // 12kHz 采集 4 秒零回调 → 自动回退 48kHz + 降采样
@@ -198,12 +198,12 @@ export struct CwDecoderPage {
       cap.start().then(() => {
         this.heardChunks = 0;
         this.micStartedMs = Date.now();
-        this.statusText = '监听中 · 麦克风（48k↓12k）';
+        this.statusText = I18n.t('cwd.listen_mic_48k');
       }).catch((e: Error) => {
-        this.statusText = '麦克风启动失败: ' + e.message;
+        this.statusText = I18n.t('cwd.mic_fail') + e.message;
       });
     }).catch((e: Error) => {
-      this.statusText = '麦克风启动失败: ' + e.message;
+      this.statusText = I18n.t('cwd.mic_fail') + e.message;
     });
   }
 
@@ -228,7 +228,7 @@ export struct CwDecoderPage {
     this.downsample48 = false;
     this.heardChunks = 0;
     this.micFallbackDone = false;
-    this.statusText = '已停止';
+    this.statusText = I18n.t('cwd.stopped');
   }
 
   private copyDecoded(): void {
@@ -239,14 +239,14 @@ export struct CwDecoderPage {
       }
     }
     if (all === '') {
-      this.toast('暂无解码内容');
+      this.toast(I18n.t('cwd.nothing'));
       return;
     }
     const data = pasteboard.createData(pasteboard.MIMETYPE_TEXT_PLAIN, all);
     pasteboard.getSystemPasteboard().setData(data).then(() => {
-      this.toast('已复制到剪贴板');
+      this.toast(I18n.t('cwd.copied'));
     }).catch(() => {
-      this.toast('复制失败');
+      this.toast(I18n.t('cwd.copy_fail'));
     });
   }
 
@@ -271,13 +271,13 @@ export struct CwDecoderPage {
               .fontSize(14)
               .fontColor(Theme.color('text_secondary'))
               .layoutWeight(1)
-            Text('自动识别 ' + this.channels.length.toString() + ' 个信号')
+            Text(I18n.t('cwd.auto_pre') + this.channels.length.toString() + I18n.t('cwd.sig_suf'))
               .fontSize(12)
               .fontColor(Theme.color('accent'))
           }
           .width('100%')
 
-          Text('频率自动识别与跟踪（300~1300 Hz，最多同时解码 4 个 CW 信号），无需手动对频')
+          Text(I18n.t('cwd.freq_hint'))
             .fontSize(11)
             .fontColor(Theme.color('text_tertiary'))
             .width('100%')
@@ -291,16 +291,16 @@ export struct CwDecoderPage {
         // ===== 多频道解码 =====
         Column({ space: 8 }) {
           Row({ space: 8 }) {
-            Text('📻 多信号解码')
+            Text(I18n.t('cwd.multi_title'))
               .fontSize(14).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary'))
               .layoutWeight(1)
-            Text('复制')
+            Text(I18n.t('cwd.copy'))
               .fontSize(12).fontColor(Theme.color('accent'))
               .padding({ left: 10, right: 10, top: 4, bottom: 4 })
               .borderRadius(10)
               .border({ width: 1, color: Theme.color('accent') })
               .onClick(() => { this.copyDecoded(); })
-            Text('清空')
+            Text(I18n.t('cwd.clear'))
               .fontSize(12).fontColor(Theme.color('danger'))
               .padding({ left: 10, right: 10, top: 4, bottom: 4 })
               .borderRadius(10)
@@ -310,7 +310,7 @@ export struct CwDecoderPage {
           .width('100%')
 
           if (this.channels.length === 0) {
-            Text(this.running ? '（等待信号…自动扫描 300~1300 Hz）' : '（未开始）')
+            Text(this.running ? I18n.t('cwd.waiting') : I18n.t('cwd.not_started'))
               .fontSize(15)
               .fontColor(Theme.color('text_tertiary'))
               .width('100%')
@@ -340,7 +340,7 @@ export struct CwDecoderPage {
                       .width('100%')
                       .color(ch.keyDown ? Theme.color('success') : Theme.color('accent'))
 
-                    Text(ch.text === '' ? '（解码中…）' : ch.text)
+                    Text(ch.text === '' ? I18n.t('cwd.decoding') : ch.text)
                       .fontSize(16)
                       .fontFamily('monospace')
                       .fontColor(ch.text === '' ? Theme.color('text_tertiary')
@@ -372,12 +372,12 @@ export struct CwDecoderPage {
 
         // ===== 开始/停止 =====
         if (this.running) {
-          Button('⏹ 停止解码')
+          Button(I18n.t('cwd.stop_btn'))
             .width('100%')
             .backgroundColor(Theme.color('danger'))
             .onClick(() => { this.stopDecode(); })
         } else {
-          Button('🎙 开始解码')
+          Button(I18n.t('cwd.start_btn'))
             .width('100%')
             .backgroundColor(Theme.color('accent'))
             .onClick(() => { this.startDecode(); })
@@ -385,19 +385,19 @@ export struct CwDecoderPage {
 
         // ===== 使用说明 =====
         Column({ space: 6 }) {
-          Text('💡 使用提示')
+          Text(I18n.t('cwd.tips_title'))
             .fontSize(13).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_secondary'))
-          Text('· 将手机靠近电台扬声器，或用另一设备播放 CW 音频')
+          Text(I18n.t('cwd.tip1'))
             .fontSize(11).fontColor(Theme.color('text_disabled'))
-          Text('· 频率自动识别并跟踪（300~1300 Hz），无需手动对频')
+          Text(I18n.t('cwd.tip2'))
             .fontSize(11).fontColor(Theme.color('text_disabled'))
-          Text('· 可同时解码最多 4 个不同频率的 CW 信号，每个信号独立显示频率/速度/文本')
+          Text(I18n.t('cwd.tip3'))
             .fontSize(11).fontColor(Theme.color('text_disabled'))
-          Text('· 速度自适应（5~40 WPM），无需手动设定')
+          Text(I18n.t('cwd.tip4'))
             .fontSize(11).fontColor(Theme.color('text_disabled'))
-          Text('· 支持标准字符与 AR/KN/SK 等通信用语；无法识别的序列以 <..-> 显示')
+          Text(I18n.t('cwd.tip5'))
             .fontSize(11).fontColor(Theme.color('text_disabled'))
-          Text('· 可配合「摩斯电码训练器」页生成的音频进行练习')
+          Text(I18n.t('cwd.tip6'))
             .fontSize(11).fontColor(Theme.color('text_disabled'))
         }
         .width('100%')

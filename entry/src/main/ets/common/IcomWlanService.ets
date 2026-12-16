@@ -15,6 +15,7 @@ import { preferences } from '@kit.ArkData';
 import { common } from '@kit.AbilityKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { SecureStore } from './SecureStore';
+import { I18n } from './I18n';
 
 const CONTROL_PORT = 50001;
 const SERIAL_PORT = 50002;
@@ -152,7 +153,7 @@ class WlanStream {
       return true;
     } catch (e) {
       const err = e as BusinessError;
-      throw new Error(this.name + ' 端口绑定失败: ' + err.message);
+      throw new Error(this.name + I18n.t('icom.port_bind_fail') + err.message);
     }
   }
 
@@ -435,7 +436,7 @@ export class IcomWlanService {
     this.authId = new Uint8Array(6);
     this.a8Id = new Uint8Array(16);
     try {
-      this.notify(false, '连接控制端口…');
+      this.notify(false, I18n.t('icom.connecting_control'));
       this.control = new WlanStream('control', cfg.controlPort, cfg.host, cfg.controlPort);
       this.control.onPacket = (pkt: Uint8Array) => {
         this.handleControlPacket(pkt);
@@ -443,32 +444,32 @@ export class IcomWlanService {
       await this.control.open();
       if (!await this.control.handshake()) {
         await this.cleanupStreams();
-        this.notify(false, '电台无响应，请检查 IP 与网络');
+        this.notify(false, I18n.t('icom.no_response'));
         return false;
       }
-      this.notify(false, '登录中…');
+      this.notify(false, I18n.t('icom.logging_in'));
       if (!await this.login()) {
         await this.cleanupStreams();
         return false;
       }
-      this.notify(false, '申请音频/串口通道…');
+      this.notify(false, I18n.t('icom.requesting_channels'));
       if (!await this.requestSerialAudio()) {
         await this.cleanupStreams();
-        this.notify(false, '串口通道申请失败');
+        this.notify(false, I18n.t('icom.serial_request_fail'));
         return false;
       }
-      this.notify(false, '打开 CI-V 通道…');
+      this.notify(false, I18n.t('icom.opening_civ'));
       if (!await this.openSerial()) {
         await this.cleanupStreams();
-        this.notify(false, 'CI-V 通道打开失败');
+        this.notify(false, I18n.t('icom.civ_open_fail'));
         return false;
       }
       await this.openAudio();
-      this.notify(true, `已连接 ${cfg.model} @ ${cfg.host}`);
+      this.notify(true, I18n.t('icom.connected_prefix') + cfg.model + ' @ ' + cfg.host);
       return true;
     } catch (e) {
       await this.cleanupStreams();
-      this.notify(false, '连接失败: ' + (e as Error).message);
+      this.notify(false, I18n.t('icom.connect_fail_prefix') + (e as Error).message);
       return false;
     }
   }
@@ -503,11 +504,11 @@ export class IcomWlanService {
 
     const reply = await st.waitFor(96, [0x60, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00], 2500);
     if (reply === null) {
-      this.notify(false, '登录超时');
+      this.notify(false, I18n.t('icom.login_timeout'));
       return false;
     }
     if (reply[48] === 0xFF && reply[49] === 0xFF && reply[50] === 0xFF && reply[51] === 0xFE) {
-      this.notify(false, '用户名或密码错误');
+      this.notify(false, I18n.t('icom.auth_bad_credentials'));
       return false;
     }
     for (let i = 0; i < 6; i++) {
@@ -520,7 +521,7 @@ export class IcomWlanService {
     // 第二次 auth（magic 0x05）
     await st.sendTracked(this.buildAuth(st, 0x05));
     if (!await this.waitAuthOk(st)) {
-      this.notify(false, '鉴权失败，请重启电台后重试');
+      this.notify(false, I18n.t('icom.auth_fail'));
       return false;
     }
     return true;
@@ -779,7 +780,7 @@ export class IcomWlanService {
 
   async disconnect(): Promise<void> {
     await this.cleanupStreams();
-    this.notify(false, '已断开');
+    this.notify(false, I18n.t('icom.disconnected'));
   }
 
   private async cleanupStreams(): Promise<void> {

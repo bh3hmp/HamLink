@@ -9,6 +9,7 @@ import { common } from '@kit.AbilityKit';
 import { abilityAccessCtrl, Permissions } from '@kit.AbilityKit';
 import { photoAccessHelper } from '@kit.MediaLibraryKit';
 import { fileIo as fs } from '@kit.CoreFileKit';
+import { I18n } from '../../common/I18n';
 
 const SAMPLE_RATE = 44100;
 const FFT_SIZE = 512;
@@ -292,7 +293,7 @@ class SSTVDecoderCore {
   private spec: DecodedModeSpec | null = null;
   sessionId: number = -1;
   private manualSession: boolean = false;
-  statusText: string = '等待 SSTV 信号...';
+  statusText: string = I18n.t('sstv.waiting_signal');
   modeName: string = '--';
   progressPct: number = 0;
   imgW: number = 0;
@@ -359,7 +360,7 @@ class SSTVDecoderCore {
     this.progressPct = 0;
     this.imgW = 0;
     this.imgH = 0;
-    this.statusText = '等待 SSTV 信号...';
+    this.statusText = I18n.t('sstv.waiting_signal');
     this.lastLineScheduled = false;
     this.completedPixelJobs = 0;
     this.totalPixelJobs = 1;
@@ -617,7 +618,7 @@ class SSTVDecoderCore {
       } else {
         valid = (xorData === parityBit);
         record.code = codeStd;
-        record.modeName = `未知(VIS=${codeStd})`;
+        record.modeName = I18n.t('sstv.unknown_vis_prefix') + codeStd + ')';
       }
     }
 
@@ -642,7 +643,7 @@ class SSTVDecoderCore {
     this.sessionId++;
     this.phase = 'decoding';
     this.modeName = spec.name;
-    this.statusText = `检测到 ${spec.name}，正在解码...`;
+    this.statusText = I18n.t('sstv.detected_prefix') + spec.name + I18n.t('sstv.decoding_suffix');
     this.imgW = spec.width;
     this.imgH = spec.height;
 
@@ -704,7 +705,7 @@ class SSTVDecoderCore {
     this.sessionId++;
     this.phase = 'await_first';
     this.modeName = spec.name;
-    this.statusText = `手动模式 ${spec.name}，正在搜索同步脉冲...`;
+    this.statusText = I18n.t('sstv.manual_prefix') + spec.name + I18n.t('sstv.searching_sync_suffix');
     this.imgW = spec.width;
     this.imgH = spec.height;
 
@@ -857,7 +858,7 @@ class SSTVDecoderCore {
       this.executeJob(job);
     }
     if (this.phase === 'decoding' && this.lastLineScheduled && this.jobs.length === 0) {
-      this.finishSession('解码完成');
+      this.finishSession(I18n.t('sstv.decode_done'));
     }
   }
 
@@ -1012,11 +1013,11 @@ class SSTVDecoderCore {
     if (this.missStreak <= MISS_LIMIT) {
       this.pushSync(job.line + 1, job.startSample + msToSmp(spec.lineMs));
       if (this.missStreak === 4) {
-        this.statusText = '信号弱，正在跟踪同步...';
+        this.statusText = I18n.t('sstv.weak_signal');
       }
     } else {
       this.phase = 'await_line';
-      this.statusText = '信号丢失，正在重新搜索同步...';
+      this.statusText = I18n.t('sstv.signal_lost_resync');
       this.awaitScanPos = job.startSample + msToSmp(spec.lineMs) - msToSmp(SYNC_SEARCH_MARGIN_MS);
       this.awaitDeadline = this.manualSession ? 0 : this.totalSamples + AWAIT_TIMEOUT_MS * SAMPLE_RATE / 1000;
       this.noiseEMA = 0;
@@ -1037,7 +1038,7 @@ class SSTVDecoderCore {
 
     // 超时（自动模式）
     if (this.awaitDeadline > 0 && this.totalSamples > this.awaitDeadline) {
-      this.finishSession('信号丢失，解码中止');
+      this.finishSession(I18n.t('sstv.signal_lost_aborted'));
       return;
     }
 
@@ -1083,7 +1084,7 @@ class SSTVDecoderCore {
     }
     this.phase = 'decoding';
     this.missStreak = 0;
-    this.statusText = `已重新锁定同步（行 ${lineIdx}），继续解码...`;
+    this.statusText = I18n.t('sstv.relocked_prefix') + lineIdx + I18n.t('sstv.relocked_suffix');
     this.scheduleChannelsForSync(lineIdx, syncStart, syncStart + msToSmp(spec.syncMs));
     this.notify(true);
   }
@@ -1336,14 +1337,14 @@ export struct sstv_decoder {
 
   @Consume('index') index: NavPathStack;
   @State isListening: boolean = false;
-  @State statusMsg: string = '点击开始，等待 SSTV 信号';
+  @State statusMsg: string = I18n.t('sstv.tap_to_start');
   @State modeName: string = '--';
   @State progressPct: number = 0;
   @State visResults: VISRecord[] = [];
   @State previewImage: image.PixelMap | undefined = undefined;
   @State selectedChannel: number = 0;
   @State isDecoding: boolean = false;
-  @State channelLabel0: string = '合成';
+  @State channelLabel0: string = I18n.t('sstv.channel_composite');
   @State channelLabel1: string = 'R';
   @State channelLabel2: string = 'G';
   @State channelLabel3: string = 'B';
@@ -1414,7 +1415,7 @@ export struct sstv_decoder {
   private async startListening(): Promise<void> {
     const hasPermission = await this.requestMicPermission();
     if (!hasPermission) {
-      this.toastSafe('需要麦克风权限');
+      this.toastSafe(I18n.t('sstv.need_mic_permission'));
       return;
     }
 
@@ -1454,11 +1455,11 @@ export struct sstv_decoder {
 
       await this.audioCapturer.start();
       this.isListening = true;
-      this.statusMsg = '正在监听 SSTV 信号...';
+      this.statusMsg = I18n.t('sstv.listening');
     } catch (e) {
       const errorMsg = e instanceof Error ? e.message : String(e);
       console.error('[SSTVDecoder] 启动失败: ' + errorMsg);
-      this.toastSafe('启动失败: ' + errorMsg);
+      this.toastSafe(I18n.t('sstv.start_failed_prefix') + errorMsg);
     }
   }
 
@@ -1477,7 +1478,7 @@ export struct sstv_decoder {
     this.core.onUpdate = null;
     this.isListening = false;
     this.isDecoding = false;
-    this.statusMsg = '已停止';
+    this.statusMsg = I18n.t('sstv.stopped');
   }
 
   aboutToDisappear(): void {
@@ -1510,19 +1511,19 @@ export struct sstv_decoder {
   private updateChannelLabels(): void {
     const spec = this.core.currentSpec();
     if (spec === null) {
-      this.channelLabel0 = '合成';
+      this.channelLabel0 = I18n.t('sstv.channel_composite');
       this.channelLabel1 = 'R';
       this.channelLabel2 = 'G';
       this.channelLabel3 = 'B';
       return;
     }
     if (spec.colorMode === COLOR_YUV) {
-      this.channelLabel0 = '合成';
+      this.channelLabel0 = I18n.t('sstv.channel_composite');
       this.channelLabel1 = 'Y';
       this.channelLabel2 = 'R-Y';
       this.channelLabel3 = 'B-Y';
     } else {
-      this.channelLabel0 = '合成';
+      this.channelLabel0 = I18n.t('sstv.channel_composite');
       this.channelLabel1 = 'R';
       this.channelLabel2 = 'G';
       this.channelLabel3 = 'B';
@@ -1569,10 +1570,10 @@ export struct sstv_decoder {
       const file = await fs.open(uri, fs.OpenMode.READ_WRITE | fs.OpenMode.CREATE);
       await fs.write(file.fd, data);
       await fs.close(file.fd);
-      this.toastSafe('已保存至相册');
+      this.toastSafe(I18n.t('sstv.saved_to_gallery'));
     } catch (e) {
       const errorMsg = e instanceof Error ? e.message : String(e);
-      this.toastSafe('保存失败: ' + errorMsg);
+      this.toastSafe(I18n.t('sstv.save_failed_prefix') + errorMsg);
     } finally {
       if (packer !== null) {
         try {
@@ -1615,7 +1616,7 @@ export struct sstv_decoder {
   private startManualDecode(): void {
     if (!this.isListening) {
       try {
-        this.promptAction.showToast({ message: '请先开始采集' });
+        this.promptAction.showToast({ message: I18n.t('sstv.start_capture_first') });
       } catch (_e) {
         // 提示失败不影响解码状态
       }
@@ -1623,7 +1624,7 @@ export struct sstv_decoder {
     }
     if (this.manualSpec === null) {
       try {
-        this.promptAction.showToast({ message: '请先选择模式' });
+        this.promptAction.showToast({ message: I18n.t('sstv.select_mode_first') });
       } catch (_e) {
         // 提示失败不影响解码状态
       }
@@ -1631,7 +1632,7 @@ export struct sstv_decoder {
     }
     if (this.core.phase === 'decoding' || this.core.phase === 'await_line' || this.core.phase === 'await_first') {
       try {
-        this.promptAction.showToast({ message: '正在解码中' });
+        this.promptAction.showToast({ message: I18n.t('sstv.decoding_in_progress') });
       } catch (_e) {
         // 提示失败不影响解码状态
       }
@@ -1640,7 +1641,7 @@ export struct sstv_decoder {
     const ok = this.core.startManualDecode(this.manualSpec);
     if (!ok) {
       try {
-        this.promptAction.showToast({ message: '正在解码中' });
+        this.promptAction.showToast({ message: I18n.t('sstv.decoding_in_progress') });
       } catch (_e) {
         // 提示失败不影响解码状态
       }
@@ -1657,7 +1658,7 @@ export struct sstv_decoder {
       Scroll() {
         Column({ space: 12 }) {
           // 页面标题
-          Text('SSTV 图像解码器')
+          Text(I18n.t('sstv.page_title'))
             .fontSize(24)
             .fontWeight(FontWeight.Bold)
             .fontColor($r('sys.color.font_primary'))
@@ -1666,7 +1667,7 @@ export struct sstv_decoder {
           // 状态卡
           Column({ space: 6 }) {
             Row({ space: 8 }) {
-              Text('模式')
+              Text(I18n.t('radio.mode'))
                 .fontSize(12)
                 .fontColor($r('sys.color.font_secondary'))
                 .width(44)
@@ -1697,7 +1698,7 @@ export struct sstv_decoder {
 
           // 解码图像预览
           Column({ space: 8 }) {
-            Text('解码图像')
+            Text(I18n.t('sstv.decoded_image'))
               .fontSize(16)
               .fontWeight(FontWeight.Medium)
               .fontColor($r('sys.color.font_primary'))
@@ -1719,14 +1720,14 @@ export struct sstv_decoder {
                     if (result === SaveButtonOnClickResult.SUCCESS) {
                       await this.savePreview();
                     } else {
-                      this.toastSafe('未获得保存授权');
+                      this.toastSafe(I18n.t('sstv.no_save_auth'));
                     }
                   })
               }
               .width('100%')
             } else {
               Column() {
-                Text('等待解码...')
+                Text(I18n.t('sstv.waiting_decode'))
                   .fontSize(14)
                   .fontColor($r('sys.color.font_tertiary'))
               }
@@ -1783,14 +1784,14 @@ export struct sstv_decoder {
 
           // VIS 解码结果
           Column({ space: 4 }) {
-            Text('VIS 解码结果')
+            Text(I18n.t('sstv.vis_results'))
               .fontSize(16)
               .fontWeight(FontWeight.Bold)
               .fontColor($r('sys.color.font_primary'))
               .width('100%')
 
             if (this.visResults.length === 0) {
-              Text('等待 SSTV 信号...')
+              Text(I18n.t('sstv.waiting_signal'))
                 .fontSize(13)
                 .fontColor($r('sys.color.font_tertiary'))
                 .width('100%')
@@ -1835,7 +1836,7 @@ export struct sstv_decoder {
           // 手动模式
           Row({ space: 12 }) {
             Column({ space: 4 }) {
-              Text('手动模式')
+              Text(I18n.t('sstv.manual_mode'))
                 .fontSize(11)
                 .fontColor($r('sys.color.font_tertiary'))
               Text(this.manualModeName)
@@ -1846,7 +1847,7 @@ export struct sstv_decoder {
             .alignItems(HorizontalAlign.Start)
             .layoutWeight(1)
 
-            Button('选择模式')
+            Button(I18n.t('sstv.select_mode'))
               .height(40)
               .fontSize(13)
               .backgroundColor($r('sys.color.comp_background_secondary'))
@@ -1856,7 +1857,7 @@ export struct sstv_decoder {
                 this.showManualModePicker();
               })
 
-            Button('手动锁定')
+            Button(I18n.t('sstv.manual_lock'))
               .height(40)
               .fontSize(13)
               .backgroundColor('#FF9800')
@@ -1872,7 +1873,7 @@ export struct sstv_decoder {
           .borderRadius(12)
 
           // 开始/停止按钮
-          Button(this.isListening ? '停止解码' : '开始解码')
+          Button(this.isListening ? I18n.t('sstv.stop_decode') : I18n.t('sstv.start_decode'))
             .width('80%')
             .height(48)
             .fontSize(16)
@@ -1888,7 +1889,7 @@ export struct sstv_decoder {
             })
 
           // 说明文字
-          Text('说明：开始后自动监听并识别 SSTV 信号（VIS 码自动匹配模式）；信号微弱或模式识别失败时，可先用频谱分析器确认模式，再通过手动模式锁定解码。')
+          Text(I18n.t('sstv.help_text'))
             .fontSize(12)
             .fontColor($r('sys.color.font_tertiary'))
             .width('90%')
@@ -1903,7 +1904,7 @@ export struct sstv_decoder {
       .scrollBar(BarState.Auto)
       .edgeEffect(EdgeEffect.Spring)
     }
-    .title('SSTV 解码')
+    .title(I18n.t('feat.sstvdecode'))
     .onBackPressed(() => {
       this.index.pop();
       return true;

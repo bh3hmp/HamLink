@@ -37,7 +37,7 @@ export struct BandPlanPage {
         // 标题
         Row() {
           Blank()
-          Text('Band Plan')
+          Text(I18n.t('title.bandplan'))
             .fontSize(12)
             .fontColor(Theme.color('text_secondary'))
             .margin({ left: 8 })
@@ -47,7 +47,7 @@ export struct BandPlanPage {
 
         // 频率查询
         Row() {
-          TextInput({ text: this.queryFreq, placeholder: '输入频率 MHz 如 14.074' })
+          TextInput({ text: this.queryFreq, placeholder: I18n.t('bandplan.freq_ph') })
             .type(InputType.NUMBER_DECIMAL)
             .layoutWeight(1)
             .fontSize(14)
@@ -57,7 +57,7 @@ export struct BandPlanPage {
             .onChange((v: string) => {
               this.queryFreq = v;
             })
-          Button('查询')
+          Button(I18n.t('call.search'))
             .fontSize(14)
             .backgroundColor(Theme.color('success_strong'))
             .fontColor('#ffffff')
@@ -80,7 +80,7 @@ export struct BandPlanPage {
         Scroll() {
           Row() {
             ForEach(this.categories, (cat: string, idx: number) => {
-              Text(cat)
+              Text(idx === 0 ? I18n.t('bandplan.all') : cat)
                 .fontSize(13)
                 .fontColor(this.selectedCategory === idx ? '#ffffff' : Theme.color('text_secondary'))
                 .backgroundColor(this.selectedCategory === idx ? Theme.color('success_strong') : Theme.color('fill_bg'))
@@ -144,7 +144,7 @@ export struct BandPlanPage {
           .padding({ top: 2, bottom: 2, left: 8, right: 8 })
           .borderRadius(4)
 
-        Text(this.expandedBand === idx ? '收起' : '展开')
+        Text(this.expandedBand === idx ? I18n.t('set.collapse') : I18n.t('set.expand'))
           .fontSize(12)
           .fontColor(Theme.color('accent_light'))
           .margin({ left: 12 })
@@ -196,7 +196,7 @@ export struct BandPlanPage {
             .fontSize(12)
             .fontColor(Theme.color('text_primary'))
             .fontFamily('monospace')
-          Text(seg.label)
+          Text(BandPlanService.labelText(seg.label))
             .fontSize(11)
             .fontColor(Theme.color('text_secondary'))
             .margin({ top: 2 })
@@ -230,7 +230,7 @@ export struct BandPlanPage {
 
       // 区域
       if (seg.region !== 'all') {
-        Text('限: ' + BandPlanService.regionLabel(seg.region))
+        Text(I18n.t('bandplan.region_prefix') + BandPlanService.regionLabel(seg.region))
           .fontSize(10)
           .fontColor(Theme.color('danger'))
           .width('100%')
@@ -248,24 +248,24 @@ export struct BandPlanPage {
   private doQuery(): void {
     const freq = parseFloat(this.queryFreq);
     if (isNaN(freq) || freq <= 0) {
-      this.queryResult = '请输入有效频率';
+      this.queryResult = I18n.t('bandplan.err_invalid_freq');
       this.queryColor = Theme.color('danger');
       return;
     }
     const result = BandPlanService.findSegment(freq);
     if (!result) {
-      this.queryResult = freq.toFixed(3) + ' MHz 不在任何业余频段内';
+      this.queryResult = freq.toFixed(3) + ' MHz ' + I18n.t('bandplan.not_in_band');
       this.queryColor = Theme.color('danger');
       return;
     }
     if (!result.inBand) {
-      this.queryResult = freq.toFixed(3) + ' MHz 在 ' + result.band + ' 频段内，但不在标准子段';
+      this.queryResult = freq.toFixed(3) + I18n.t('bandplan.in_band_prefix') + result.band + I18n.t('bandplan.in_band_suffix');
       this.queryColor = Theme.color('warning');
       return;
     }
     const seg = result.segment;
     this.queryResult = freq.toFixed(3) + ' MHz → ' + result.band + ' / ' + BandPlanService.modeLabel(seg.mode) +
-      ' / ' + seg.label + ' / 限功率 ' + BandPlanService.powerLabel(seg.maxPower);
+      ' / ' + BandPlanService.labelText(seg.label) + ' / ' + I18n.t('bandplan.power_limit') + ' ' + BandPlanService.powerLabel(seg.maxPower);
     this.queryColor = BandPlanService.modeColor(seg.mode);
   }
 }

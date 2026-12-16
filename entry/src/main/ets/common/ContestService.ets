@@ -6,6 +6,7 @@
 import { relationalStore } from '@kit.ArkData';
 import { common } from '@kit.AbilityKit';
 import { DbService } from './DbService';
+import { I18n } from './I18n';
 import { lookupDxcc } from './DxccDatabase';
 
 /** 竞赛类型 */
@@ -123,9 +124,9 @@ const RULE_CQWW: ContestRule = {
   modes: ['CW', 'SSB'],
   maxPower: 0,
   exchangeMode: 'zone',
-  sentLabel: 'CQ 分区',
-  recvLabel: '对方分区',
-  exchangeHint: '交换：RST + CQ 分区（本台默认 24 区，可修改）',
+  sentLabel: 'contest.cqww.sent',
+  recvLabel: 'contest.cqww.recv',
+  exchangeHint: 'contest.cqww.hint',
   needLocation: false,
   needAddress: false
 };
@@ -139,9 +140,9 @@ const RULE_CQWPX: ContestRule = {
   modes: ['CW', 'SSB'],
   maxPower: 0,
   exchangeMode: 'serial',
-  sentLabel: '序号（自动）',
-  recvLabel: '对方序号',
-  exchangeHint: '交换：RST + 序号（从 001 起自动递增）',
+  sentLabel: 'contest.cqwpx.sent',
+  recvLabel: 'contest.cqwpx.recv',
+  exchangeHint: 'contest.cqwpx.hint',
   needLocation: false,
   needAddress: false
 };
@@ -155,9 +156,9 @@ const RULE_CQVHF: ContestRule = {
   modes: ['SSB', 'CW', 'FM', 'FT8'],
   maxPower: 0,
   exchangeMode: 'grid',
-  sentLabel: '网格（4 位）',
-  recvLabel: '对方网格',
-  exchangeHint: 'CQ VHF：交换呼号 + Maidenhead 网格（4 位，如 PM01），不需信号报告；6m 1 分 / 2m 2 分',
+  sentLabel: 'contest.cqvhf.sent',
+  recvLabel: 'contest.cqvhf.recv',
+  exchangeHint: 'contest.cqvhf.hint',
   needLocation: true,
   needAddress: false
 };
@@ -171,9 +172,9 @@ const RULE_IARU: ContestRule = {
   modes: ['CW', 'SSB'],
   maxPower: 0,
   exchangeMode: 'ituzone',
-  sentLabel: 'ITU 分区',
-  recvLabel: '对方 ITU 分区',
-  exchangeHint: 'IARU HF：RST + ITU 分区（本台 44 区）',
+  sentLabel: 'contest.iaru.sent',
+  recvLabel: 'contest.iaru.recv',
+  exchangeHint: 'contest.iaru.hint',
   needLocation: true,
   needAddress: false
 };
@@ -187,9 +188,9 @@ const RULE_ARRL10: ContestRule = {
   modes: ['CW', 'SSB'],
   maxPower: 0,
   exchangeMode: 'statePower',
-  sentLabel: '功率 W（DX 台）',
-  recvLabel: '州/省（W/VE）',
-  exchangeHint: 'ARRL 10m：美加发 RST+州/省；DX 台发 RST+功率（本台为 DX）',
+  sentLabel: 'contest.arrl10.sent',
+  recvLabel: 'contest.arrl10.recv',
+  exchangeHint: 'contest.arrl10.hint',
   needLocation: true,
   needAddress: true
 };
@@ -203,9 +204,9 @@ const RULE_ARRLVHF: ContestRule = {
   modes: ['SSB', 'CW', 'FM', 'FT8'],
   maxPower: 0,
   exchangeMode: 'grid',
-  sentLabel: '网格（4 位）',
-  recvLabel: '对方网格',
-  exchangeHint: 'ARRL VHF：RST + Maidenhead 网格（4 位）',
+  sentLabel: 'contest.arrlvhf.sent',
+  recvLabel: 'contest.arrlvhf.recv',
+  exchangeHint: 'contest.arrlvhf.hint',
   needLocation: true,
   needAddress: false
 };const RULE_ARRLDX: ContestRule = {
@@ -218,9 +219,9 @@ const RULE_ARRLVHF: ContestRule = {
   modes: ['CW', 'SSB'],
   maxPower: 0,
   exchangeMode: 'statePower',
-  sentLabel: '功率 W（DX 台）',
-  recvLabel: '州/省（W/VE）',
-  exchangeHint: '美加发 RST+州/省；DX 台发 RST+功率（本台为 DX，发送功率）',
+  sentLabel: 'contest.arrldx.sent',
+  recvLabel: 'contest.arrldx.recv',
+  exchangeHint: 'contest.arrldx.hint',
   needLocation: true,
   needAddress: true
 };
@@ -234,9 +235,9 @@ const RULE_WAEDC: ContestRule = {
   modes: ['CW', 'SSB', 'RTTY'],
   maxPower: 0,
   exchangeMode: 'serial',
-  sentLabel: '序号（自动）',
-  recvLabel: '对方序号',
-  exchangeHint: '交换：RST + 序号（001 起）；提交日志需邮寄地址',
+  sentLabel: 'contest.waedc.sent',
+  recvLabel: 'contest.waedc.recv',
+  exchangeHint: 'contest.waedc.hint',
   needLocation: false,
   needAddress: true
 };
@@ -250,9 +251,9 @@ const RULE_FIELDDAY: ContestRule = {
   modes: ['CW', 'SSB', 'FM', 'DIGI'],
   maxPower: 100,
   exchangeMode: 'fdSection',
-  sentLabel: '发射类别 + 分区',
-  recvLabel: '对方类别 + 分区',
-  exchangeHint: '交换：发射类别 + ARRL/RAC 分区（境外填 DX），如 3A DX',
+  sentLabel: 'contest.fieldday.sent',
+  recvLabel: 'contest.fieldday.recv',
+  exchangeHint: 'contest.fieldday.hint',
   needLocation: true,
   needAddress: true
 };
@@ -266,9 +267,9 @@ const RULE_ARRLSS: ContestRule = {
   modes: ['CW', 'SSB'],
   maxPower: 0,
   exchangeMode: 'ssExchange',
-  sentLabel: '序号 优先级 首次年 分区',
-  recvLabel: '对方完整交换',
-  exchangeHint: '交换：序号 + 优先级(A/B/M/Q/S/U) + 首次发照年份 + 分区，如 001 A 24 DX',
+  sentLabel: 'contest.arrlss.sent',
+  recvLabel: 'contest.arrlss.recv',
+  exchangeHint: 'contest.arrlss.hint',
   needLocation: true,
   needAddress: true
 };
@@ -282,9 +283,9 @@ const RULE_CUSTOM: ContestRule = {
   modes: ['CW', 'SSB', 'FT8', 'FM', 'DIGI'],
   maxPower: 0,
   exchangeMode: 'free',
-  sentLabel: '交换（发）',
-  recvLabel: '交换（收）',
-  exchangeHint: '自定义交换码（如序号/分区/报告）',
+  sentLabel: 'contest.custom.sent',
+  recvLabel: 'contest.custom.recv',
+  exchangeHint: 'contest.custom.hint',
   needLocation: false,
   needAddress: false
 };
@@ -475,7 +476,7 @@ export class ContestService {
   /** 竞赛类型显示名 */
   static contestDisplayName(type: string): string {
     const r = ContestService.getRule(type as ContestType);
-    return r.name;
+    return r.type === 'custom' ? I18n.t('contest.custom_rule') : r.name;
   }
 
   static async loadQsos(ctx: common.UIAbilityContext, contestType: string): Promise<ContestQso[]> {

@@ -6,6 +6,7 @@ import audio from '@ohos.multimedia.audio';
 import { PromptAction } from '@kit.ArkUI';
 import { common } from '@kit.AbilityKit';
 import { abilityAccessCtrl, Permissions } from '@kit.AbilityKit';
+import { I18n } from '../../common/I18n';
 
 const SAMPLE_RATE = 44100;
 const FFT_SIZE = 512;    // 频率分辨率 ≈ 86Hz（够区分1100/1200/1300Hz）
@@ -39,7 +40,6 @@ const SAMPLES_PER_BIT = VIS_BIT_DURATION_MS * SAMPLE_RATE / 1000; // 30ms × 441
 const SAMPLE_BUFFER_SIZE = 16384;
 
 // 频谱刷新频率选项（毫秒）
-const REFRESH_LABELS: string[] = ['5 帧/秒', '10 帧/秒', '20 帧/秒'];
 const REFRESH_MS: number[] = [200, 100, 50];
 
 // ==================== FFT 实现 ====================
@@ -198,7 +198,7 @@ class VISModeTable {
     for (const entry of VISModeTable.entries) {
       if (entry.code === masked) return entry.name;
     }
-    return `未知(VIS=${masked})`;
+    return I18n.t('spectrum.unknown_vis_prefix') + masked + ')';
   }
 }
 
@@ -638,7 +638,7 @@ export struct spectrum_analyzer {
 
   @Consume('index') index: NavPathStack;
   @State isListening: boolean = false;
-  @State statusMessage: string = '点击开始采集频谱';
+  @State statusMessage: string = I18n.t('spectrum.tap_to_start');
   @State peakFreq: number = 0;
   @State peakPower: number = -100;
   @State sampleCount: number = 0;
@@ -662,6 +662,10 @@ export struct spectrum_analyzer {
   private samplesAcc: number = 0;
   private fftAcc: number = 0;
 
+  private refreshLabels(): string[] {
+    return [I18n.t('spectrum.fps5'), I18n.t('spectrum.fps10'), I18n.t('spectrum.fps20')];
+  }
+
   // ==================== 权限 ====================
 
   private async requestMicPermission(): Promise<boolean> {
@@ -681,7 +685,7 @@ export struct spectrum_analyzer {
     const hasPermission = await this.requestMicPermission();
     if (!hasPermission) {
       try {
-        this.promptAction.showToast({ message: '需要麦克风权限' });
+        this.promptAction.showToast({ message: I18n.t('spectrum.need_mic_permission') });
       } catch (_e) {
         // 提示失败仍阻止启动
       }
@@ -739,13 +743,13 @@ export struct spectrum_analyzer {
 
       await this.audioCapturer.start();
       this.isListening = true;
-      this.statusMessage = '正在采集频谱...';
+      this.statusMessage = I18n.t('spectrum.capturing');
 
     } catch (e) {
       const errorMsg = e instanceof Error ? e.message : String(e);
       console.error('[SpectrumAnalyzer] 启动失败:', errorMsg);
       try {
-        this.promptAction.showToast({ message: `启动失败: ${errorMsg}` });
+        this.promptAction.showToast({ message: I18n.t('spectrum.start_failed_prefix') + errorMsg });
       } catch (_e) {
         // 提示失败不影响采集状态
       }
@@ -765,7 +769,7 @@ export struct spectrum_analyzer {
       console.error('[SpectrumAnalyzer] 停止失败:', errorMsg);
     }
     this.isListening = false;
-    this.statusMessage = '已停止';
+    this.statusMessage = I18n.t('spectrum.stopped');
   }
 
   // ==================== 频谱绘制 ====================
@@ -897,7 +901,7 @@ export struct spectrum_analyzer {
     ctx.fillStyle = '#888888';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
-    ctx.fillText('频谱 (dB)', 8, 4);
+    ctx.fillText(I18n.t('spectrum.chart_label'), 8, 4);
 
     // dB 轴标签
     ctx.font = '10px sans-serif';
@@ -934,7 +938,7 @@ export struct spectrum_analyzer {
             // 峰值频率大字
         Row() {
           Column() {
-            Text('峰值频率')
+            Text(I18n.t('spectrum.peak_freq'))
               .fontSize(11)
               .fontColor($r('sys.color.font_tertiary'))
             Text(`${this.peakFreq.toFixed(1)} Hz`)
@@ -946,7 +950,7 @@ export struct spectrum_analyzer {
           .layoutWeight(1)
 
           Column() {
-            Text('功率')
+            Text(I18n.t('spectrum.power'))
               .fontSize(11)
               .fontColor($r('sys.color.font_tertiary'))
             Text(`${this.peakPower.toFixed(1)} dB`)
@@ -958,7 +962,7 @@ export struct spectrum_analyzer {
           .layoutWeight(1)
 
           Column() {
-            Text('FFT 帧数')
+            Text(I18n.t('spectrum.fft_frames'))
               .fontSize(11)
               .fontColor($r('sys.color.font_tertiary'))
             Text(`${this.fftCount}`)
@@ -988,7 +992,7 @@ export struct spectrum_analyzer {
 
         // ===== VIS 解码结果（最重要，放在最醒目位置）=====
         Column({ space: 4 }) {
-          Text('VIS 解码结果')
+          Text(I18n.t('spectrum.vis_results'))
             .fontSize(16)
             .fontWeight(FontWeight.Bold)
             .fontColor($r('sys.color.font_primary'))
@@ -996,7 +1000,7 @@ export struct spectrum_analyzer {
             .padding({ left: 16 })
 
           if (this.visResults.length === 0) {
-            Text('等待 SSTV 信号...')
+            Text(I18n.t('spectrum.waiting_signal'))
               .fontSize(13)
               .fontColor($r('sys.color.font_tertiary'))
               .width('100%')
@@ -1047,7 +1051,7 @@ export struct spectrum_analyzer {
 
         // 识别到的频率峰值
         Column({ space: 4 }) {
-          Text('频率峰值')
+          Text(I18n.t('spectrum.freq_peaks'))
             .fontSize(14)
             .fontWeight(FontWeight.Bold)
             .fontColor($r('sys.color.font_primary'))
@@ -1055,7 +1059,7 @@ export struct spectrum_analyzer {
             .padding({ left: 16 })
 
           if (this.detectedPeaks.length === 0) {
-            Text('暂未检测到显著频率峰值')
+            Text(I18n.t('spectrum.no_peaks'))
               .fontSize(12)
               .fontColor($r('sys.color.font_tertiary'))
               .width('100%')
@@ -1108,7 +1112,7 @@ export struct spectrum_analyzer {
         // ===== 固定底部控制栏（不随内容滚动） =====
         Column({ space: 6 }) {
           Row({ space: 12 }) {
-            Button(this.isListening ? '停止' : '开始采集')
+            Button(this.isListening ? I18n.t('spectrum.stop') : I18n.t('spectrum.start_capture'))
               .width('55%')
               .height(44)
               .fontSize(16)
@@ -1123,14 +1127,14 @@ export struct spectrum_analyzer {
               })
 
             Row({ space: 6 }) {
-              Text('刷新')
+              Text(I18n.t('common.refresh'))
                 .fontSize(12)
                 .fontColor($r('sys.color.font_secondary'))
-              Select(REFRESH_LABELS.map((l: string): SelectOption => {
+              Select(this.refreshLabels().map((l: string): SelectOption => {
                 return { value: l };
               }))
                 .selected(this.refreshIdx)
-                .value(REFRESH_LABELS[this.refreshIdx])
+                .value(this.refreshLabels()[this.refreshIdx])
                 .height(32)
                 .onSelect((idx: number) => {
                   this.refreshIdx = idx;
@@ -1142,7 +1146,7 @@ export struct spectrum_analyzer {
           }
           .width('100%')
 
-          Text(`FFT: ${FFT_SIZE} (${(SAMPLE_RATE / FFT_SIZE).toFixed(1)}Hz) | 步进: ${HOP_SIZE} (${(HOP_SIZE * 1000 / SAMPLE_RATE).toFixed(1)}ms) | 范围: ${MIN_FREQ}-${MAX_FREQ}Hz | 样本: ${this.sampleCount}`)
+          Text('FFT: ' + FFT_SIZE + ' (' + (SAMPLE_RATE / FFT_SIZE).toFixed(1) + 'Hz)' + I18n.t('spectrum.stats_step') + HOP_SIZE + ' (' + (HOP_SIZE * 1000 / SAMPLE_RATE).toFixed(1) + 'ms)' + I18n.t('spectrum.stats_range') + MIN_FREQ + '-' + MAX_FREQ + 'Hz' + I18n.t('spectrum.stats_samples') + this.sampleCount)
             .fontSize(10)
             .fontColor($r('sys.color.font_secondary'))
             .width('100%')
@@ -1157,7 +1161,7 @@ export struct spectrum_analyzer {
       .height('100%')
       .backgroundColor($r('sys.color.background_primary'))
     }
-    .title('SSTV 频谱分析器')
+    .title(I18n.t('spectrum.page_title'))
     .onBackPressed(() => {
       this.index.pop();
       return true;

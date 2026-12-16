@@ -10,6 +10,7 @@ import { preferences } from '@kit.ArkData';
 import { common } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { InAppReminder, InAppReminderRecord } from './InAppReminder';
+import { I18n } from './I18n';
 
 /** 提前提醒分钟数 */
 const LEAD_MINUTES = 30;
@@ -66,9 +67,11 @@ export class ContestReminderService {
     if (!notifEnabled) {
       return 2;
     }
-    const title = '🏁 ' + contestName + ' 即将开始';
-    const content = '约 ' + LEAD_MINUTES.toString() + ' 分钟后开始（按 ' + startDate
-      + ' 00:00 UTC 估算）· 持续 ' + durationHours.toString() + ' 小时';
+    const title = '🏁 ' + contestName + I18n.t('notify.contest.title_suffix');
+    const content = I18n.t('notify.contest.content_p1') + LEAD_MINUTES.toString()
+      + I18n.t('notify.contest.content_p2') + startDate
+      + I18n.t('notify.contest.content_p3') + durationHours.toString()
+      + I18n.t('notify.contest.content_p4');
     const d = new Date(fireAt);
     const dateTime: reminderAgentManager.LocalDateTime = {
       year: d.getFullYear(),

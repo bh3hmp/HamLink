@@ -50,7 +50,7 @@ export struct RadioPage {
 
   @State connected: boolean = false;
   @State connecting: boolean = false;
-  @State statusMsg: string = '未连接';
+  @State statusMsg: string = I18n.t('radio.status_disconnected');
   @State freqMHz: string = '14.074';
   @State modeIndex: number = 1;
   @State pttOn: boolean = false;
@@ -168,30 +168,30 @@ export struct RadioPage {
     const radio: RadioConfig = { model: cfg.model, civAddress: cfg.civAddress };
     this.mgr.setRadioConfig(radio);
     await RadioManager.saveConfig(this.context(), cfg);
-    this.toast('配置已保存');
+    this.toast(I18n.t('radio.config_saved'));
   }
 
   private async doConnect(): Promise<void> {
     if (this.host.trim() === '') {
-      this.toast('请输入电台 IP 地址');
+      this.toast(I18n.t('radio.host_required'));
       return;
     }
     if (this.username.trim() === '') {
-      this.toast('请输入 Network User ID');
+      this.toast(I18n.t('radio.userid_required'));
       return;
     }
     this.connecting = true;
-    this.statusMsg = '连接中…';
+    this.statusMsg = I18n.t('radio.connecting');
     await this.saveConfigs();
     const ok = await this.mgr.connect(this.buildConfig());
     this.connected = ok;
     this.connecting = false;
     if (ok) {
-      this.statusMsg = '已连接';
+      this.statusMsg = I18n.t('radio.connected');
       this.syncFromRadio();
       this.startUiTimer();
     } else {
-      this.statusMsg = '连接失败';
+      this.statusMsg = I18n.t('radio.connect_fail');
     }
   }
 
@@ -199,7 +199,7 @@ export struct RadioPage {
     await this.mgr.disconnect();
     this.connected = false;
     this.pttOn = false;
-    this.statusMsg = '已断开';
+    this.statusMsg = I18n.t('radio.disconnected');
   }
 
   private syncFromRadio(): void {
@@ -222,28 +222,28 @@ export struct RadioPage {
     await this.mgr.readMode();
     await this.mgr.readSMeter();
     this.syncFromRadio();
-    this.toast('已刷新电台状态');
+    this.toast(I18n.t('radio.refreshed'));
   }
 
   private async applyFreq(freqMHz: number): Promise<void> {
     const freqHz = Math.round(freqMHz * 1000000);
     if (freqHz <= 0) {
-      this.toast('频率无效');
+      this.toast(I18n.t('radio.freq_invalid'));
       return;
     }
     const ok = await this.mgr.setFrequency(freqHz);
     if (ok) {
       this.freqMHz = freqMHz.toFixed(6);
-      this.toast(`已设频率 ${freqMHz.toFixed(3)} MHz`);
+      this.toast(I18n.t('radio.freq_set_prefix') + freqMHz.toFixed(3) + ' MHz');
     } else {
-      this.toast('设置失败，请检查连接');
+      this.toast(I18n.t('radio.set_fail_check'));
     }
   }
 
   private async applyManualFreq(): Promise<void> {
     const v = parseFloat(this.freqMHz);
     if (isNaN(v)) {
-      this.toast('频率无效');
+      this.toast(I18n.t('radio.freq_invalid'));
       return;
     }
     await this.applyFreq(v);
@@ -252,7 +252,7 @@ export struct RadioPage {
   private async applyMode(): Promise<void> {
     const mode = MODES[this.modeIndex];
     const ok = await this.mgr.setMode(mode);
-    this.toast(ok ? `模式已设为 ${mode}` : '设置失败');
+    this.toast(ok ? I18n.t('radio.mode_set_prefix') + mode : I18n.t('radio.set_fail'));
   }
 
   private async togglePtt(): Promise<void> {
@@ -270,9 +270,9 @@ export struct RadioPage {
     const ok = await this.mgr.setDataMode(next);
     if (ok) {
       this.dataMode = next;
-      this.toast(next ? '数据模式已开启' : '数据模式已关闭');
+      this.toast(next ? I18n.t('radio.data_mode_on') : I18n.t('radio.data_mode_off'));
     } else {
-      this.toast('设置失败');
+      this.toast(I18n.t('radio.set_fail'));
     }
   }
 
@@ -289,9 +289,9 @@ export struct RadioPage {
       if (modeIdx >= 0) {
         await this.mgr.setMode(MODES[modeIdx]);
       }
-      this.toast('已切换到 ' + ch.name);
+      this.toast(I18n.t('radio.switched_prefix') + ch.name);
     } else {
-      this.toast('频道已加载（连接电台后可发送）');
+      this.toast(I18n.t('radio.channel_loaded'));
     }
   }
 
@@ -315,11 +315,11 @@ export struct RadioPage {
   private async saveChannel(): Promise<void> {
     const freq = parseFloat(this.editFreq);
     if (isNaN(freq) || freq <= 0) {
-      this.toast('频率无效');
+      this.toast(I18n.t('radio.freq_invalid'));
       return;
     }
     if (this.editName === '') {
-      this.toast('请输入频道名称');
+      this.toast(I18n.t('radio.channel_name_required'));
       return;
     }
     const groups = MemoryChannelService.getGroups(this.channels);
@@ -336,13 +336,13 @@ export struct RadioPage {
     }
     this.updateFiltered();
     this.showChannelEditor = false;
-    this.toast(this.editingId > 0 ? '频道已更新' : '频道已添加');
+    this.toast(this.editingId > 0 ? I18n.t('radio.channel_updated') : I18n.t('radio.channel_added'));
   }
 
   private async deleteChannel(id: number): Promise<void> {
     this.channels = await MemoryChannelService.remove(this.context(), id);
     this.updateFiltered();
-    this.toast('频道已删除');
+    this.toast(I18n.t('radio.channel_deleted'));
   }
 
   private statusColor(): ResourceColor {
@@ -374,7 +374,7 @@ export struct RadioPage {
                 .fontSize(16)
                 .fontWeight(FontWeight.Bold)
                 .fontColor(Theme.color('text_primary'))
-              Text(this.host !== '' ? this.host : '未配置网络地址')
+              Text(this.host !== '' ? this.host : I18n.t('radio.host_not_configured'))
                 .fontSize(11)
                 .fontColor(Theme.color('text_secondary'))
             }
@@ -383,12 +383,12 @@ export struct RadioPage {
             if (this.connecting) {
               LoadingProgress().width(28).height(28).color(Theme.color('accent'))
             } else if (this.connected) {
-              Button('断开')
+              Button(I18n.t('common.disconnect'))
                 .height(32).fontSize(12)
                 .backgroundColor(Theme.color('danger'))
                 .onClick(() => { this.doDisconnect(); })
             } else {
-              Button('连接')
+              Button(I18n.t('common.connect'))
                 .height(32).fontSize(12)
                 .backgroundColor(Theme.color('accent'))
                 .onClick(() => { this.doConnect(); })
@@ -446,7 +446,7 @@ export struct RadioPage {
             Text('ICOM WLAN')
               .fontSize(15).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary'))
             Blank()
-            Button(this.showAdvanced ? '收起' : '高级')
+            Button(this.showAdvanced ? I18n.t('set.collapse') : I18n.t('radio.advanced'))
               .height(26).fontSize(11)
               .backgroundColor(Theme.color('fill_bg'))
               .fontColor(Theme.color('text_secondary'))
@@ -460,7 +460,7 @@ export struct RadioPage {
             .onSelect((idx: number) => { this.onModelSelect(MODELS[idx]); })
             .width('100%')
 
-          TextInput({ text: this.host, placeholder: '电台 IP 地址（如 192.168.1.50）' })
+          TextInput({ text: this.host, placeholder: I18n.t('radio.host_ph') })
             .type(InputType.Normal)
             .onChange((v: string) => { this.host = v; })
             .width('100%')
@@ -474,38 +474,38 @@ export struct RadioPage {
 
           if (this.showAdvanced) {
             Row({ space: 8 }) {
-              TextInput({ text: this.controlPort, placeholder: '控制端口' })
+              TextInput({ text: this.controlPort, placeholder: I18n.t('radio.control_port') })
                 .type(InputType.Number)
                 .onChange((v: string) => { this.controlPort = v; })
                 .layoutWeight(1)
-              TextInput({ text: this.serialPort, placeholder: 'CI-V 端口' })
+              TextInput({ text: this.serialPort, placeholder: I18n.t('radio.civ_port') })
                 .type(InputType.Number)
                 .onChange((v: string) => { this.serialPort = v; })
                 .layoutWeight(1)
-              TextInput({ text: this.audioPort, placeholder: '音频端口' })
+              TextInput({ text: this.audioPort, placeholder: I18n.t('radio.audio_port') })
                 .type(InputType.Number)
                 .onChange((v: string) => { this.audioPort = v; })
                 .layoutWeight(1)
             }
             .width('100%')
-            Text(`CI-V 地址: 0x${this.civAddress.toString(16).toUpperCase()}`)
+            Text(I18n.t('radio.civ_addr_prefix') + '0x' + this.civAddress.toString(16).toUpperCase())
               .fontSize(11).fontColor(Theme.color('warning'))
           }
 
           Row({ space: 8 }) {
-            Button('保存配置')
+            Button(I18n.t('radio.save_config'))
               .height(34).fontSize(12)
               .backgroundColor(Theme.color('fill_bg'))
               .fontColor(Theme.color('text_primary'))
               .onClick(() => { this.saveConfigs(); })
-            Button(this.connected ? '重新连接' : '连接电台')
+            Button(this.connected ? I18n.t('radio.reconnect') : I18n.t('radio.connect_radio'))
               .height(34).fontSize(12).layoutWeight(1)
               .backgroundColor(Theme.color('accent'))
               .onClick(() => { this.doConnect(); })
           }
           .width('100%')
 
-          Text('请在电台 MENU → WLAN 中开启网络控制，并设置 Network User ID / Password')
+          Text(I18n.t('radio.wlan_hint'))
             .fontSize(10).fontColor(Theme.color('text_tertiary'))
         }
         .width('100%')
@@ -517,10 +517,10 @@ export struct RadioPage {
         // ===== CAT 控制 =====
         Column({ space: 12 }) {
           Row() {
-            Text('CAT 控制')
+            Text(I18n.t('radio.cat_control'))
               .fontSize(15).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary'))
             Blank()
-            Button('刷新')
+            Button(I18n.t('common.refresh'))
               .height(26).fontSize(11)
               .backgroundColor(Theme.color('fill_bg'))
               .fontColor(Theme.color('text_secondary'))
@@ -530,12 +530,12 @@ export struct RadioPage {
 
           // 频率输入
           Row({ space: 8 }) {
-            TextInput({ text: this.freqMHz, placeholder: '频率 MHz' })
+            TextInput({ text: this.freqMHz, placeholder: I18n.t('log.frequency') })
               .type(InputType.NUMBER_DECIMAL)
               .fontFamily('monospace')
               .onChange((v: string) => { this.freqMHz = v; })
               .layoutWeight(1)
-            Button('设置')
+            Button(I18n.t('radio.set'))
               .height(40).fontSize(12)
               .backgroundColor(Theme.color('accent'))
               .enabled(this.connected)
@@ -545,7 +545,7 @@ export struct RadioPage {
 
           // 波段快捷
           Column({ space: 6 }) {
-            Text('常用 FT8 频率')
+            Text(I18n.t('radio.quick_ft8'))
               .fontSize(11).fontColor(Theme.color('text_secondary'))
             Scroll() {
               Row({ space: 6 }) {
@@ -581,7 +581,7 @@ export struct RadioPage {
               .value(MODES[this.modeIndex].toString())
               .onSelect((idx: number) => { this.modeIndex = idx; })
               .layoutWeight(1)
-            Button('应用')
+            Button(I18n.t('radio.apply'))
               .height(40).fontSize(12)
               .backgroundColor(Theme.color('accent'))
               .enabled(this.connected)
@@ -595,7 +595,7 @@ export struct RadioPage {
           .width('100%')
 
           // PTT
-          Button(this.pttOn ? '● 正在发射 — 点击停止' : 'PTT 发射')
+          Button(this.pttOn ? I18n.t('radio.tx_stop') : I18n.t('radio.ptt'))
             .width('100%')
             .height(54)
             .fontSize(16)
@@ -613,12 +613,12 @@ export struct RadioPage {
         // ===== 记忆频道 =====
         Column({ space: 10 }) {
           Row({ space: 8 }) {
-            Text('记忆频道')
+            Text(I18n.t('radio.memory_channels'))
               .fontSize(15).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary'))
-            Text(this.channels.length.toString() + ' 个')
+            Text(this.channels.length.toString() + I18n.t('radio.channel_unit'))
               .fontSize(11).fontColor(Theme.color('text_secondary'))
             Blank()
-            Button('+ 新建')
+            Button(I18n.t('radio.new_channel'))
               .height(26).fontSize(11)
               .backgroundColor(Theme.color('success_strong'))
               .onClick(() => { this.openEditor(null); })
@@ -628,7 +628,7 @@ export struct RadioPage {
           Scroll() {
             Row({ space: 6 }) {
               ForEach(MemoryChannelService.getGroups(this.channels), (g: string, idx: number) => {
-                Text(g)
+                Text(g === '全部' ? I18n.t('radio.group_all') : g)
                   .fontSize(11)
                   .fontColor(this.selectedGroup === idx ? '#ffffff' : Theme.color('text_secondary'))
                   .backgroundColor(this.selectedGroup === idx ? Theme.color('accent') : Theme.color('fill_bg'))
@@ -661,11 +661,11 @@ export struct RadioPage {
                   }
                   .alignItems(HorizontalAlign.Start)
                   .layoutWeight(1)
-                  Button('切换')
+                  Button(I18n.t('radio.switch_btn'))
                     .height(24).fontSize(10)
                     .backgroundColor(Theme.color('accent'))
                     .onClick(() => { this.recallChannel(ch); })
-                  Button('删除')
+                  Button(I18n.t('common.delete'))
                     .height(24).fontSize(10)
                     .backgroundColor(Theme.color('danger'))
                     .onClick(() => { this.deleteChannel(ch.id); })
@@ -678,19 +678,19 @@ export struct RadioPage {
               }, (ch: MemoryChannel) => ch.id.toString())
             }
           } else {
-            Text('暂无频道，点击「新建」添加')
+            Text(I18n.t('radio.no_channels'))
               .fontSize(11).fontColor(Theme.color('text_tertiary'))
           }
 
           if (this.showChannelEditor) {
             Column({ space: 8 }) {
-              Text(this.editingId > 0 ? '编辑频道' : '新建频道')
+              Text(this.editingId > 0 ? I18n.t('radio.edit_channel') : I18n.t('radio.new_channel_title'))
                 .fontSize(14).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary'))
-              TextInput({ text: this.editName, placeholder: '频道名称（如 20m FT8）' })
+              TextInput({ text: this.editName, placeholder: I18n.t('radio.channel_name_ph') })
                 .fontSize(12)
                 .onChange((v: string) => { this.editName = v; })
               Row({ space: 8 }) {
-                TextInput({ text: this.editFreq, placeholder: '频率 MHz' })
+                TextInput({ text: this.editFreq, placeholder: I18n.t('log.frequency') })
                   .type(InputType.NUMBER_DECIMAL)
                   .fontSize(12).layoutWeight(1)
                   .onChange((v: string) => { this.editFreq = v; })
@@ -701,16 +701,16 @@ export struct RadioPage {
                   .width(100)
               }
               .width('100%')
-              TextInput({ text: this.editNote, placeholder: '备注（可选）' })
+              TextInput({ text: this.editNote, placeholder: I18n.t('radio.note_ph') })
                 .fontSize(12)
                 .onChange((v: string) => { this.editNote = v; })
               Row({ space: 8 }) {
-                Button('取消')
+                Button(I18n.t('common.cancel'))
                   .height(34).fontSize(12).layoutWeight(1)
                   .backgroundColor(Theme.color('fill_bg'))
                   .fontColor(Theme.color('text_primary'))
                   .onClick(() => { this.showChannelEditor = false; })
-                Button('保存')
+                Button(I18n.t('common.save'))
                   .height(34).fontSize(12).layoutWeight(1)
                   .backgroundColor(Theme.color('success_strong'))
                   .onClick(() => { this.saveChannel(); })
@@ -729,7 +729,7 @@ export struct RadioPage {
         .backgroundColor(Theme.color('card_bg'))
         .alignItems(HorizontalAlign.Start)
 
-        Text('⚠ 发射功能仅供持照业余无线电操作员使用，请遵守当地无线电法规')
+        Text(I18n.t('radio.tx_warning'))
           .fontSize(11)
           .fontColor(Theme.color('warning'))
           }

@@ -110,7 +110,7 @@ export struct SatellitePage {
       // 预检电台连接配置，未配置时给出明确引导而非笼统的「电台连接失败」
       if (conn.host.trim() === '') {
         this.getUIContext().getPromptAction().showToast({
-          message: '尚未配置电台连接，请先在「电台控制」页配置并连接电台'
+          message: I18n.t('sat.cat_no_radio_config')
         });
         return;
       }
@@ -119,7 +119,7 @@ export struct SatellitePage {
       if (!ok) {
         this.radioConnected = false;
         this.getUIContext().getPromptAction().showToast({
-          message: '电台连接失败，请检查电台电源/连接后在「电台控制」页重试'
+          message: I18n.t('sat.cat_connect_fail')
         });
         return;
       }
@@ -129,9 +129,9 @@ export struct SatellitePage {
       this.trackTimerId = setInterval(() => {
         this.autoTuneFreq();
       }, 2000);
-      this.getUIContext().getPromptAction().showToast({ message: 'CAT 自动跟踪已启动' });
+      this.getUIContext().getPromptAction().showToast({ message: I18n.t('sat.cat_started') });
     } catch (e) {
-      this.getUIContext().getPromptAction().showToast({ message: '启动失败: ' + (e as Error).message });
+      this.getUIContext().getPromptAction().showToast({ message: I18n.t('sat.start_fail_prefix') + (e as Error).message });
     }
   }
 
@@ -172,7 +172,7 @@ export struct SatellitePage {
       });
       this.loadReminderStates();
     } catch (e) {
-      this.getUIContext().getPromptAction().showToast({ message: '计算失败: ' + (e as Error).message });
+      this.getUIContext().getPromptAction().showToast({ message: I18n.t('sat.calc_fail_prefix') + (e as Error).message });
     }
     this.loading = false;
   }
@@ -202,30 +202,30 @@ export struct SatellitePage {
     if (this.hasReminder(key)) {
       await SatReminderService.cancel(this.ctx(), pass.aosTimestamp);
       this.reminderKeys = this.reminderKeys.filter((k: string): boolean => k !== key);
-      this.getUIContext().getPromptAction().showToast({ message: '已取消该次过境提醒' });
+      this.getUIContext().getPromptAction().showToast({ message: I18n.t('sat.reminder_cancelled') });
       return;
     }
     const sat = this.satellites[this.selectedIdx];
     const r = await SatReminderService.schedule(this.ctx(), sat.name, pass.aosTimestamp, pass.maxElevation, pass.duration);
     if (r === 0) {
       this.reminderKeys.push(key);
-      this.getUIContext().getPromptAction().showToast({ message: '已设置提醒，过境前 5 分钟通知你' });
+      this.getUIContext().getPromptAction().showToast({ message: I18n.t('sat.reminder_set') });
     } else if (r === 1) {
-      this.getUIContext().getPromptAction().showToast({ message: '距过境不足 5 分钟，无法设置提醒' });
+      this.getUIContext().getPromptAction().showToast({ message: I18n.t('sat.reminder_too_close') });
     } else if (r === 2) {
-      this.getUIContext().getPromptAction().showToast({ message: '通知未开启，请在系统设置中允许本应用通知' });
+      this.getUIContext().getPromptAction().showToast({ message: I18n.t('sat.reminder_no_notif') });
     } else if (r === 3) {
       this.reminderKeys.push(key);
-      this.getUIContext().getPromptAction().showToast({ message: '已设置应用内提醒（应用运行期间有效）' });
+      this.getUIContext().getPromptAction().showToast({ message: I18n.t('sat.reminder_inapp') });
     } else {
-      this.getUIContext().getPromptAction().showToast({ message: '提醒设置失败，请稍后重试' });
+      this.getUIContext().getPromptAction().showToast({ message: I18n.t('sat.reminder_fail') });
     }
   }
 
   /** 倒计时到下次过境 */
   private getCountdown(pass: SatellitePass): string {
     const diff = pass.aosTimestamp - this.currentTime;
-    if (diff <= 0) return '进行中/已过';
+    if (diff <= 0) return I18n.t('sat.pass_ongoing');
     const hours = Math.floor(diff / 3600000);
     const mins = Math.floor((diff % 3600000) / 60000);
     const secs = Math.floor((diff % 60000) / 1000);
@@ -260,7 +260,7 @@ export struct SatellitePage {
       Column({ space: 10 }) {
         // ===== 观测位置 =====
         Row({ space: 8 }) {
-          Text('观测位置')
+          Text(I18n.t('sat.observer_loc'))
             .fontSize(13).fontColor(Theme.color('text_secondary'))
           Text(`${this.observerLat.toFixed(2)}, ${this.observerLon.toFixed(2)}`)
             .fontSize(13).fontColor(Theme.color('text_primary'))
@@ -274,7 +274,7 @@ export struct SatellitePage {
 
         // ===== 卫星选择 =====
         Column({ space: 8 }) {
-          Text('选择卫星')
+          Text(I18n.t('sat.select_sat'))
             .fontSize(15).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary'))
 
           Select(this.satellites.map((s: Satellite): SelectOption => {
@@ -299,9 +299,9 @@ export struct SatellitePage {
               Text(`NORAD: ${this.getSelectedSat().noradId.toString()}`)
                 .fontSize(11).fontColor(Theme.color('text_tertiary'))
             }
-            Text(`下行: ${this.getSelectedSat().downlink}`)
+            Text(I18n.t('sat.downlink') + ': ' + this.getSelectedSat().downlink)
               .fontSize(13).fontColor(Theme.color('success'))
-            Text(`上行: ${this.getSelectedSat().uplink}`)
+            Text(I18n.t('sat.uplink') + ': ' + this.getSelectedSat().uplink)
               .fontSize(13).fontColor(Theme.color('warning'))
           }
           .width('100%')
@@ -313,9 +313,9 @@ export struct SatellitePage {
           if (this.doppler !== null) {
             Column({ space: 6 }) {
               Row() {
-                Text('多普勒频偏').fontSize(13).fontColor(Theme.color('purple')).fontWeight(FontWeight.Bold)
+                Text(I18n.t('sat.doppler')).fontSize(13).fontColor(Theme.color('purple')).fontWeight(FontWeight.Bold)
                   .layoutWeight(1)
-                Text(this.doppler.rangeRate > 0 ? '远离 ↗' : '接近 ↘')
+                Text(this.doppler.rangeRate > 0 ? I18n.t('sat.receding') : I18n.t('sat.approaching'))
                   .fontSize(12)
                   .fontColor(this.doppler.rangeRate > 0 ? Theme.color('danger') : Theme.color('success'))
               }
@@ -323,7 +323,7 @@ export struct SatellitePage {
 
               // 下行频率修正
               Row({ space: 8 }) {
-                Text('下行').fontSize(11).fontColor(Theme.color('text_secondary')).width(30)
+                Text(I18n.t('sat.downlink')).fontSize(11).fontColor(Theme.color('text_secondary')).width(30)
                 Column({ space: 2 }) {
                   Row({ space: 6 }) {
                     Text(this.fmtFreq(SatelliteService.parseFreqHz(this.getSelectedSat().downlink)) + ' MHz')
@@ -341,7 +341,7 @@ export struct SatellitePage {
 
               // 上行频率修正
               Row({ space: 8 }) {
-                Text('上行').fontSize(11).fontColor(Theme.color('text_secondary')).width(30)
+                Text(I18n.t('sat.uplink')).fontSize(11).fontColor(Theme.color('text_secondary')).width(30)
                 Column({ space: 2 }) {
                   Row({ space: 6 }) {
                     Text(this.fmtFreq(SatelliteService.parseFreqHz(this.getSelectedSat().uplink)) + ' MHz')
@@ -358,7 +358,7 @@ export struct SatellitePage {
               .width('100%')
 
               // 径向速度
-              Text('径向速度: ' + this.doppler.rangeRate.toFixed(0) + ' m/s')
+              Text(I18n.t('sat.range_rate_prefix') + this.doppler.rangeRate.toFixed(0) + ' m/s')
                 .fontSize(10).fontColor(Theme.color('text_tertiary'))
             }
             .width('100%')
@@ -369,7 +369,7 @@ export struct SatellitePage {
             // CAT 自动跟踪按钮（实验功能）
             if (this.expCat) {
               Row({ space: 10 }) {
-                Button(this.catTracking ? '⏹ 停止 CAT 跟踪' : '📡 启动 CAT 自动跟踪')
+                Button(this.catTracking ? I18n.t('sat.cat_stop') : I18n.t('sat.cat_start'))
                   .layoutWeight(1)
                   .backgroundColor(this.catTracking ? Theme.color('danger') : Theme.color('success_strong'))
                   .onClick(() => {
@@ -384,7 +384,7 @@ export struct SatellitePage {
             }
           }
 
-          Button(this.loading ? '计算中…' : '🔮 预测未来 24 小时过境')
+          Button(this.loading ? I18n.t('sat.calculating') : I18n.t('sat.predict'))
             .width('100%')
             .backgroundColor(Theme.color('accent'))
             .enabled(!this.loading)
@@ -401,16 +401,18 @@ export struct SatellitePage {
           // 下次过境倒计时（大卡片）
           if (this.passes.length > 0) {
             Column({ space: 6 }) {
-              Text('⏰ 下次过境倒计时')
+              Text(I18n.t('sat.next_pass_countdown'))
                 .fontSize(14).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary'))
               Text(this.getCountdown(this.passes[0]))
                 .fontSize(32).fontWeight(FontWeight.Bold).fontColor(Theme.color('accent'))
                 .fontFamily('monospace')
-              Text(`AOS: ${this.passes[0].aosTime} · 仰角 ${this.passes[0].maxElevation.toString()}° · ${this.passes[0].duration.toString()}秒`)
+              Text(I18n.t('sat.aos') + ': ' + this.passes[0].aosTime + ' · ' + I18n.t('sat.elevation') + ' ' +
+                this.passes[0].maxElevation.toString() + '° · ' + this.passes[0].duration.toString() + I18n.t('sat.seconds_suffix'))
                 .fontSize(12).fontColor(Theme.color('text_secondary'))
-              Text(`方位: ${this.passes[0].aosAzimuth.toString()}° → ${this.passes[0].losAzimuth.toString()}° (${SatelliteService.azimuthText(this.passes[0].maxAzimuth)})`)
+              Text(I18n.t('sat.azimuth_prefix') + this.passes[0].aosAzimuth.toString() + '° → ' +
+                this.passes[0].losAzimuth.toString() + '° (' + SatelliteService.azimuthText(this.passes[0].maxAzimuth) + ')')
                 .fontSize(12).fontColor(Theme.color('purple'))
-              Button(this.hasReminder(this.passes[0].aosTimestamp.toString()) ? '🔔 已设提醒，点击取消' : '🔔 提醒我（过境前 5 分钟）')
+              Button(this.hasReminder(this.passes[0].aosTimestamp.toString()) ? I18n.t('sat.reminder_on') : I18n.t('sat.remind_me'))
                 .fontSize(13)
                 .backgroundColor(this.hasReminder(this.passes[0].aosTimestamp.toString())
                   ? Theme.color('accent') : Theme.color('success_strong'))
@@ -425,7 +427,7 @@ export struct SatellitePage {
           }
 
           // 全部过境列表
-          Text('全部过境预报')
+          Text(I18n.t('sat.all_passes'))
             .fontSize(14).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary'))
             .width('100%')
 
@@ -478,17 +480,17 @@ export struct SatellitePage {
           }, (pass: SatellitePass) => pass.aosTimestamp.toString())
         } else if (!this.loading) {
           Column({ space: 6 }) {
-            Text('🛰️ 选择卫星后点击预测按钮')
+            Text(I18n.t('sat.empty_hint'))
               .fontSize(14).fontColor(Theme.color('text_secondary'))
-            Text('· 内置 ISS、SO-50、AO-91/92、PO-101、CAS 系列等业余卫星')
+            Text(I18n.t('sat.hint_builtin'))
               .fontSize(12).fontColor(Theme.color('text_disabled'))
-            Text('· 预测基于开普勒轨道模型，精度约 ±2 分钟')
+            Text(I18n.t('sat.hint_model'))
               .fontSize(12).fontColor(Theme.color('text_disabled'))
-            Text('· 建议在实际通联前 10 分钟开始收听')
+            Text(I18n.t('sat.hint_listen'))
               .fontSize(12).fontColor(Theme.color('text_disabled'))
-            Text('· 点击 🔔 可设置过境前 5 分钟提醒（应用退出后仍有效）')
+            Text(I18n.t('sat.hint_reminder'))
               .fontSize(12).fontColor(Theme.color('text_disabled'))
-            Text('· 在「定位」页设置本台网格后自动使用准确坐标')
+            Text(I18n.t('sat.hint_grid'))
               .fontSize(12).fontColor(Theme.color('text_disabled'))
           }
           .width('100%')
@@ -501,15 +503,15 @@ export struct SatellitePage {
         // ===== FM 卫星通联提示 =====
         if (this.passes.length > 0) {
           Column({ space: 4 }) {
-            Text('💡 FM 卫星通联提示')
+            Text(I18n.t('sat.fm_tips_title'))
               .fontSize(13).fontWeight(FontWeight.Bold).fontColor(Theme.color('warning'))
-            Text('· 全双工：一边收下行一边发上行，避免占用信道')
+            Text(I18n.t('sat.fm_tip_duplex'))
               .fontSize(11).fontColor(Theme.color('text_secondary'))
-            Text('· 多普勒效应：下行频率在接近时偏高、远离时偏低')
+            Text(I18n.t('sat.fm_tip_doppler'))
               .fontSize(11).fontColor(Theme.color('text_secondary'))
-            Text('· 功率控制：小功率（5W）即可，避免干扰他人')
+            Text(I18n.t('sat.fm_tip_power'))
               .fontSize(11).fontColor(Theme.color('text_secondary'))
-            Text('· 天线：手持八木天线效果最佳，其次是拉杆全向天线')
+            Text(I18n.t('sat.fm_tip_antenna'))
               .fontSize(11).fontColor(Theme.color('text_secondary'))
           }
           .width('100%')
@@ -530,8 +532,8 @@ export struct SatellitePage {
         presetMode: 'FM',
         presetCall: '',
         presetComment: this.satellites.length > this.selectedIdx
-          ? '卫星通联 · ' + this.satellites[this.selectedIdx].name
-          : '卫星通联',
+          ? I18n.t('sat.qso_comment_prefix') + this.satellites[this.selectedIdx].name
+          : I18n.t('sat.qso_comment'),
         accentColor: '#34d399'
       })
         .margin({ right: 18, bottom: 24 })

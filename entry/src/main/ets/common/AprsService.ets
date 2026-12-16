@@ -7,6 +7,7 @@ import { socket } from '@kit.NetworkKit';
 import { common } from '@kit.AbilityKit';
 import { gridToLatLng } from './GridLocator';
 import { resolveHost } from './HttpUtil';
+import { I18n } from './I18n';
 
 /** APRS 位置信息 */
 export interface AprsPosition {
@@ -676,13 +677,13 @@ export class AprsService {
   static formatLastHeard(timestamp: number): string {
     const diff = Math.floor((Date.now() - timestamp) / 1000);
     if (diff < 60) {
-      return diff + '秒前';
+      return diff + I18n.t('aprs.seconds_ago');
     } else if (diff < 3600) {
-      return Math.floor(diff / 60) + '分钟前';
+      return Math.floor(diff / 60) + I18n.t('aprs.minutes_ago');
     } else if (diff < 86400) {
-      return Math.floor(diff / 3600) + '小时前';
+      return Math.floor(diff / 3600) + I18n.t('aprs.hours_ago');
     } else {
-      return Math.floor(diff / 86400) + '天前';
+      return Math.floor(diff / 86400) + I18n.t('aprs.days_ago');
     }
   }
 }

@@ -7,6 +7,7 @@ import { common } from '@kit.AbilityKit';
 import { DbService, QsoInput } from '../common/DbService';
 import { gridToLatLng } from '../common/GridLocator';
 import { lookupDxcc } from '../common/DxccDatabase';
+import { I18n } from '../common/I18n';
 
 const QQ_MODE_OPTIONS: string[] = ['FT8', 'FT4', 'FT2', 'CW', 'SSB', 'FM', 'SSTV', '其他'];
 
@@ -57,7 +58,7 @@ export struct QuickQsoSheet {
   private async saveQso(): Promise<void> {
     const cs = this.qqCall.trim().toUpperCase();
     if (cs === '') {
-      this.toast('请输入对方呼号');
+      this.toast(I18n.t('log.toast_call_required'));
       return;
     }
     const freqNum = Number(this.qqFreq);
@@ -98,10 +99,10 @@ export struct QuickQsoSheet {
     try {
       const ctx = this.getUIContext().getHostContext() as common.UIAbilityContext;
       await DbService.insertQso(ctx, input);
-      this.toast(`已记录 QSO: ${cs}`);
+      this.toast(I18n.t('log.recorded_prefix') + cs);
       this.sheetOn = false;
     } catch (e) {
-      this.toast('保存失败: ' + (e as Error).message);
+      this.toast(I18n.t('log.save_fail_prefix') + (e as Error).message);
     } finally {
       this.qqSaving = false;
     }
@@ -111,20 +112,20 @@ export struct QuickQsoSheet {
   qqForm() {
     Column({ space: 10 }) {
       Row() {
-        Text('快速记录 QSO')
+        Text(I18n.t('log.quick_qso_title'))
           .fontSize(17)
           .fontWeight(FontWeight.Bold)
           .fontColor('#e8eef6')
         Blank()
-        Text(`${new Date().getHours().toString().padStart(2, '0')}:` +
-          `${new Date().getMinutes().toString().padStart(2, '0')} · 自动时间`)
+        Text(new Date().getHours().toString().padStart(2, '0') + ':' +
+          new Date().getMinutes().toString().padStart(2, '0') + I18n.t('log.auto_time'))
           .fontSize(10)
           .fontColor('#8ea3ba')
       }
       .width('100%')
 
       Row({ space: 8 }) {
-        TextInput({ text: this.qqCall, placeholder: '对方呼号（必填）' })
+        TextInput({ text: this.qqCall, placeholder: I18n.t('log.call_required_ph') })
           .layoutWeight(1)
           .height(40)
           .backgroundColor('#1a2634')
@@ -133,11 +134,11 @@ export struct QuickQsoSheet {
           .fontFamily('monospace')
           .onChange((v: string) => { this.qqCall = v; })
         Select(QQ_MODE_OPTIONS.map((m: string): SelectOption => {
-          const o: SelectOption = { value: m };
+          const o: SelectOption = { value: m === '其他' ? I18n.t('log.mode_other') : m };
           return o;
         }))
           .selected(this.qqModeIdx)
-          .value(QQ_MODE_OPTIONS[this.qqModeIdx])
+          .value(QQ_MODE_OPTIONS[this.qqModeIdx] === '其他' ? I18n.t('log.mode_other') : QQ_MODE_OPTIONS[this.qqModeIdx])
           .height(40)
           .width(110)
           .backgroundColor('#1a2634')
@@ -147,7 +148,7 @@ export struct QuickQsoSheet {
       .width('100%')
 
       Row({ space: 8 }) {
-        TextInput({ text: this.qqFreq, placeholder: '频率 MHz（如 14.074）' })
+        TextInput({ text: this.qqFreq, placeholder: I18n.t('log.freq_ph_example') })
           .layoutWeight(1)
           .height(40)
           .type(InputType.NUMBER_DECIMAL)
@@ -156,7 +157,7 @@ export struct QuickQsoSheet {
           .placeholderColor('#5c7189')
           .fontFamily('monospace')
           .onChange((v: string) => { this.qqFreq = v; })
-        TextInput({ text: this.qqGrid, placeholder: '网格（如 PM01）' })
+        TextInput({ text: this.qqGrid, placeholder: I18n.t('log.grid_ph_example') })
           .width(140)
           .height(40)
           .backgroundColor('#1a2634')
@@ -168,7 +169,7 @@ export struct QuickQsoSheet {
       .width('100%')
 
       Row({ space: 8 }) {
-        TextInput({ text: this.qqRstSent, placeholder: 'RST 发' })
+        TextInput({ text: this.qqRstSent, placeholder: I18n.t('log.rst_sent_ph') })
           .layoutWeight(1)
           .height(40)
           .backgroundColor('#1a2634')
@@ -176,7 +177,7 @@ export struct QuickQsoSheet {
           .placeholderColor('#5c7189')
           .fontFamily('monospace')
           .onChange((v: string) => { this.qqRstSent = v; })
-        TextInput({ text: this.qqRstRecv, placeholder: 'RST 收' })
+        TextInput({ text: this.qqRstRecv, placeholder: I18n.t('log.rst_recv_ph') })
           .layoutWeight(1)
           .height(40)
           .backgroundColor('#1a2634')
@@ -187,7 +188,7 @@ export struct QuickQsoSheet {
       }
       .width('100%')
 
-      TextInput({ text: this.qqNote, placeholder: '备注（卫星名 / 设备 / 天线等）' })
+      TextInput({ text: this.qqNote, placeholder: I18n.t('log.note_ph') })
         .width('100%')
         .height(40)
         .backgroundColor('#1a2634')
@@ -195,7 +196,7 @@ export struct QuickQsoSheet {
         .placeholderColor('#5c7189')
         .onChange((v: string) => { this.qqNote = v; })
 
-      Button(this.qqSaving ? '保存中…' : '保存到日志')
+      Button(this.qqSaving ? I18n.t('log.saving') : I18n.t('log.save_to_log'))
         .width('100%')
         .height(44)
         .fontSize(15)

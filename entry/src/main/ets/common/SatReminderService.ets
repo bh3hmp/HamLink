@@ -10,6 +10,7 @@ import { preferences } from '@kit.ArkData';
 import { common } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { InAppReminder, InAppReminderRecord } from './InAppReminder';
+import { I18n } from './I18n';
 
 /** 提前提醒分钟数 */
 const LEAD_MINUTES = 5;
@@ -52,9 +53,11 @@ export class SatReminderService {
     if (!notifEnabled) {
       return 2;
     }
-    const title = '🛰️ ' + satName + ' 即将过境';
-    const content = '约 ' + LEAD_MINUTES.toString() + ' 分钟后 AOS · 最大仰角 ' + maxElevation.toString()
-      + '° · 持续约 ' + Math.round(durationSec / 60).toString() + ' 分钟';
+    const title = '🛰️ ' + satName + I18n.t('notify.sat.title_suffix');
+    const content = I18n.t('notify.sat.content_p1') + LEAD_MINUTES.toString()
+      + I18n.t('notify.sat.content_p2') + maxElevation.toString()
+      + I18n.t('notify.sat.content_p3') + Math.round(durationSec / 60).toString()
+      + I18n.t('notify.sat.content_p4');
     const d = new Date(fireAt);
     const dateTime: reminderAgentManager.LocalDateTime = {
       year: d.getFullYear(),

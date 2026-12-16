@@ -5,6 +5,7 @@
  */
 import { preferences } from '@kit.ArkData';
 import { common } from '@kit.AbilityKit';
+import { I18n } from './I18n';
 
 /** 记忆频道 */
 export interface MemoryChannel {
@@ -21,35 +22,37 @@ const PREF_NAME: string = 'hamlink_channels';
 const KEY_CHANNELS: string = 'channels';
 const KEY_NEXT_ID: string = 'next_id';
 
-/** 内置默认频道 */
-const DEFAULT_CHANNELS: MemoryChannel[] = [
-  { id: 1, name: '160m FT8', freqMHz: 1.840, mode: 'USB', band: '160m', note: 'FT8 160m', group: 'FT8' },
-  { id: 2, name: '80m FT8', freqMHz: 3.573, mode: 'USB', band: '80m', note: 'FT8 80m', group: 'FT8' },
-  { id: 3, name: '40m FT8', freqMHz: 7.074, mode: 'USB', band: '40m', note: 'FT8 40m', group: 'FT8' },
-  { id: 4, name: '30m FT8', freqMHz: 10.136, mode: 'USB', band: '30m', note: 'FT8 30m', group: 'FT8' },
-  { id: 5, name: '20m FT8', freqMHz: 14.074, mode: 'USB', band: '20m', note: 'FT8 20m — 最活跃', group: 'FT8' },
-  { id: 6, name: '17m FT8', freqMHz: 18.100, mode: 'USB', band: '17m', note: 'FT8 17m', group: 'FT8' },
-  { id: 7, name: '15m FT8', freqMHz: 21.074, mode: 'USB', band: '15m', note: 'FT8 15m', group: 'FT8' },
-  { id: 8, name: '12m FT8', freqMHz: 24.915, mode: 'USB', band: '12m', note: 'FT8 12m', group: 'FT8' },
-  { id: 9, name: '10m FT8', freqMHz: 28.074, mode: 'USB', band: '10m', note: 'FT8 10m', group: 'FT8' },
-  { id: 10, name: '6m FT8', freqMHz: 50.313, mode: 'USB', band: '6m', note: 'FT8 6m — VHF DX', group: 'FT8' },
-  { id: 11, name: '2m FT8', freqMHz: 144.174, mode: 'USB', band: '2m', note: 'FT8 2m', group: 'FT8' },
-  { id: 12, name: '20m SSB', freqMHz: 14.200, mode: 'USB', band: '20m', note: 'SSB 通话', group: 'SSB' },
-  { id: 13, name: '40m SSB', freqMHz: 7.200, mode: 'LSB', band: '40m', note: 'SSB 通话', group: 'SSB' },
-  { id: 14, name: '80m SSB', freqMHz: 3.800, mode: 'LSB', band: '80m', note: 'SSB 通话', group: 'SSB' },
-  { id: 15, name: '15m SSB', freqMHz: 21.300, mode: 'USB', band: '15m', note: 'SSB 通话', group: 'SSB' },
-  { id: 16, name: '10m SSB', freqMHz: 28.400, mode: 'USB', band: '10m', note: 'SSB 通话', group: 'SSB' },
-  { id: 17, name: '20m CW', freqMHz: 14.025, mode: 'CW', band: '20m', note: 'CW', group: 'CW' },
-  { id: 18, name: '40m CW', freqMHz: 7.025, mode: 'CW', band: '40m', note: 'CW', group: 'CW' },
-  { id: 19, name: '80m CW', freqMHz: 3.525, mode: 'CW', band: '80m', note: 'CW', group: 'CW' },
-  { id: 20, name: '2m FM', freqMHz: 145.500, mode: 'FM', band: '2m', note: 'FM Simplex', group: 'FM' },
-  { id: 21, name: '70cm FM', freqMHz: 433.500, mode: 'FM', band: '70cm', note: 'FM Simplex', group: 'FM' },
-  { id: 22, name: '20m WSPR', freqMHz: 14.0956, mode: 'USB', band: '20m', note: 'WSPR 信标', group: 'DATA' },
-  { id: 23, name: '20m PSK', freqMHz: 14.070, mode: 'USB', band: '20m', note: 'PSK31', group: 'DATA' },
-  { id: 24, name: '20m RTTY', freqMHz: 14.080, mode: 'USB', band: '20m', note: 'RTTY', group: 'DATA' },
-];
-
 export class MemoryChannelService {
+
+  /** 内置默认频道（name/note 按当前语言即时生成，不能在模块加载期调用 I18n） */
+  static defaultChannels(): MemoryChannel[] {
+    return [
+      { id: 1, name: '160m FT8', freqMHz: 1.840, mode: 'USB', band: '160m', note: 'FT8 160m', group: 'FT8' },
+      { id: 2, name: '80m FT8', freqMHz: 3.573, mode: 'USB', band: '80m', note: 'FT8 80m', group: 'FT8' },
+      { id: 3, name: '40m FT8', freqMHz: 7.074, mode: 'USB', band: '40m', note: 'FT8 40m', group: 'FT8' },
+      { id: 4, name: '30m FT8', freqMHz: 10.136, mode: 'USB', band: '30m', note: 'FT8 30m', group: 'FT8' },
+      { id: 5, name: '20m FT8', freqMHz: 14.074, mode: 'USB', band: '20m', note: I18n.t('mem.note_ft8_20m'), group: 'FT8' },
+      { id: 6, name: '17m FT8', freqMHz: 18.100, mode: 'USB', band: '17m', note: 'FT8 17m', group: 'FT8' },
+      { id: 7, name: '15m FT8', freqMHz: 21.074, mode: 'USB', band: '15m', note: 'FT8 15m', group: 'FT8' },
+      { id: 8, name: '12m FT8', freqMHz: 24.915, mode: 'USB', band: '12m', note: 'FT8 12m', group: 'FT8' },
+      { id: 9, name: '10m FT8', freqMHz: 28.074, mode: 'USB', band: '10m', note: 'FT8 10m', group: 'FT8' },
+      { id: 10, name: '6m FT8', freqMHz: 50.313, mode: 'USB', band: '6m', note: 'FT8 6m — VHF DX', group: 'FT8' },
+      { id: 11, name: '2m FT8', freqMHz: 144.174, mode: 'USB', band: '2m', note: 'FT8 2m', group: 'FT8' },
+      { id: 12, name: '20m SSB', freqMHz: 14.200, mode: 'USB', band: '20m', note: I18n.t('mem.note_ssb'), group: 'SSB' },
+      { id: 13, name: '40m SSB', freqMHz: 7.200, mode: 'LSB', band: '40m', note: I18n.t('mem.note_ssb'), group: 'SSB' },
+      { id: 14, name: '80m SSB', freqMHz: 3.800, mode: 'LSB', band: '80m', note: I18n.t('mem.note_ssb'), group: 'SSB' },
+      { id: 15, name: '15m SSB', freqMHz: 21.300, mode: 'USB', band: '15m', note: I18n.t('mem.note_ssb'), group: 'SSB' },
+      { id: 16, name: '10m SSB', freqMHz: 28.400, mode: 'USB', band: '10m', note: I18n.t('mem.note_ssb'), group: 'SSB' },
+      { id: 17, name: '20m CW', freqMHz: 14.025, mode: 'CW', band: '20m', note: 'CW', group: 'CW' },
+      { id: 18, name: '40m CW', freqMHz: 7.025, mode: 'CW', band: '40m', note: 'CW', group: 'CW' },
+      { id: 19, name: '80m CW', freqMHz: 3.525, mode: 'CW', band: '80m', note: 'CW', group: 'CW' },
+      { id: 20, name: '2m FM', freqMHz: 145.500, mode: 'FM', band: '2m', note: 'FM Simplex', group: 'FM' },
+      { id: 21, name: '70cm FM', freqMHz: 433.500, mode: 'FM', band: '70cm', note: 'FM Simplex', group: 'FM' },
+      { id: 22, name: '20m WSPR', freqMHz: 14.0956, mode: 'USB', band: '20m', note: I18n.t('mem.note_wspr'), group: 'DATA' },
+      { id: 23, name: '20m PSK', freqMHz: 14.070, mode: 'USB', band: '20m', note: 'PSK31', group: 'DATA' },
+      { id: 24, name: '20m RTTY', freqMHz: 14.080, mode: 'USB', band: '20m', note: 'RTTY', group: 'DATA' },
+    ];
+  }
 
   /** 加载所有频道（首次使用时初始化默认频道） */
   static async loadAll(ctx: common.UIAbilityContext): Promise<MemoryChannel[]> {
@@ -66,10 +69,11 @@ export class MemoryChannelService {
       }
     }
     // 首次初始化默认频道
-    await pref.put(KEY_CHANNELS, JSON.stringify(DEFAULT_CHANNELS));
+    const defaults = MemoryChannelService.defaultChannels();
+    await pref.put(KEY_CHANNELS, JSON.stringify(defaults));
     await pref.put(KEY_NEXT_ID, 100);
     await pref.flush();
-    return DEFAULT_CHANNELS;
+    return defaults;
   }
 
   /** 保存全部频道 */

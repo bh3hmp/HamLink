@@ -97,7 +97,7 @@ export struct PropagationPage {
       'good': Theme.color('success'), 'fair': Theme.color('warning'), 'poor': Theme.color('danger')
     };
     const labelMap: Record<string, string> = {
-      'good': '良好', 'fair': '一般', 'poor': '差'
+      'good': I18n.t('prop.cond_good'), 'fair': I18n.t('prop.cond_fair'), 'poor': I18n.t('prop.cond_poor')
     };
     return {
       band: band,
@@ -109,18 +109,18 @@ export struct PropagationPage {
   }
 
   private condText(): string {
-    if (this.kIdx >= 5) return '🌩 地磁暴，HF 传播严重受扰';
-    if (this.kIdx >= 4) return '🌤 地磁扰动，HF 可能不稳定';
-    if (this.kIdx >= 3) return '⛅ 轻微扰动，多数频段可用';
-    return '☀️ 传播状况良好，抓紧上频率';
+    if (this.kIdx >= 5) return I18n.t('prop.cond_storm');
+    if (this.kIdx >= 4) return I18n.t('prop.cond_disturbed');
+    if (this.kIdx >= 3) return I18n.t('prop.cond_minor');
+    return I18n.t('prop.cond_good_overall');
   }
 
   private sfiRating(): string {
-    if (this.sfi >= 200) return '极佳';
-    if (this.sfi >= 150) return '很好';
-    if (this.sfi >= 100) return '良好';
-    if (this.sfi >= 70) return '一般';
-    return '较差';
+    if (this.sfi >= 200) return I18n.t('prop.rating_excellent');
+    if (this.sfi >= 150) return I18n.t('prop.rating_great');
+    if (this.sfi >= 100) return I18n.t('prop.cond_good');
+    if (this.sfi >= 70) return I18n.t('prop.cond_fair');
+    return I18n.t('prop.rating_poor');
   }
 
   @Builder
@@ -145,7 +145,7 @@ export struct PropagationPage {
       Column({ space: 12 }) {
         Row() {
           Blank()
-          Button(this.loading ? '…' : '刷新')
+          Button(this.loading ? '…' : I18n.t('common.refresh'))
             .height(32)
             .enabled(!this.loading)
             .onClick(() => { this.refresh(); })
@@ -159,26 +159,26 @@ export struct PropagationPage {
         // ===== 太阳活动指标 =====
         Row({ space: 8 }) {
           this.StatCell({
-            label: '太阳通量 SFI',
+            label: I18n.t('prop.sfi_label'),
             value: this.sfi > 0 ? this.sfi.toString() : '-',
             sub: this.sfiRating()
           })
           this.StatCell({
-            label: 'K 指数',
+            label: I18n.t('prop.k_index'),
             value: this.kIdx > 0 ? this.kIdx.toString() : '-',
-            sub: this.kIdx < 3 ? '稳定' : '扰动'
+            sub: this.kIdx < 3 ? I18n.t('prop.stable') : I18n.t('home.mood.disturbed')
           })
         }
         .width('100%')
 
         Row({ space: 8 }) {
           this.StatCell({
-            label: 'A 指数',
+            label: I18n.t('prop.a_index'),
             value: this.aIdx > 0 ? this.aIdx.toString() : '-',
             sub: ''
           })
           this.StatCell({
-            label: '黑子数',
+            label: I18n.t('prop.sunspots'),
             value: this.sunspots > 0 ? this.sunspots.toString() : '-',
             sub: ''
           })
@@ -188,7 +188,7 @@ export struct PropagationPage {
         if (this.xray !== '') {
           Row({ space: 8 }) {
             this.StatCell({
-              label: 'X 射线',
+              label: I18n.t('prop.xray'),
               value: this.xray,
               sub: this.xrayClass()
             })
@@ -206,12 +206,12 @@ export struct PropagationPage {
         // ===== 频段传播预测表 =====
         if (this.bandConditions.length > 0) {
           Column({ space: 8 }) {
-            Text('📊 各频段传播预测').fontSize(15).fontWeight(FontWeight.Bold)
+            Text(I18n.t('prop.band_forecast_title')).fontSize(15).fontWeight(FontWeight.Bold)
             // 表头
             Row() {
-              Text('频段').fontSize(12).fontColor(Theme.color('text_secondary')).width('25%')
-              Text('白天').fontSize(12).fontColor(Theme.color('text_secondary')).layoutWeight(1).textAlign(TextAlign.Center)
-              Text('夜间').fontSize(12).fontColor(Theme.color('text_secondary')).layoutWeight(1).textAlign(TextAlign.Center)
+              Text(I18n.t('prop.band')).fontSize(12).fontColor(Theme.color('text_secondary')).width('25%')
+              Text(I18n.t('prop.day')).fontSize(12).fontColor(Theme.color('text_secondary')).layoutWeight(1).textAlign(TextAlign.Center)
+              Text(I18n.t('prop.night')).fontSize(12).fontColor(Theme.color('text_secondary')).layoutWeight(1).textAlign(TextAlign.Center)
             }
             .width('100%')
             .padding({ bottom: 4 })
@@ -237,14 +237,14 @@ export struct PropagationPage {
 
         // ===== 说明 =====
         Column({ space: 4 }) {
-          Text('💡 预测依据').fontSize(12).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_secondary'))
-          Text('• SFI > 150：高波段（15-10m）开放概率大')
+          Text(I18n.t('prop.basis_title')).fontSize(12).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_secondary'))
+          Text(I18n.t('prop.basis_1'))
             .fontSize(11).fontColor(Theme.color('text_secondary'))
-          Text('• SFI < 70：低波段为主，高波段关闭')
+          Text(I18n.t('prop.basis_2'))
             .fontSize(11).fontColor(Theme.color('text_secondary'))
-          Text('• K ≥ 5：地磁暴，HF 全频段可能中断')
+          Text(I18n.t('prop.basis_3'))
             .fontSize(11).fontColor(Theme.color('text_secondary'))
-          Text('• 夜间 160-80m 通常好于日间，日间 20-10m 通常好于夜间')
+          Text(I18n.t('prop.basis_4'))
             .fontSize(11).fontColor(Theme.color('text_secondary'))
         }
         .width('100%')
@@ -253,7 +253,7 @@ export struct PropagationPage {
         .borderRadius(10)
         .alignItems(HorizontalAlign.Start)
 
-        Text('数据源: hamqsl.com / NOAA SWPC · 更新: ' + (this.updated === '' ? '-' : this.updated))
+        Text(I18n.t('prop.source') + 'hamqsl.com / NOAA SWPC · ' + I18n.t('prop.updated') + (this.updated === '' ? '-' : this.updated))
           .fontSize(11)
           .fontColor(Theme.color('text_secondary'))
       }
@@ -267,10 +267,10 @@ export struct PropagationPage {
   private xrayClass(): string {
     if (this.xray === '') return '';
     const c = this.xray[0];
-    if (c === 'X') return '强耀斑';
-    if (c === 'M') return '中等';
-    if (c === 'C') return '弱';
-    if (c === 'B') return '微弱';
+    if (c === 'X') return I18n.t('prop.xray_strong');
+    if (c === 'M') return I18n.t('prop.xray_medium');
+    if (c === 'C') return I18n.t('prop.xray_weak');
+    if (c === 'B') return I18n.t('prop.xray_minor');
     return '';
   }
 }

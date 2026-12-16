@@ -14,6 +14,7 @@ import { preferences } from '@kit.ArkData';
 import { common } from '@kit.AbilityKit';
 import { lotwGetCertInfo, lotwSignTq8 } from 'libft8.so';
 import { SecureStore } from './SecureStore';
+import { I18n } from './I18n';
 
 /** 手动统计子串出现次数（大小写不敏感） */
 function countSubstring(text: string, sub: string): number {
@@ -145,16 +146,16 @@ export class SyncService {
    */
   static async lotwDownloadConfirmations(user: string, pass: string): Promise<SyncResult> {
     if (user === '' || pass === '') {
-      return { success: false, message: '请填写 LoTW 用户名和密码', count: 0 };
+      return { success: false, message: I18n.t('sync.lotw_credentials_missing'), count: 0 };
     }
     const url = `https://lotw.arrl.org/lotwuser/lotwreport.adi?login=${encodeURIComponent(user)}` +
       `&password=${encodeURIComponent(pass)}&qso_query=1&qso_qsl=yes&qso_qslsince=2000-01-01`;
     try {
       const resp = await httpGet(url, 30000);
       const count = countSubstring(resp, '<eor>');
-      return { success: true, message: `LoTW 返回 ${count} 条确认记录`, count };
+      return { success: true, message: I18n.t('sync.lotw_confirm_prefix') + count + I18n.t('sync.lotw_confirm_suffix'), count };
     } catch (e) {
-      return { success: false, message: 'LoTW 下载失败: ' + (e as Error).message, count: 0 };
+      return { success: false, message: I18n.t('sync.lotw_download_fail') + (e as Error).message, count: 0 };
     }
   }
 
@@ -164,7 +165,7 @@ export class SyncService {
    */
   static lotwVerifyCert(p12Base64: string, password: string): SyncCertInfo {
     if (p12Base64 === '') {
-      return { valid: false, callsign: '', validTo: '', error: '请先导入 .p12 文件' };
+      return { valid: false, callsign: '', validTo: '', error: I18n.t('sync.p12_missing') };
     }
     try {
       const json = lotwGetCertInfo(p12Base64, password);
@@ -173,7 +174,7 @@ export class SyncService {
         valid: info.valid,
         callsign: info.callsign || '',
         validTo: info.validTo || '',
-        error: info.valid ? '' : (info.error || '解析失败')
+        error: info.valid ? '' : (info.error || I18n.t('sync.parse_fail'))
       };
     } catch (e) {
       return { valid: false, callsign: '', validTo: '', error: (e as Error).message };
@@ -192,10 +193,10 @@ export class SyncService {
     qsos: SyncQsoItem[]
   ): Promise<SyncResult> {
     if (p12Base64 === '') {
-      return { success: false, message: '请先导入 .p12 证书文件', count: 0 };
+      return { success: false, message: I18n.t('sync.p12_cert_missing'), count: 0 };
     }
     if (qsos.length === 0) {
-      return { success: false, message: '本地没有 QSO 记录', count: 0 };
+      return { success: false, message: I18n.t('sync.no_qsos'), count: 0 };
     }
 
     // 1. 调用原生层签名生成 TQ8
@@ -205,10 +206,10 @@ export class SyncService {
     try {
       tq8Base64 = lotwSignTq8(p12Base64, password, stationJson, qsosJson);
     } catch (e) {
-      return { success: false, message: '签名失败: ' + (e as Error).message, count: 0 };
+      return { success: false, message: I18n.t('sync.sign_fail') + (e as Error).message, count: 0 };
     }
     if (tq8Base64 === '') {
-      return { success: false, message: '签名失败：检查 .p12 密码是否正确', count: 0 };
+      return { success: false, message: I18n.t('sync.sign_fail_p12_pass'), count: 0 };
     }
 
     // 2. Base64 解码为二进制
@@ -249,15 +250,15 @@ export class SyncService {
       });
 
       if (resp.includes('Upload successful') || resp.includes('success') || resp.includes('uploaded')) {
-        return { success: true, message: `LoTW 上传成功（${qsos.length} 条已签名）`, count: qsos.length };
+        return { success: true, message: I18n.t('sync.lotw_upload_ok_prefix') + qsos.length + I18n.t('sync.lotw_upload_ok_suffix'), count: qsos.length };
       }
       // LoTW 有时会返回 HTML 页面，检查是否包含错误信息
       if (resp.includes('error') || resp.includes('Error')) {
-        return { success: false, message: 'LoTW 返回错误，请检查证书有效期: ' + resp.substring(0, 200), count: 0 };
+        return { success: false, message: I18n.t('sync.lotw_error_resp') + resp.substring(0, 200), count: 0 };
       }
-      return { success: true, message: `LoTW 上传完成（${qsos.length} 条），服务器返回 ${resp.substring(0, 100)}`, count: qsos.length };
+      return { success: true, message: 'LoTW' + I18n.t('sync.upload_done_mid') + qsos.length + I18n.t('sync.lotw_done_mid') + resp.substring(0, 100), count: qsos.length };
     } catch (e) {
-      return { success: false, message: 'LoTW 上传失败: ' + (e as Error).message, count: 0 };
+      return { success: false, message: I18n.t('sync.lotw_upload_fail') + (e as Error).message, count: 0 };
     }
   }
 
@@ -311,7 +312,7 @@ export class SyncService {
    */
   static async qrzUpload(apiKey: string, adif: string): Promise<SyncResult> {
     if (apiKey === '') {
-      return { success: false, message: '请填写 QRZ Logbook API Key', count: 0 };
+      return { success: false, message: I18n.t('sync.qrz_key_missing'), count: 0 };
     }
     const body = JSON.stringify({
       KEY: apiKey,
@@ -322,11 +323,11 @@ export class SyncService {
       const resp = await httpPostJson('https://logbook.qrz.com/api.php', body);
       if (resp.includes('RESULT=OK') || resp.includes('OK')) {
         const count = countSubstring(adif, '<eor>');
-        return { success: true, message: `QRZ 上传成功（${count} 条）`, count };
+        return { success: true, message: 'QRZ' + I18n.t('sync.upload_ok_mid') + count + I18n.t('sync.upload_ok_suffix'), count };
       }
-      return { success: false, message: 'QRZ 返回: ' + resp.substring(0, 200), count: 0 };
+      return { success: false, message: I18n.t('sync.qrz_resp') + resp.substring(0, 200), count: 0 };
     } catch (e) {
-      return { success: false, message: 'QRZ 上传失败: ' + (e as Error).message, count: 0 };
+      return { success: false, message: I18n.t('sync.qrz_upload_fail') + (e as Error).message, count: 0 };
     }
   }
 
@@ -337,7 +338,7 @@ export class SyncService {
    */
   static async clublogUpload(email: string, pass: string, callsign: string, api: string, adif: string): Promise<SyncResult> {
     if (email === '' || callsign === '') {
-      return { success: false, message: '请填写 ClubLog 邮箱和呼号', count: 0 };
+      return { success: false, message: I18n.t('sync.clublog_credentials_missing'), count: 0 };
     }
     const url = `https://clublog.org/putlogs.php?email=${encodeURIComponent(email)}` +
       `&password=${encodeURIComponent(pass)}` +
@@ -347,11 +348,11 @@ export class SyncService {
       const resp = await httpPut(url, adif);
       if (resp.includes('OK') || resp.includes('ok') || resp.includes('logged')) {
         const count = countSubstring(adif, '<eor>');
-        return { success: true, message: `ClubLog 上传成功（${count} 条）`, count };
+        return { success: true, message: 'ClubLog' + I18n.t('sync.upload_ok_mid') + count + I18n.t('sync.upload_ok_suffix'), count };
       }
-      return { success: false, message: 'ClubLog 返回: ' + resp.substring(0, 200), count: 0 };
+      return { success: false, message: I18n.t('sync.clublog_resp') + resp.substring(0, 200), count: 0 };
     } catch (e) {
-      return { success: false, message: 'ClubLog 上传失败: ' + (e as Error).message, count: 0 };
+      return { success: false, message: I18n.t('sync.clublog_upload_fail') + (e as Error).message, count: 0 };
     }
   }
 
@@ -363,11 +364,11 @@ export class SyncService {
   static async wavelogUpload(url: string, key: string, profile: string, adif: string): Promise<SyncResult> {
     const baseUrl = url.trim().replace(/\/+$/, '');
     if (baseUrl === '' || key === '') {
-      return { success: false, message: '请填写 Wavelog 站点地址和 API Key', count: 0 };
+      return { success: false, message: I18n.t('sync.wavelog_credentials_missing'), count: 0 };
     }
     // 安全校验：API Key 随请求体传输，禁止明文 HTTP，避免凭据被窃听
     if (!baseUrl.toLowerCase().startsWith('https://')) {
-      return { success: false, message: 'Wavelog 站点地址必须使用 https://', count: 0 };
+      return { success: false, message: I18n.t('sync.wavelog_https_required'), count: 0 };
     }
     const body: Record<string, string> = {
       'key': key,
@@ -380,9 +381,9 @@ export class SyncService {
     try {
       const resp = await httpPostJson(baseUrl + '/index.php/api/qso', JSON.stringify(body));
       const count = countSubstring(adif, '<eor>');
-      return { success: true, message: `Wavelog 上传成功（${count} 条）`, count };
+      return { success: true, message: 'Wavelog' + I18n.t('sync.upload_ok_mid') + count + I18n.t('sync.upload_ok_suffix'), count };
     } catch (e) {
-      return { success: false, message: 'Wavelog 上传失败: ' + (e as Error).message, count: 0 };
+      return { success: false, message: I18n.t('sync.wavelog_upload_fail') + (e as Error).message, count: 0 };
     }
   }
 
@@ -392,16 +393,16 @@ export class SyncService {
    */
   static async eqslDownloadInbox(user: string, pass: string): Promise<SyncResult> {
     if (user === '' || pass === '') {
-      return { success: false, message: '请填写 eQSL 用户名和密码', count: 0 };
+      return { success: false, message: I18n.t('sync.eqsl_credentials_missing'), count: 0 };
     }
     const url = 'https://www.eQSL.cc/qslcard/DownloadInBox.cfm?UserName=' + encodeURIComponent(user) +
       '&Password=' + encodeURIComponent(pass) + '&RcvdSince=2000-01-01';
     try {
       const resp = await httpGet(url, 30000);
       const count = countSubstring(resp, '<eor>');
-      return { success: true, message: 'eQSL 收件箱返回 ' + count + ' 条确认记录', count };
+      return { success: true, message: I18n.t('sync.eqsl_inbox_prefix') + count + I18n.t('sync.eqsl_inbox_suffix'), count };
     } catch (e) {
-      return { success: false, message: 'eQSL 下载失败: ' + (e as Error).message, count: 0 };
+      return { success: false, message: I18n.t('sync.eqsl_download_fail') + (e as Error).message, count: 0 };
     }
   }
 
@@ -411,7 +412,7 @@ export class SyncService {
    */
   static async eqslUploadOutbox(user: string, pass: string, adif: string): Promise<SyncResult> {
     if (user === '' || pass === '') {
-      return { success: false, message: '请填写 eQSL 用户名和密码', count: 0 };
+      return { success: false, message: I18n.t('sync.eqsl_credentials_missing'), count: 0 };
     }
     const url = 'https://www.eQSL.cc/qslcard/UploadADIF.cfm';
     try {
@@ -444,11 +445,11 @@ export class SyncService {
       const count = countSubstring(adif, '<eor>');
       // eQSL 返回 "Result: 123 records were processed"
       if (respStr.indexOf('Result:') >= 0 || respStr.indexOf('records') >= 0) {
-        return { success: true, message: 'eQSL 上传成功（' + count + ' 条）', count };
+        return { success: true, message: 'eQSL' + I18n.t('sync.upload_ok_mid') + count + I18n.t('sync.upload_ok_suffix'), count };
       }
-      return { success: true, message: 'eQSL 上传完成（' + count + ' 条）', count };
+      return { success: true, message: 'eQSL' + I18n.t('sync.upload_done_mid') + count + I18n.t('sync.upload_ok_suffix'), count };
     } catch (e) {
-      return { success: false, message: 'eQSL 上传失败: ' + (e as Error).message, count: 0 };
+      return { success: false, message: I18n.t('sync.eqsl_upload_fail') + (e as Error).message, count: 0 };
     }
   }
 

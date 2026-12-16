@@ -15,6 +15,7 @@ import netSocket from '@ohos.net.socket';
 import { resolveHost, friendlyNetError } from './HttpUtil';
 import { lookupDxcc } from './DxccDatabase';
 import { freqToBand } from './GridLocator';
+import { I18n } from './I18n';
 
 /** RBN spot 数据 */
 export interface RbnSpot {
@@ -95,11 +96,11 @@ export class RbnService {
       });
       this.tcp.on('close', () => {
         this.connected = false;
-        this.notifyStatus(false, '连接已关闭');
+        this.notifyStatus(false, I18n.t('rbn.closed'));
       });
       this.tcp.on('connect', () => {
         this.connected = true;
-        this.notifyStatus(true, '已连接 ' + host + ':' + port.toString());
+        this.notifyStatus(true, I18n.t('rbn.connected_prefix') + host + ':' + port.toString());
       });
 
       // netSocket 不支持域名直连，先做 DNS 解析
@@ -107,7 +108,7 @@ export class RbnService {
       try {
         ip = await resolveHost(host);
       } catch (dnsErr) {
-        this.notifyStatus(false, 'DNS 解析失败: ' + (dnsErr as Error).message);
+        this.notifyStatus(false, I18n.t('rbn.dns_fail_prefix') + (dnsErr as Error).message);
         return false;
       }
       await this.tcp.connect({
@@ -134,7 +135,7 @@ export class RbnService {
     }
     this.connected = false;
     this.loginSent = false;
-    this.notifyStatus(false, '已断开');
+    this.notifyStatus(false, I18n.t('rbn.disconnected'));
   }
 
   /** 处理接收缓冲区：按行分割 */

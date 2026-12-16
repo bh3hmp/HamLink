@@ -6,6 +6,7 @@
  */
 import { http, connection } from '@kit.NetworkKit';
 import { BusinessError } from '@kit.BasicServicesKit';
+import { I18n } from './I18n';
 
 /**
  * 域名解析为 IPv4 地址（Socket 连接前置步骤）
@@ -17,7 +18,7 @@ export async function resolveHost(host: string): Promise<string> {
   }
   const addrs = await connection.getAddressesByName(host);
   if (addrs.length === 0 || addrs[0].address === '') {
-    throw new Error('DNS 解析失败: ' + host);
+    throw new Error(I18n.t('http.dns_fail') + host);
   }
   return addrs[0].address;
 }
@@ -26,9 +27,9 @@ export async function resolveHost(host: string): Promise<string> {
 export function friendlyNetError(err: Error): string {
   const msg = err.message;
   if (msg.includes('Operation in progress') || msg.includes('timed out') || msg.includes('Timeout')) {
-    return '连接失败: 服务器不可达或网络受限，请检查网络后重试';
+    return I18n.t('http.connect_fail_unreachable');
   }
-  return '连接失败: ' + msg;
+  return I18n.t('http.connect_fail_prefix') + msg;
 }
 
 export function httpGet(url: string, timeoutMs: number = 10000): Promise<string> {
@@ -46,11 +47,11 @@ export function httpGet(url: string, timeoutMs: number = 10000): Promise<string>
       } else if (typeof resp.result === 'string') {
         resolve(resp.result);
       } else {
-        reject(new Error(`HTTP 状态码异常: ${resp.responseCode}`));
+        reject(new Error(I18n.t('http.status_error') + resp.responseCode));
       }
     }).catch((err: BusinessError) => {
       client.destroy();
-      reject(new Error(`网络请求失败: ${err.message}`));
+      reject(new Error(I18n.t('http.request_fail') + err.message));
     });
   });
 }
@@ -73,11 +74,11 @@ export function httpPostJson(url: string, body: string, timeoutMs: number = 1500
       } else if (typeof resp.result === 'string') {
         resolve(resp.result);
       } else {
-        reject(new Error(`HTTP 状态码异常: ${resp.responseCode}`));
+        reject(new Error(I18n.t('http.status_error') + resp.responseCode));
       }
     }).catch((err: BusinessError) => {
       client.destroy();
-      reject(new Error(`网络请求失败: ${err.message}`));
+      reject(new Error(I18n.t('http.request_fail') + err.message));
     });
   });
 }
@@ -106,7 +107,7 @@ export function httpPut(url: string, body: string, headers: Record<string, strin
       }
     }).catch((err: BusinessError) => {
       client.destroy();
-      reject(new Error(`网络请求失败: ${err.message}`));
+      reject(new Error(I18n.t('http.request_fail') + err.message));
     });
   });
 }

@@ -9,6 +9,7 @@ import { relationalStore } from '@kit.ArkData';
 import { DbService, QsoInput } from './DbService';
 import { lookupDxcc } from './DxccDatabase';
 import { gridToLatLng, freqToBand } from './GridLocator';
+import { I18n } from './I18n';
 
 /** ADIF 解析结果 */
 export interface AdifParseResult {
@@ -71,11 +72,11 @@ export class AdifImporter {
           await DbService.insertQso(ctx, input);
           imported++;
         } catch (e) {
-          errors.push(`记录 ${total}: ${(e as Error).message}`);
+          errors.push(I18n.t('adif.record_prefix') + total + ': ' + (e as Error).message);
         }
       }
     } catch (e) {
-      errors.push('文件读取失败: ' + (e as Error).message);
+      errors.push(I18n.t('adif.file_read_fail') + (e as Error).message);
     }
 
     return { total, imported, skipped, errors };

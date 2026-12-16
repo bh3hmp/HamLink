@@ -1,4 +1,5 @@
 import { Theme } from '../common/Theme';
+import { I18n } from './I18n';
 /**
  * UtcClock — UTC 时间工具
  * 业余无线电通联标准使用 UTC 时间
@@ -68,10 +69,18 @@ export class UtcClock {
     return WEEKDAYS[d.getDay()];
   }
 
-  /** 星期几（中文） */
+  /** 星期几（本地化） */
   static dayOfWeekZh(d: Date): string {
-    const zh: string[] = ['日', '一', '二', '三', '四', '五', '六'];
-    return '星期' + zh[d.getDay()];
+    const names: string[] = [
+      I18n.t('clock.weekday.0'),
+      I18n.t('clock.weekday.1'),
+      I18n.t('clock.weekday.2'),
+      I18n.t('clock.weekday.3'),
+      I18n.t('clock.weekday.4'),
+      I18n.t('clock.weekday.5'),
+      I18n.t('clock.weekday.6')
+    ];
+    return names[d.getDay()];
   }
 
   /** 综合格式化 */
@@ -260,15 +269,15 @@ export class UtcClock {
   /** 判断当前传播条件描述 */
   static propagationCondition(kIndex: number): string {
     if (kIndex <= 2) {
-      return '极佳';
+      return I18n.t('home.mood.excellent');
     } else if (kIndex <= 3) {
-      return '良好';
+      return I18n.t('home.mood.good');
     } else if (kIndex <= 4) {
-      return '一般';
+      return I18n.t('home.mood.fair');
     } else if (kIndex <= 5) {
-      return '不稳定';
+      return I18n.t('clock.cond_unstable');
     } else {
-      return '差';
+      return I18n.t('clock.cond_poor');
     }
   }
 

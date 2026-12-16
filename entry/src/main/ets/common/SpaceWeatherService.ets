@@ -7,6 +7,7 @@
  * 注意：hamqsl XML 标签为 solarflux/kindex/aindex（无下划线）
  */
 import { httpGet, extractTag } from './HttpUtil';
+import { I18n } from './I18n';
 import { notificationManager } from '@kit.NotificationKit';
 import { preferences } from '@kit.ArkData';
 import { common } from '@kit.AbilityKit';
@@ -125,15 +126,32 @@ export class SpaceWeatherService {
     }
   }
 
-  /** 把数据转成卡片可用的 Record */
+  /** 把数据转成卡片可用的 Record（含按语言本地化的标签文案） */
   static toRecord(data: SolarData): Record<string, string> {
+    const kv = parseFloat(data.k);
+    let geoLabel = I18n.t('widget.geo.nodata');
+    if (!Number.isNaN(kv)) {
+      if (kv >= 5) {
+        geoLabel = I18n.t('widget.geo.storm');
+      } else if (kv >= 4) {
+        geoLabel = I18n.t('widget.geo.active');
+      } else {
+        geoLabel = I18n.t('widget.geo.quiet');
+      }
+    }
     return {
       'sfi': data.sfi,
       'kIndex': data.k,
       'aIndex': data.a,
       'sunspots': data.sunspots,
       'geoField': data.geoField,
-      'updated': data.updated
+      'updated': data.updated,
+      'title': I18n.t('widget.title'),
+      'sfiLabel': I18n.t('widget.sfi'),
+      'kLabelTxt': I18n.t('widget.k'),
+      'aLabelTxt': I18n.t('widget.a'),
+      'geoLabel': geoLabel,
+      'sunspotsTxt': I18n.t('widget.sunspots') + ' ' + data.sunspots
     };
   }
 
@@ -186,9 +204,10 @@ export class SpaceWeatherService {
       content: {
         notificationContentType: notificationManager.ContentType.NOTIFICATION_CONTENT_BASIC_TEXT,
         normal: {
-          title: '🌩️ 地磁暴警报 K=' + Math.round(k).toString(),
-          text: 'K 指数达到 ' + Math.round(k).toString() + '（A=' + aIndex + '），HF 传播可能严重受扰',
-          additionalText: '打开 HamLink「传播预测」查看各频段状况'
+          title: I18n.t('notify.storm.title') + Math.round(k).toString(),
+          text: I18n.t('notify.storm.text_prefix') + Math.round(k).toString()
+            + I18n.t('notify.storm.text_mid') + aIndex + I18n.t('notify.storm.text_suffix'),
+          additionalText: I18n.t('notify.storm.open_propagation')
         }
       }
     };

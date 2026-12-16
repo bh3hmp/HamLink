@@ -12,7 +12,6 @@ import { freqToBand } from '../common/GridLocator';
 import { I18n } from '../common/I18n';
 import { lookupDxcc, countryColorFor } from '../common/DxccDatabase';
 
-const CONTEST_NAMES: string[] = ['CQ WW DX', 'CQ WPX', 'CQ VHF', 'IARU HF', 'ARRL DX', 'ARRL 10m', 'ARRL VHF', 'WAE DC', 'Field Day', 'Sweepstakes', '自定义'];
 const EXP_POWER: string[] = ['HIGH', 'LOW', 'QRP'];
 const EXP_OP: string[] = ['SINGLE-OP', 'MULTI-OP', 'CHECKLOG'];
 const CONTEST_TYPES: ContestType[] = ['cqww', 'cqwpx', 'cqvhf', 'iaru', 'arrldx', 'arrl10', 'arrlvhf', 'waedc', 'fieldday', 'arrlss', 'custom'];
@@ -95,6 +94,11 @@ export struct ContestPage {
     return e !== null ? e.name : '';
   }
 
+  private contestNames(): string[] {
+    return ['CQ WW DX', 'CQ WPX', 'CQ VHF', 'IARU HF', 'ARRL DX', 'ARRL 10m',
+      'ARRL VHF', 'WAE DC', 'Field Day', 'Sweepstakes', I18n.t('contest.custom')];
+  }
+
   private async init(): Promise<void> {
     const ctx = this.getUIContext().getHostContext() as common.UIAbilityContext;
     this.myCall = await LocationService.getHomeCallsign(ctx);
@@ -126,7 +130,7 @@ export struct ContestPage {
   /** 打开新建竞赛表单（默认当前时间 ~ +24h） */
   private openSessSheet(): void {
     const now = Date.now();
-    this.sessName = this.rule.name;
+    this.sessName = ContestService.contestDisplayName(this.rule.type);
     this.sessTypeIdx = this.selectedContest;
     this.sessStart = this.fmtDateTime(now);
     this.sessEnd = this.fmtDateTime(now + 24 * 3600 * 1000);
@@ -139,15 +143,15 @@ export struct ContestPage {
     const startMs = this.parseDateTime(this.sessStart);
     const endMs = this.parseDateTime(this.sessEnd);
     if (name === '') {
-      this.getUIContext().getPromptAction().showToast({ message: '请输入竞赛名称' });
+      this.getUIContext().getPromptAction().showToast({ message: I18n.t('contest.toast_name') });
       return;
     }
     if (startMs === 0 || endMs === 0) {
-      this.getUIContext().getPromptAction().showToast({ message: '时间格式应为 YYYY-MM-DD HHMM' });
+      this.getUIContext().getPromptAction().showToast({ message: I18n.t('contest.toast_time') });
       return;
     }
     if (endMs <= startMs) {
-      this.getUIContext().getPromptAction().showToast({ message: '结束时间必须晚于开始时间' });
+      this.getUIContext().getPromptAction().showToast({ message: I18n.t('contest.toast_end') });
       return;
     }
     const ctx = this.getUIContext().getHostContext() as common.UIAbilityContext;
@@ -157,7 +161,7 @@ export struct ContestPage {
     this.activeSessionId = id;
     this.sessSheetOn = false;
     this.applySessionView();
-    this.getUIContext().getPromptAction().showToast({ message: '竞赛已创建: ' + name });
+    this.getUIContext().getPromptAction().showToast({ message: I18n.t('contest.created_prefix') + name });
   }
 
   /** 删除竞赛会话 */
@@ -186,9 +190,9 @@ export struct ContestPage {
 
   /** 会话下拉选项（含「全部记录」） */
   private sessionSelectOptions(): SelectOption[] {
-    const opts: SelectOption[] = [{ value: '全部记录（按类型）' }];
+    const opts: SelectOption[] = [{ value: I18n.t('contest.all_records') }];
     for (const s of this.typeSessions()) {
-      opts.push({ value: `${s.name} · ${this.fmtDateTime(s.startMs).substring(5)} 起` });
+      opts.push({ value: s.name + ' · ' + this.fmtDateTime(s.startMs).substring(5) + I18n.t('contest.session_from') });
     }
     return opts;
   }
@@ -205,14 +209,14 @@ export struct ContestPage {
 
   private sessionSelLabel(): string {
     if (this.activeSessionId === 0) {
-      return '全部记录（按类型）';
+      return I18n.t('contest.all_records');
     }
     for (const s of this.typeSessions()) {
       if (s.id === this.activeSessionId) {
         return s.name;
       }
     }
-    return '全部记录（按类型）';
+    return I18n.t('contest.all_records');
   }
 
   private onSessionSelect(idx: number): void {
@@ -245,7 +249,7 @@ export struct ContestPage {
     const filtered = ContestService.filterQsosByWindow(this.typeQsos, sess.startMs, sess.endMs);
     this.qsos = filtered;
     this.score = this.computeScore(filtered);
-    this.sessionInfo = `${sess.name} · 窗口内 ${filtered.length} 条`;
+    this.sessionInfo = sess.name + ' · ' + I18n.t('contest.window_prefix') + filtered.length.toString() + I18n.t('contest.window_suffix');
   }
 
   /** 从 QSO 列表计算积分 */
@@ -325,7 +329,7 @@ export struct ContestPage {
   /** 快速保存 */
   private async quickSave(): Promise<void> {
     if (this.inputCall.trim() === '') {
-      this.getUIContext().getPromptAction().showToast({ message: '请输入呼号' });
+      this.getUIContext().getPromptAction().showToast({ message: I18n.t('contest.toast_call') });
       return;
     }
     const ctx = this.getUIContext().getHostContext() as common.UIAbilityContext;
@@ -365,15 +369,18 @@ export struct ContestPage {
     // 构建结果提示
     if (result.duplicate) {
       this.dupWarning = true;
-      this.lastResult = '⚠ 重复！' + this.inputCall.trim().toUpperCase() + ' 在 ' + band + ' 已通联过';
-      this.getUIContext().getPromptAction().showToast({ message: '重复通联！' });
+      this.lastResult = I18n.t('contest.dup_prefix') + this.inputCall.trim().toUpperCase() +
+        I18n.t('contest.dup_mid') + band + I18n.t('contest.dup_suffix');
+      this.getUIContext().getPromptAction().showToast({ message: I18n.t('contest.toast_dup') });
     } else if (result.multiplier) {
       this.dupWarning = false;
-      this.lastResult = '★ 倍数！' + this.inputCall.trim().toUpperCase() + ' +' + result.points.toString() + '分';
-      this.getUIContext().getPromptAction().showToast({ message: '新倍数！' });
+      this.lastResult = I18n.t('contest.mult_prefix') + this.inputCall.trim().toUpperCase() +
+        ' +' + result.points.toString() + I18n.t('contest.pts_suffix');
+      this.getUIContext().getPromptAction().showToast({ message: I18n.t('contest.toast_mult') });
     } else {
       this.dupWarning = false;
-      this.lastResult = '✓ 已保存 ' + this.inputCall.trim().toUpperCase() + ' +' + result.points.toString() + '分';
+      this.lastResult = I18n.t('contest.saved_prefix') + this.inputCall.trim().toUpperCase() +
+        ' +' + result.points.toString() + I18n.t('contest.pts_suffix');
     }
 
     // 清空输入
@@ -414,7 +421,7 @@ export struct ContestPage {
   /** 多选：删除所选 QSO */
   private async deleteSelected(): Promise<void> {
     if (this.selIds.size === 0) {
-      this.getUIContext().getPromptAction().showToast({ message: '请先选择要删除的记录' });
+      this.getUIContext().getPromptAction().showToast({ message: I18n.t('contest.toast_select_first') });
       return;
     }
     const ctx = this.getUIContext().getHostContext() as common.UIAbilityContext;
@@ -430,16 +437,16 @@ export struct ContestPage {
       this.selIds = new Set<number>();
       this.selMode = false;
       await this.reload();
-      this.getUIContext().getPromptAction().showToast({ message: `已删除 ${n.toString()} 条` });
+      this.getUIContext().getPromptAction().showToast({ message: I18n.t('contest.deleted_prefix') + n.toString() + I18n.t('contest.deleted_suffix') });
     } catch (e) {
-      this.getUIContext().getPromptAction().showToast({ message: '删除失败: ' + (e as Error).message });
+      this.getUIContext().getPromptAction().showToast({ message: I18n.t('contest.toast_delete_fail') + (e as Error).message });
     }
   }
 
   /** 打开导出信息表单（先填竞赛信息，再选路径保存） */
   private openExportSheet(): void {
     if (this.qsos.length === 0) {
-      this.getUIContext().getPromptAction().showToast({ message: '当前没有可导出的 QSO' });
+      this.getUIContext().getPromptAction().showToast({ message: I18n.t('contest.toast_no_export') });
       return;
     }
     this.expCall = this.myCall;
@@ -459,11 +466,11 @@ export struct ContestPage {
   private async doExport(): Promise<void> {
     const call = this.expCall.trim().toUpperCase();
     if (call === '') {
-      this.getUIContext().getPromptAction().showToast({ message: '请输入呼号（CALLSIGN）' });
+      this.getUIContext().getPromptAction().showToast({ message: I18n.t('contest.toast_exp_call') });
       return;
     }
     if (this.qsos.length === 0) {
-      this.getUIContext().getPromptAction().showToast({ message: '当前没有可导出的 QSO' });
+      this.getUIContext().getPromptAction().showToast({ message: I18n.t('contest.toast_no_export') });
       return;
     }
     const info: CabrilloInfo = {
@@ -499,10 +506,10 @@ export struct ContestPage {
       fs.closeSync(file);
       this.exportSheetOn = false;
       this.getUIContext().getPromptAction().showToast({
-        message: 'Cabrillo 已保存（' + this.qsos.length.toString() + ' 条）'
+        message: I18n.t('contest.cab_saved_prefix') + this.qsos.length.toString() + I18n.t('contest.cab_saved_suffix')
       });
     } catch (e) {
-      this.getUIContext().getPromptAction().showToast({ message: '保存失败: ' + (e as Error).message });
+      this.getUIContext().getPromptAction().showToast({ message: I18n.t('contest.toast_save_fail') + (e as Error).message });
     }
   }
 
@@ -511,17 +518,17 @@ export struct ContestPage {
       // ===== 竞赛（类型 / 会话 / 导出，统一入口） =====
       Column({ space: 8 }) {
         Row({ space: 8 }) {
-          Text('竞赛')
+          Text(I18n.t('contest.label_contest'))
             .fontSize(11)
             .fontColor(Theme.color('text_secondary'))
             .width(32)
-          Select(CONTEST_NAMES.map((n: string): SelectOption => { return { value: n }; }))
+          Select(this.contestNames().map((n: string): SelectOption => { return { value: n }; }))
             .selected(this.selectedContest)
-            .value(this.rule.name)
+            .value(ContestService.contestDisplayName(this.rule.type))
             .onSelect((idx: number) => { this.switchContest(idx); })
             .layoutWeight(1)
             .height(32)
-          Text('导出 Cabrillo ↗')
+          Text(I18n.t('contest.export_cabrillo'))
             .fontSize(11)
             .fontColor(Theme.color('accent'))
             .onClick(() => { this.openExportSheet(); })
@@ -529,7 +536,7 @@ export struct ContestPage {
         .width('100%')
 
         Row({ space: 8 }) {
-          Text('会话')
+          Text(I18n.t('contest.session'))
             .fontSize(11)
             .fontColor(Theme.color('text_secondary'))
             .width(32)
@@ -539,14 +546,14 @@ export struct ContestPage {
             .onSelect((idx: number) => { this.onSessionSelect(idx); })
             .layoutWeight(1)
             .height(32)
-          Text('＋新建')
+          Text(I18n.t('contest.new_session'))
             .fontSize(11)
             .fontColor(Theme.color('accent'))
             .onClick(() => {
               this.openSessSheet();
             })
           if (this.activeSessionId > 0) {
-            Text('删除')
+            Text(I18n.t('common.delete'))
               .fontSize(11)
               .fontColor(Theme.color('danger'))
               .onClick(() => {
@@ -563,7 +570,7 @@ export struct ContestPage {
             .width('100%')
             .maxLines(1)
         } else if (this.typeSessions().length === 0) {
-          Text('未创建会话：默认统计本类型全部记录；点「＋新建」可按起止时间归属记录并单独导出。')
+          Text(I18n.t('contest.no_session_hint'))
             .fontSize(10)
             .fontColor(Theme.color('text_tertiary'))
             .width('100%')
@@ -585,23 +592,23 @@ export struct ContestPage {
       Row({ space: 8 }) {
         Column() {
           Text(this.score.validQso.toString()).fontSize(16).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary'))
-          Text('有效').fontSize(10).fontColor(Theme.color('text_secondary'))
+          Text(I18n.t('contest.stat_valid')).fontSize(10).fontColor(Theme.color('text_secondary'))
         }.layoutWeight(1).alignItems(HorizontalAlign.Center)
         Column() {
           Text(this.score.duplicates.toString()).fontSize(16).fontWeight(FontWeight.Bold).fontColor(Theme.color('danger'))
-          Text('重复').fontSize(10).fontColor(Theme.color('text_secondary'))
+          Text(I18n.t('contest.stat_dup')).fontSize(10).fontColor(Theme.color('text_secondary'))
         }.layoutWeight(1).alignItems(HorizontalAlign.Center)
         Column() {
           Text(this.score.multipliers.toString()).fontSize(16).fontWeight(FontWeight.Bold).fontColor(Theme.color('warning'))
-          Text('倍数').fontSize(10).fontColor(Theme.color('text_secondary'))
+          Text(I18n.t('contest.stat_mult')).fontSize(10).fontColor(Theme.color('text_secondary'))
         }.layoutWeight(1).alignItems(HorizontalAlign.Center)
         Column() {
           Text(this.score.totalPoints.toString()).fontSize(16).fontWeight(FontWeight.Bold).fontColor(Theme.color('success'))
-          Text('积分').fontSize(10).fontColor(Theme.color('text_secondary'))
+          Text(I18n.t('contest.stat_points')).fontSize(10).fontColor(Theme.color('text_secondary'))
         }.layoutWeight(1).alignItems(HorizontalAlign.Center)
         Column() {
           Text(this.score.finalScore.toString()).fontSize(20).fontWeight(FontWeight.Bold).fontColor(Theme.color('purple'))
-          Text('总分').fontSize(10).fontColor(Theme.color('text_secondary'))
+          Text(I18n.t('contest.stat_total')).fontSize(10).fontColor(Theme.color('text_secondary'))
         }.layoutWeight(1.5).alignItems(HorizontalAlign.Center)
       }
       .width('100%')
@@ -611,9 +618,9 @@ export struct ContestPage {
 
       // 快速录入区
       Column({ space: 8 }) {
-        Text('快速录入').fontSize(14).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary'))
+        Text(I18n.t('contest.quick_entry')).fontSize(14).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary'))
 
-        TextInput({ text: this.inputCall, placeholder: '呼号（大写）' })
+        TextInput({ text: this.inputCall, placeholder: I18n.t('contest.call_ph') })
           .onChange((v: string) => { this.inputCall = v; })
           .width('100%')
 
@@ -645,52 +652,52 @@ export struct ContestPage {
         Scroll() {
           Row({ space: 8 }) {
             Column({ space: 2 }) {
-              Text('发').fontSize(10).fontColor(Theme.color('text_secondary'))
+              Text(I18n.t('contest.sent')).fontSize(10).fontColor(Theme.color('text_secondary'))
               TextInput({ text: this.rstSent })
                 .width(60).height(32).fontSize(12)
                 .onChange((v: string) => { this.rstSent = v; })
             }
             Column({ space: 2 }) {
-              Text('收').fontSize(10).fontColor(Theme.color('text_secondary'))
+              Text(I18n.t('contest.recv')).fontSize(10).fontColor(Theme.color('text_secondary'))
               TextInput({ text: this.rstRecv })
                 .width(60).height(32).fontSize(12)
                 .onChange((v: string) => { this.rstRecv = v; })
             }
           if (this.rule.exchangeMode === 'fdSection') {
             Column({ space: 2 }) {
-              Text('类别(发)').fontSize(10).fontColor(Theme.color('text_secondary'))
+              Text(I18n.t('contest.fd_class_sent')).fontSize(10).fontColor(Theme.color('text_secondary'))
               TextInput({ text: this.fdSentClass, placeholder: '1A' })
                 .width(52).height(32).fontSize(12)
                 .onChange((v: string) => { this.fdSentClass = v; })
             }
             Column({ space: 2 }) {
-              Text('分区(发)').fontSize(10).fontColor(Theme.color('text_secondary'))
+              Text(I18n.t('contest.fd_sect_sent')).fontSize(10).fontColor(Theme.color('text_secondary'))
               TextInput({ text: this.fdSentSection, placeholder: 'DX' })
                 .width(56).height(32).fontSize(12)
                 .onChange((v: string) => { this.fdSentSection = v; })
             }
             Column({ space: 2 }) {
-              Text('类别(收)').fontSize(10).fontColor(Theme.color('text_secondary'))
+              Text(I18n.t('contest.fd_class_recv')).fontSize(10).fontColor(Theme.color('text_secondary'))
               TextInput({ text: this.fdRecvClass, placeholder: '3A' })
                 .width(52).height(32).fontSize(12)
                 .onChange((v: string) => { this.fdRecvClass = v; })
             }
             Column({ space: 2 }) {
-              Text('分区(收)').fontSize(10).fontColor(Theme.color('text_secondary'))
+              Text(I18n.t('contest.fd_sect_recv')).fontSize(10).fontColor(Theme.color('text_secondary'))
               TextInput({ text: this.fdRecvSection, placeholder: 'MDC' })
                 .width(56).height(32).fontSize(12)
                 .onChange((v: string) => { this.fdRecvSection = v; })
             }
           } else {
             Column({ space: 2 }) {
-              Text(this.rule.sentLabel)
+              Text(I18n.t(this.rule.sentLabel))
                 .fontSize(10).fontColor(Theme.color('text_secondary')).maxLines(1)
               TextInput({ text: this.exchangeSent })
                 .width(110).height(32).fontSize(12)
                 .onChange((v: string) => { this.exchangeSent = v; })
             }
             Column({ space: 2 }) {
-              Text(this.rule.recvLabel)
+              Text(I18n.t(this.rule.recvLabel))
                 .fontSize(10).fontColor(Theme.color('text_secondary')).maxLines(1)
               TextInput({ text: this.exchangeRecv, placeholder: '?' })
                 .width(110).height(32).fontSize(12)
@@ -704,7 +711,7 @@ export struct ContestPage {
         .scrollBar(BarState.Off)
         .width('100%')
 
-        Text(this.rule.exchangeHint)
+        Text(I18n.t(this.rule.exchangeHint))
           .fontSize(10)
           .fontColor(Theme.color('text_tertiary'))
           .width('100%')
@@ -721,7 +728,7 @@ export struct ContestPage {
         }
 
         Row({ space: 10 }) {
-          Button('保存 QSO')
+          Button(I18n.t('log.save_qso'))
             .layoutWeight(1)
             .backgroundColor(Theme.color('success_strong'))
             .onClick(() => { this.quickSave(); })
@@ -737,33 +744,33 @@ export struct ContestPage {
       // QSO 列表
       if (this.qsos.length > 0) {
         Row({ space: 8 }) {
-          Text('通联记录（' + this.qsos.length.toString() + ' 条）')
+          Text(I18n.t('contest.qso_list_prefix') + this.qsos.length.toString() + I18n.t('contest.qso_list_suffix'))
             .fontSize(13).fontColor(Theme.color('text_secondary'))
           Blank()
           if (!this.selMode) {
-            Text('选择')
+            Text(I18n.t('contest.select'))
               .fontSize(12)
               .fontColor(Theme.color('accent'))
               .onClick(() => {
                 this.selMode = true;
               })
           } else {
-            Text(`已选 ${this.selIds.size.toString()}`)
+            Text(I18n.t('contest.selected_prefix') + this.selIds.size.toString())
               .fontSize(11)
               .fontColor(Theme.color('text_secondary'))
-            Text('全选')
+            Text(I18n.t('contest.select_all'))
               .fontSize(12)
               .fontColor(Theme.color('accent'))
               .onClick(() => {
                 this.selectAll();
               })
-            Text('删除所选')
+            Text(I18n.t('contest.delete_selected'))
               .fontSize(12)
               .fontColor(Theme.color('danger'))
               .onClick(() => {
                 this.deleteSelected();
               })
-            Text('取消')
+            Text(I18n.t('common.cancel'))
               .fontSize(12)
               .fontColor(Theme.color('text_secondary'))
               .onClick(() => {
@@ -849,19 +856,19 @@ export struct ContestPage {
   exportForm() {
     Column({ space: 10 }) {
       Row() {
-        Text('导出 Cabrillo')
+        Text(I18n.t('contest.export_title'))
           .fontSize(17)
           .fontWeight(FontWeight.Bold)
           .fontColor(Theme.color('text_primary'))
         Blank()
-        Text(`${this.qsos.length.toString()} 条 QSO · 保存后选择路径`)
+        Text(this.qsos.length.toString() + I18n.t('contest.export_count_suffix') + I18n.t('contest.export_path_hint'))
           .fontSize(10)
           .fontColor(Theme.color('text_tertiary'))
       }
       .width('100%')
 
       Row({ space: 8 }) {
-        TextInput({ text: this.expCall, placeholder: '呼号 CALLSIGN（必填）' })
+        TextInput({ text: this.expCall, placeholder: I18n.t('contest.exp_call_ph') })
           .layoutWeight(1)
           .height(38)
           .fontFamily('monospace')
@@ -869,7 +876,7 @@ export struct ContestPage {
           .fontColor(Theme.color('text_primary'))
           .placeholderColor(Theme.color('text_tertiary'))
           .onChange((v: string) => { this.expCall = v; })
-        TextInput({ text: this.expOperators, placeholder: '操作员' })
+        TextInput({ text: this.expOperators, placeholder: I18n.t('contest.exp_op_ph') })
           .layoutWeight(1)
           .height(38)
           .fontFamily('monospace')
@@ -881,14 +888,14 @@ export struct ContestPage {
       .width('100%')
 
       Row({ space: 8 }) {
-        TextInput({ text: this.expName, placeholder: '姓名 NAME' })
+        TextInput({ text: this.expName, placeholder: I18n.t('contest.exp_name_ph') })
           .layoutWeight(1)
           .height(38)
           .backgroundColor(Theme.color('page_bg'))
           .fontColor(Theme.color('text_primary'))
           .placeholderColor(Theme.color('text_tertiary'))
           .onChange((v: string) => { this.expName = v; })
-        TextInput({ text: this.expEmail, placeholder: '邮箱 EMAIL' })
+        TextInput({ text: this.expEmail, placeholder: I18n.t('contest.exp_email_ph') })
           .layoutWeight(1)
           .height(38)
           .backgroundColor(Theme.color('page_bg'))
@@ -915,7 +922,7 @@ export struct ContestPage {
       .width('100%')
 
       Row({ space: 8 }) {
-        TextInput({ text: this.expClub, placeholder: '俱乐部 CLUB（可选）' })
+        TextInput({ text: this.expClub, placeholder: I18n.t('contest.exp_club_ph') })
           .layoutWeight(1)
           .height(38)
           .backgroundColor(Theme.color('page_bg'))
@@ -932,7 +939,7 @@ export struct ContestPage {
             .fontSize(10)
             .fontColor(Theme.color('text_secondary'))
             .width(66)
-          TextInput({ text: this.expLocation, placeholder: 'ARRL 分区（境外填 DX）' })
+          TextInput({ text: this.expLocation, placeholder: I18n.t('contest.exp_loc_ph') })
             .layoutWeight(1)
             .height(36)
             .fontFamily('monospace')
@@ -945,7 +952,7 @@ export struct ContestPage {
       }
 
       if (this.rule.needAddress) {
-        TextInput({ text: this.expAddress, placeholder: '邮寄地址 ADDRESS（该赛事提交日志要求填写）' })
+        TextInput({ text: this.expAddress, placeholder: I18n.t('contest.exp_addr_ph') })
           .width('100%')
           .height(36)
           .backgroundColor(Theme.color('page_bg'))
@@ -953,14 +960,14 @@ export struct ContestPage {
           .placeholderColor(Theme.color('text_tertiary'))
           .onChange((v: string) => { this.expAddress = v; })
         Row({ space: 8 }) {
-          TextInput({ text: this.expCity, placeholder: '城市 CITY' })
+          TextInput({ text: this.expCity, placeholder: I18n.t('contest.exp_city_ph') })
             .layoutWeight(1)
             .height(36)
             .backgroundColor(Theme.color('page_bg'))
             .fontColor(Theme.color('text_primary'))
             .placeholderColor(Theme.color('text_tertiary'))
             .onChange((v: string) => { this.expCity = v; })
-          TextInput({ text: this.expPostal, placeholder: '邮编 POSTAL' })
+          TextInput({ text: this.expPostal, placeholder: I18n.t('contest.exp_postal_ph') })
             .width(150)
             .height(36)
             .backgroundColor(Theme.color('page_bg'))
@@ -972,7 +979,7 @@ export struct ContestPage {
       }
 
       Row({ space: 8 }) {
-        Button('取消')
+        Button(I18n.t('common.cancel'))
           .layoutWeight(1)
           .height(42)
           .backgroundColor(Theme.color('card_bg'))
@@ -980,7 +987,7 @@ export struct ContestPage {
           .onClick(() => {
             this.exportSheetOn = false;
           })
-        Button('生成并选择保存位置')
+        Button(I18n.t('contest.exp_generate'))
           .layoutWeight(2)
           .height(42)
           .fontSize(14)
@@ -999,22 +1006,22 @@ export struct ContestPage {
   sessForm() {
     Column({ space: 10 }) {
       Row() {
-        Text('新建竞赛')
+        Text(I18n.t('contest.sess_title'))
           .fontSize(17)
           .fontWeight(FontWeight.Bold)
           .fontColor(Theme.color('text_primary'))
         Blank()
-        Text('按起止时间归属 QSO')
+        Text(I18n.t('contest.sess_hint'))
           .fontSize(10)
           .fontColor(Theme.color('text_tertiary'))
       }
       .width('100%')
 
       Row({ space: 8 }) {
-        Text('类型').fontSize(12).fontColor(Theme.color('text_secondary'))
-        Select(CONTEST_NAMES.map((n: string): SelectOption => { return { value: n }; }))
+        Text(I18n.t('contest.type')).fontSize(12).fontColor(Theme.color('text_secondary'))
+        Select(this.contestNames().map((n: string): SelectOption => { return { value: n }; }))
           .selected(this.sessTypeIdx)
-          .value(CONTEST_NAMES[this.sessTypeIdx])
+          .value(this.contestNames()[this.sessTypeIdx])
           .layoutWeight(1)
           .height(32)
           .onSelect((idx: number) => {
@@ -1024,7 +1031,7 @@ export struct ContestPage {
       }
       .width('100%')
 
-      TextInput({ text: this.sessName, placeholder: '竞赛名称' })
+      TextInput({ text: this.sessName, placeholder: I18n.t('contest.name_ph') })
         .width('100%')
         .height(38)
         .backgroundColor(Theme.color('page_bg'))
@@ -1033,7 +1040,7 @@ export struct ContestPage {
         .onChange((v: string) => { this.sessName = v; })
 
       Row({ space: 8 }) {
-        Text('开始').fontSize(12).fontColor(Theme.color('text_secondary'))
+        Text(I18n.t('contest.start')).fontSize(12).fontColor(Theme.color('text_secondary'))
         TextInput({ text: this.sessStart, placeholder: 'YYYY-MM-DD HHMM' })
           .layoutWeight(1)
           .height(38)
@@ -1046,7 +1053,7 @@ export struct ContestPage {
       .width('100%')
 
       Row({ space: 8 }) {
-        Text('结束').fontSize(12).fontColor(Theme.color('text_secondary'))
+        Text(I18n.t('contest.end')).fontSize(12).fontColor(Theme.color('text_secondary'))
         TextInput({ text: this.sessEnd, placeholder: 'YYYY-MM-DD HHMM' })
           .layoutWeight(1)
           .height(38)
@@ -1058,7 +1065,7 @@ export struct ContestPage {
       }
       .width('100%')
 
-      Button('创建竞赛')
+      Button(I18n.t('contest.create'))
         .width('100%')
         .height(42)
         .fontSize(15)

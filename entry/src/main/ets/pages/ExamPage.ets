@@ -120,14 +120,14 @@ export struct ExamPage {
       return;
     }
     this.getUIContext().showAlertDialog({
-      message: '确定清空 ' + this.cls + ' 类错题本吗？共 ' + n.toString() + ' 题，清空后不可恢复。',
+      message: I18n.t('exam.clear_wrong_prefix') + this.cls + I18n.t('exam.clear_wrong_mid') + n.toString() + I18n.t('exam.clear_wrong_suffix'),
       primaryButton: {
-        value: '取消',
+        value: I18n.t('common.cancel'),
         action: () => {
         }
       },
       secondaryButton: {
-        value: '清空',
+        value: I18n.t('exam.clear'),
         fontColor: Theme.color('danger'),
         action: (): void => {
           this.doClearWrong();
@@ -143,12 +143,12 @@ export struct ExamPage {
 
   private modeLabel(mode: string): string {
     if (mode === MODE_EXAM) {
-      return '模拟考试';
+      return I18n.t('exam.mode_exam');
     }
     if (mode === MODE_WRONG) {
-      return '错题重练';
+      return I18n.t('exam.mode_wrong');
     }
-    return '随机练习';
+    return I18n.t('exam.mode_practice');
   }
 
   private optionLetter(i: number): string {
@@ -177,7 +177,7 @@ export struct ExamPage {
       this.errorMsg = '';
     } catch (_e) {
       this.pool = [];
-      this.errorMsg = '题库加载失败，请重试';
+      this.errorMsg = I18n.t('exam.load_fail');
     }
     this.loading = false;
     return this.pool;
@@ -203,7 +203,7 @@ export struct ExamPage {
       }
       session = ExamService.sampleQuestions(wrongs, wrongs.length);
       if (session.length === 0) {
-        this.errorMsg = '错题本是空的，先去做几道题吧';
+        this.errorMsg = I18n.t('exam.wrong_empty');
         return;
       }
     } else if (mode === MODE_EXAM) {
@@ -420,13 +420,13 @@ export struct ExamPage {
 
   private passedText(): string {
     if (this.mode === MODE_EXAM) {
-      return this.isPassed() ? '🎉 考试通过' : '未通过';
+      return this.isPassed() ? I18n.t('exam.passed') : I18n.t('exam.not_passed');
     }
     if (this.answeredCount === 0) {
-      return '练习结束';
+      return I18n.t('exam.practice_done');
     }
     const pct = Math.round(this.correctCount * 100 / this.answeredCount);
-    return '正确率 ' + pct.toString() + '%';
+    return I18n.t('exam.accuracy_prefix') + pct.toString() + '%';
   }
 
   /** 错题回顾列表（考试：全部错题含未答；练习：已答错的题） */
@@ -508,12 +508,12 @@ export struct ExamPage {
   homeView() {
     Scroll() {
       Column() {
-        Text('业余无线电台操作技术能力验证')
+        Text(I18n.t('exam.page_title'))
           .fontSize(18)
           .fontWeight(FontWeight.Bold)
           .fontColor(Theme.color('text_primary'))
           .margin({ top: 12, bottom: 4 })
-        Text('题库：CRAC 2025 年版 · HamCQ 社区开源维护')
+        Text(I18n.t('exam.bank_source'))
           .fontSize(11)
           .fontColor(Theme.color('text_tertiary'))
           .margin({ bottom: 16 })
@@ -522,17 +522,17 @@ export struct ExamPage {
         Row() {
           ForEach(ExamService.allRules(), (r: ExamRule) => {
             Column({ space: 4 }) {
-              Text(r.cls + ' 类')
+              Text(r.cls + I18n.t('exam.class_suffix'))
                 .fontSize(16)
                 .fontWeight(FontWeight.Bold)
                 .fontColor(this.cls === r.cls ? '#ffffff' : Theme.color('text_primary'))
-              Text('卷面 ' + r.examCount + ' 题')
+              Text(I18n.t('exam.exam_count_prefix') + r.examCount + I18n.t('exam.count_suffix'))
                 .fontSize(10)
                 .fontColor(this.cls === r.cls ? '#ffffff' : Theme.color('text_secondary'))
-              Text('及格 ' + r.passCount + ' 题')
+              Text(I18n.t('exam.pass_count_prefix') + r.passCount + I18n.t('exam.count_suffix'))
                 .fontSize(10)
                 .fontColor(this.cls === r.cls ? '#ffffff' : Theme.color('text_tertiary'))
-              Text('错题 ' + this.wrongCountOf(r.cls).toString())
+              Text(I18n.t('exam.wrong_count_prefix') + this.wrongCountOf(r.cls).toString())
                 .fontSize(10)
                 .fontColor(this.cls === r.cls ? Theme.color('accent_soft') : Theme.color('warning'))
             }
@@ -561,11 +561,11 @@ export struct ExamPage {
 
         // 模式入口
         Column({ space: 10 }) {
-          this.modeCard({ mode: MODE_PRACTICE, icon: '🎲', title: '随机练习', desc: '随机抽取 30 题，每题即时判分' })
-          this.modeCard({ mode: MODE_EXAM, icon: '📝', title: '模拟考试', desc: '按真实规则组卷，交卷后统一判分' })
-          this.modeCard({ mode: MODE_WRONG, icon: '🔁', title: '错题重练', desc: '重做本类错题（当前 ' + this.wrongCountOf(this.cls).toString() + ' 题）' })
+          this.modeCard({ mode: MODE_PRACTICE, icon: '🎲', title: I18n.t('exam.mode_practice'), desc: I18n.t('exam.practice_desc') })
+          this.modeCard({ mode: MODE_EXAM, icon: '📝', title: I18n.t('exam.mode_exam'), desc: I18n.t('exam.exam_desc') })
+          this.modeCard({ mode: MODE_WRONG, icon: '🔁', title: I18n.t('exam.mode_wrong'), desc: I18n.t('exam.wrong_desc_prefix') + this.wrongCountOf(this.cls).toString() + I18n.t('exam.wrong_desc_suffix') })
           if (this.wrongCountOf(this.cls) > 0) {
-            Text('🗑️ 清空本类错题本')
+            Text(I18n.t('exam.clear_wrong_label'))
               .fontSize(12)
               .fontColor(Theme.color('danger'))
               .padding({ top: 4, bottom: 4 })
@@ -580,14 +580,14 @@ export struct ExamPage {
         // 历史记录
         if (this.history.length > 0) {
           Column() {
-            Text('最近记录')
+            Text(I18n.t('exam.recent_history'))
               .fontSize(14)
               .fontWeight(FontWeight.Bold)
               .fontColor(Theme.color('text_primary'))
               .margin({ bottom: 8 })
             ForEach(this.history.slice(0, 5), (rec: ExamHistoryRecord) => {
               Row() {
-                Text(rec.cls + '类')
+                Text(rec.cls + I18n.t('exam.cls_chip_suffix'))
                   .fontSize(12)
                   .fontWeight(FontWeight.Medium)
                   .fontColor(Theme.color('accent'))
@@ -622,14 +622,14 @@ export struct ExamPage {
 
         // 题库来源说明
         Column({ space: 4 }) {
-          Text('题库来源')
+          Text(I18n.t('exam.source_title'))
             .fontSize(12)
             .fontWeight(FontWeight.Bold)
             .fontColor(Theme.color('text_secondary'))
-          Text('《业余无线电台操作技术能力验证题库（2025年版）》')
+          Text(I18n.t('exam.source_book'))
             .fontSize(10)
             .fontColor(Theme.color('text_tertiary'))
-          Text('github.com/HamCQ/Exam · WTFPL 开源题库项目')
+          Text(I18n.t('exam.source_project'))
             .fontSize(10)
             .fontColor(Theme.color('text_tertiary'))
         }
@@ -666,7 +666,7 @@ export struct ExamPage {
       }
       .alignItems(HorizontalAlign.Start)
       .layoutWeight(1)
-      Text('开始 ›')
+      Text(I18n.t('exam.start'))
         .fontSize(12)
         .fontColor(Theme.color('accent'))
     }
@@ -692,7 +692,7 @@ export struct ExamPage {
           .padding({ left: 6, right: 6, top: 2, bottom: 2 })
           .borderRadius(4)
         if (this.safeQuestion().isMulti) {
-          Text('多选')
+          Text(I18n.t('exam.multi_select'))
             .fontSize(10)
             .fontColor(Theme.color('warning'))
             .backgroundColor(Theme.color('warning_soft'))
@@ -719,7 +719,7 @@ export struct ExamPage {
 
       // 多选题提交按钮（练习/错题模式）
       if (this.mode !== MODE_EXAM && this.safeQuestion().isMulti && !this.revealed) {
-        Button('确认答案')
+        Button(I18n.t('exam.confirm_answer'))
           .fontSize(14)
           .fontWeight(FontWeight.Medium)
           .backgroundColor(this.selected.length > 0 ? Theme.color('accent') : Theme.color('text_disabled'))
@@ -735,12 +735,12 @@ export struct ExamPage {
       // 练习模式判分结果
       if (this.mode !== MODE_EXAM && this.revealed) {
         Row({ space: 6 }) {
-          Text(this.isCorrectAnswer(this.selected, this.safeQuestion()) ? '✓ 回答正确' : '✗ 回答错误')
+          Text(this.isCorrectAnswer(this.selected, this.safeQuestion()) ? I18n.t('exam.answer_correct') : I18n.t('exam.answer_wrong'))
             .fontSize(13)
             .fontWeight(FontWeight.Bold)
             .fontColor(this.isCorrectAnswer(this.selected, this.safeQuestion()) ? Theme.color('success') : Theme.color('danger'))
           if (this.safeQuestion().isMulti) {
-            Text('正确答案：' + this.lettersOf(this.safeQuestion().answerIdx))
+            Text(I18n.t('exam.correct_answer_prefix') + this.lettersOf(this.safeQuestion().answerIdx))
               .fontSize(12)
               .fontColor(Theme.color('text_secondary'))
           }
@@ -761,14 +761,14 @@ export struct ExamPage {
     Column() {
       // 顶部状态栏
       Row() {
-        Text('‹ 退出')
+        Text(I18n.t('exam.exit'))
           .fontSize(13)
           .fontColor(Theme.color('text_secondary'))
           .onClick(() => {
             this.confirmQuit();
           })
         Blank()
-        Text(this.cls + '类 · ' + this.modeLabel(this.mode))
+        Text(this.cls + I18n.t('exam.cls_mode_sep') + this.modeLabel(this.mode))
           .fontSize(11)
           .fontColor(Theme.color('text_secondary'))
         Blank()
@@ -818,7 +818,7 @@ export struct ExamPage {
       // 底部导航
       Row() {
         if (this.mode === MODE_EXAM) {
-          Button('上一题')
+          Button(I18n.t('exam.prev'))
             .fontSize(14)
             .backgroundColor(Theme.color('fill_bg'))
             .fontColor(Theme.color('text_secondary'))
@@ -829,7 +829,7 @@ export struct ExamPage {
             })
         }
         if (this.isLastQuestion()) {
-          Button(this.mode === MODE_EXAM ? '交卷' : '完成练习')
+          Button(this.mode === MODE_EXAM ? I18n.t('exam.submit_exam') : I18n.t('exam.finish_practice'))
             .fontSize(14)
             .fontWeight(FontWeight.Medium)
             .backgroundColor(this.mode === MODE_EXAM ? Theme.color('success_strong') : Theme.color('accent'))
@@ -844,7 +844,7 @@ export struct ExamPage {
               }
             })
         } else {
-          Button('下一题')
+          Button(I18n.t('exam.next'))
             .fontSize(14)
             .backgroundColor(Theme.color('accent'))
             .fontColor('#ffffff')
@@ -872,7 +872,7 @@ export struct ExamPage {
           .fontWeight(FontWeight.Bold)
           .fontColor(this.isPassed() ? Theme.color('success') : Theme.color('danger'))
           .margin({ top: 24, bottom: 4 })
-        Text(this.cls + '类 · ' + this.modeLabel(this.mode))
+        Text(this.cls + I18n.t('exam.cls_mode_sep') + this.modeLabel(this.mode))
           .fontSize(12)
           .fontColor(Theme.color('text_secondary'))
           .margin({ bottom: 16 })
@@ -883,7 +883,7 @@ export struct ExamPage {
               .fontSize(24)
               .fontWeight(FontWeight.Bold)
               .fontColor(Theme.color('success'))
-            Text('答对')
+            Text(I18n.t('exam.correct_label'))
               .fontSize(11)
               .fontColor(Theme.color('text_secondary'))
           }
@@ -898,7 +898,7 @@ export struct ExamPage {
               .fontSize(24)
               .fontWeight(FontWeight.Bold)
               .fontColor(Theme.color('danger'))
-            Text('答错')
+            Text(I18n.t('exam.wrong_label'))
               .fontSize(11)
               .fontColor(Theme.color('text_secondary'))
           }
@@ -914,7 +914,7 @@ export struct ExamPage {
               .fontWeight(FontWeight.Bold)
               .fontColor(Theme.color('text_primary'))
               .fontFamily('monospace')
-            Text('用时')
+            Text(I18n.t('exam.time_used'))
               .fontSize(11)
               .fontColor(Theme.color('text_secondary'))
           }
@@ -929,8 +929,8 @@ export struct ExamPage {
 
         // 考试模式及格线提示
         if (this.mode === MODE_EXAM) {
-          Text('及格线 ' + this.rule().passCount + ' 题 · ' +
-            (this.isPassed() ? '恭喜通过，可申请设置 ' + this.cls + ' 类电台' : '未达及格线，继续加油'))
+          Text(I18n.t('exam.pass_line_prefix') + this.rule().passCount + I18n.t('exam.pass_line_mid') +
+            (this.isPassed() ? I18n.t('exam.congrats_prefix') + this.cls + I18n.t('exam.congrats_suffix') : I18n.t('exam.not_passed_hint')))
             .fontSize(12)
             .fontColor(this.isPassed() ? Theme.color('success') : Theme.color('warning'))
             .margin({ bottom: 16 })
@@ -939,7 +939,7 @@ export struct ExamPage {
         // 错题回顾
         if (this.wrongReviewList().length > 0) {
           Column() {
-            Text('错题回顾（' + this.wrongReviewList().length.toString() + '）')
+            Text(I18n.t('exam.review_prefix') + this.wrongReviewList().length.toString() + I18n.t('exam.review_suffix'))
               .fontSize(14)
               .fontWeight(FontWeight.Bold)
               .fontColor(Theme.color('text_primary'))
@@ -959,11 +959,11 @@ export struct ExamPage {
                   .fontSize(13)
                   .fontColor(Theme.color('text_primary'))
                   .width('100%')
-                Text('正确答案：' + this.lettersOf(item.q.answerIdx))
+                Text(I18n.t('exam.correct_answer_prefix') + this.lettersOf(item.q.answerIdx))
                   .fontSize(12)
                   .fontWeight(FontWeight.Medium)
                   .fontColor(Theme.color('success'))
-                Text('你的答案：' + (item.userAnswer === '' ? '未作答' : item.userAnswer))
+                Text(I18n.t('exam.your_answer_prefix') + (item.userAnswer === '' ? I18n.t('exam.no_answer') : item.userAnswer))
                   .fontSize(12)
                   .fontColor(Theme.color('danger'))
               }
@@ -984,7 +984,7 @@ export struct ExamPage {
         }
 
         Row({ space: 10 }) {
-          Button('返回')
+          Button(I18n.t('exam.back'))
             .fontSize(14)
             .backgroundColor(Theme.color('fill_bg'))
             .fontColor(Theme.color('text_primary'))
@@ -992,7 +992,7 @@ export struct ExamPage {
             .onClick(() => {
               this.backHome();
             })
-          Button('再来一轮')
+          Button(I18n.t('exam.again'))
             .fontSize(14)
             .fontWeight(FontWeight.Medium)
             .backgroundColor(Theme.color('accent'))
@@ -1016,15 +1016,15 @@ export struct ExamPage {
 
   private confirmQuit(): void {
     this.getUIContext().showAlertDialog({
-      title: '退出练习',
-      message: '当前进度将不会保存，确定退出吗？',
+      title: I18n.t('exam.quit_title'),
+      message: I18n.t('exam.quit_msg'),
       primaryButton: {
-        value: '继续答题',
+        value: I18n.t('exam.continue'),
         action: () => {
         }
       },
       secondaryButton: {
-        value: '退出',
+        value: I18n.t('exam.quit'),
         fontColor: Theme.color('danger'),
         action: () => {
           this.backHome();
@@ -1036,15 +1036,15 @@ export struct ExamPage {
   private confirmSubmitExam(): void {
     const unanswered = this.session.length - this.answeredExamCount();
     this.getUIContext().showAlertDialog({
-      title: '交卷',
-      message: unanswered > 0 ? '还有 ' + unanswered.toString() + ' 题未作答，确定交卷吗？' : '确定交卷吗？',
+      title: I18n.t('exam.submit_exam'),
+      message: unanswered > 0 ? I18n.t('exam.unanswered_prefix') + unanswered.toString() + I18n.t('exam.unanswered_suffix') : I18n.t('exam.submit_confirm'),
       primaryButton: {
-        value: '再检查',
+        value: I18n.t('exam.review_btn'),
         action: () => {
         }
       },
       secondaryButton: {
-        value: '交卷',
+        value: I18n.t('exam.submit_exam'),
         fontColor: Theme.color('danger'),
         action: () => {
           this.finishExam();

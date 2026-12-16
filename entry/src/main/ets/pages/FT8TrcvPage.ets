@@ -53,14 +53,6 @@ const FT8_BANDS: Ft8Band[] = [
   { label: '2m', freq: 144.174 }
 ];
 
-const AUDIO_OPTIONS: Ft8AudioOption[] = [
-  { value: 0, label: '麦克风' },
-  { value: 1, label: '电台 WLAN' }
-];
-
-/** 发射时隙（FT8 奇偶交替：只在选定时隙发射，间隔 30 秒） */
-const SLOT_OPTIONS: string[] = ['偶数时隙', '奇数时隙'];
-
 const QS_IDLE = 'idle';
 const QS_CQ = 'cq';
 const QS_ANS = 'ans';
@@ -82,11 +74,6 @@ interface DigitalModeSpec {
   note: string;
 }
 
-const DIGITAL_MODES: DigitalModeSpec[] = [
-  { label: 'FT8', slotMs: 15000, txSeconds: 12.64, supported: true, note: '15s 时隙' },
-  { label: 'FT4', slotMs: 7500, txSeconds: 4.48, supported: false, note: '引擎适配中' },
-  { label: 'FT2', slotMs: 3750, txSeconds: 1.9, supported: false, note: '引擎适配中' }
-];
 const ROWS: number = 93;
 const WF_FMIN: number = 200;
 const WF_FMAX: number = 3000;
@@ -125,7 +112,7 @@ function pad2(n: number): string {
 export struct FT8TrcvPage {
   @StorageProp('theme_ver') themeVer: number = 0;
   @State running: boolean = false;
-  @State statusText: string = '待启动';
+  @State statusText: string = I18n.t('ft8.status_idle');
   @State countdown: number = 0;
   @State slotProgress: number = 0;
   @State utcText: string = '--:--:--';
@@ -240,12 +227,12 @@ export struct FT8TrcvPage {
       const okMode = await this.mgr.setMode(RadioMode.USB);
       const okData = await this.mgr.setDataMode(true);
       if (okFreq && okMode && okData) {
-        this.statusText = `电台已调谐至 ${FT8_BANDS[this.bandIdx].label} USB-D`;
+        this.statusText = I18n.t('ft8.tuned_pre') + FT8_BANDS[this.bandIdx].label + ' USB-D';
       } else {
-        this.statusText = '电台调谐部分失败，请检查连接';
+        this.statusText = I18n.t('ft8.tune_partial');
       }
     } catch (_e) {
-      this.statusText = '电台调谐失败';
+      this.statusText = I18n.t('ft8.tune_fail');
     }
   }
 
@@ -336,13 +323,13 @@ export struct FT8TrcvPage {
     }
     this.radioConnected = this.mgr.isConnected();
     if (this.audioSource === 1 && !this.radioConnected) {
-      this.toast('电台未连接，已切换为麦克风');
+      this.toast(I18n.t('ft8.no_radio_switch_mic'));
       this.audioSource = 0;
     }
     if (this.audioSource === 0) {
       const ok = await this.requestMicPermission();
       if (!ok) {
-        this.statusText = '未获得麦克风权限';
+        this.statusText = I18n.t('ft8.mic_denied');
         return;
       }
     }
@@ -354,7 +341,7 @@ export struct FT8TrcvPage {
     // 立即开麦/接流（电平与瀑布立即可见）；原生解码缓冲在时隙边界才启动，保证解码对齐
     this.alignAtMs = this.nextSlotMs;
     this.feedReady = false;
-    this.statusText = '监听中 · 对齐时隙…';
+    this.statusText = I18n.t('ft8.aligning');
 
     if (this.audioSource === 1) {
       this.mgr.onAudio((pcm: Int16Array) => {
@@ -390,7 +377,7 @@ export struct FT8TrcvPage {
         this.capturer = await audio.createAudioCapturer(opts48);
         this.downsample48 = true;
       } catch (e48k) {
-        this.statusText = '麦克风启动失败: ' + (e48k as Error).message;
+        this.statusText = I18n.t('ft8.mic_fail') + (e48k as Error).message;
         ft8RxStop();
         return;
       }
@@ -402,7 +389,7 @@ export struct FT8TrcvPage {
     try {
       await this.capturer.start();
     } catch (eStart) {
-      this.statusText = '麦克风启动失败: ' + (eStart as Error).message;
+      this.statusText = I18n.t('ft8.mic_fail') + (eStart as Error).message;
       try {
         this.capturer.off('readData');
         await this.capturer.release();
@@ -417,7 +404,7 @@ export struct FT8TrcvPage {
     this.micStartedMs = Date.now();
     this.heardChunks = 0;
     this.micFallbackDone = this.downsample48;
-    this.statusText = '监听中 · 对齐时隙…';
+    this.statusText = I18n.t('ft8.aligning');
     this.tickTimer = setInterval(() => {
       this.tick();
     }, 250);
@@ -471,12 +458,12 @@ export struct FT8TrcvPage {
       cap.start().then(() => {
         this.heardChunks = 0;
         this.micStartedMs = Date.now();
-        this.statusText = '监听中 · 麦克风（48k↓12k）';
+        this.statusText = I18n.t('ft8.listen_mic_48k');
       }).catch((e: Error) => {
-        this.statusText = '麦克风启动失败: ' + e.message;
+        this.statusText = I18n.t('ft8.mic_fail') + e.message;
       });
     }).catch((e: Error) => {
-      this.statusText = '麦克风启动失败: ' + e.message;
+      this.statusText = I18n.t('ft8.mic_fail') + e.message;
     });
   }
 
@@ -515,7 +502,7 @@ export struct FT8TrcvPage {
       this.capturer = null;
     }
     ft8RxStop();
-    this.statusText = '已停止';
+    this.statusText = I18n.t('ft8.stopped');
   }
 
   private tick(): void {
@@ -541,7 +528,7 @@ export struct FT8TrcvPage {
     const txAt = ((curSlotIdx + 1) % 2 === this.txParity) ? nextB : nextB + SLOT_MS;
     this.txInSec = Math.max(0, Math.ceil((txAt - now) / 1000));
     if (!this.feedReady) {
-      this.statusText = `监听中 · 对齐时隙 ${this.countdown}s`;
+      this.statusText = I18n.t('ft8.align_pre') + this.countdown + 's';
     }
     // 瀑布图节流冲刷（音频回调里只标 dirty，这里统一重绘，避免卡 UI）
     if (this.wfDirty) {
@@ -609,8 +596,8 @@ export struct FT8TrcvPage {
       this.pendingBytes = new Uint8Array(0);
       this.rows = [];
       this.feedReady = true;
-      this.statusText = this.audioSource === 1 ? '监听中 · 电台音频'
-        : (this.downsample48 ? '监听中 · 麦克风（48k↓12k）' : '监听中 · 麦克风');
+      this.statusText = this.audioSource === 1 ? I18n.t('ft8.listen_radio')
+        : (this.downsample48 ? I18n.t('ft8.listen_mic_48k') : I18n.t('ft8.listen_mic'));
     }
     const merged = new Uint8Array(this.pendingBytes.length + incoming.length);
     merged.set(this.pendingBytes);
@@ -690,7 +677,7 @@ export struct FT8TrcvPage {
           this.cqCount = 0;
           this.pendingTx = `${from} ${me} ${this.myReport}`;
           this.qsoState = QS_REP;
-          this.statusText = `${from} 应答（${p.grid}），发送报告 ${this.myReport}`;
+          this.statusText = from + I18n.t('ft8.ans_pre') + p.grid + I18n.t('ft8.ans_send') + this.myReport;
           matched = true;
         }
       } else if (this.qsoState === QS_ANS) {
@@ -700,11 +687,12 @@ export struct FT8TrcvPage {
           this.retryCount = 0;
           this.pendingTx = `${this.dxCall} ${me} R${this.myReport}`;
           this.qsoState = QS_RREP;
-          this.statusText = `收到 ${from} 报告 ${p.report}，回复 R${this.myReport}`;
+          this.statusText = I18n.t('ft8.recv_pre') + from + I18n.t('ft8.recv_report_mid') + p.report +
+            I18n.t('ft8.reply_r') + this.myReport;
           matched = true;
         } else if ((p.type === 'cq' || p.type === 'cq_dx') && p.myCall === this.dxCall) {
           this.retryCount++;
-          this.statusText = `${this.dxCall} 重新呼叫，重发应答`;
+          this.statusText = this.dxCall + I18n.t('ft8.redial');
           matched = true;
         }
       } else if (this.qsoState === QS_REP) {
@@ -713,7 +701,7 @@ export struct FT8TrcvPage {
           this.retryCount = 0;
           this.pendingTx = `${this.dxCall} ${me} RR73`;
           this.qsoState = QS_RR73;
-          this.statusText = `收到 ${from} R${p.report}，发送 RR73`;
+          this.statusText = I18n.t('ft8.recv_pre') + from + ' R' + p.report + I18n.t('ft8.send_rr73');
           matched = true;
           this.logCompletedQso();
         }
@@ -722,7 +710,7 @@ export struct FT8TrcvPage {
           this.retryCount = 0;
           this.pendingTx = `${this.dxCall} ${me} 73`;
           this.qsoState = QS_73;
-          this.statusText = `收到 RR73，发送 73`;
+          this.statusText = I18n.t('ft8.got_rr73');
           matched = true;
           this.logCompletedQso();
         }
@@ -730,7 +718,7 @@ export struct FT8TrcvPage {
         if (p.type === 'signoff' && to === me && from === this.dxCall) {
           this.qsoState = QS_IDLE;
           this.pendingTx = '';
-          this.statusText = `QSO 完成: ${this.dxCall}`;
+          this.statusText = I18n.t('ft8.qso_done') + this.dxCall;
           matched = true;
         }
       }
@@ -749,13 +737,13 @@ export struct FT8TrcvPage {
   private handleSeqTimeout(): void {
     if (this.qsoState === QS_CQ) {
       this.cqCount++;
-      this.statusText = `CQ 呼叫中（第 ${this.cqCount} 轮）`;
+      this.statusText = I18n.t('ft8.cq_round_pre') + this.cqCount + I18n.t('ft8.cq_round_post');
       return;
     }
     if (this.qsoState === QS_RR73 || this.qsoState === QS_73) {
       this.qsoState = QS_IDLE;
       this.pendingTx = '';
-      this.statusText = `QSO 完成: ${this.dxCall}`;
+      this.statusText = I18n.t('ft8.qso_done') + this.dxCall;
       return;
     }
     this.retryCount++;
@@ -764,17 +752,18 @@ export struct FT8TrcvPage {
       this.pendingTx = this.buildCqMsg();
       this.retryCount = 0;
       this.cqCount = 1;
-      this.statusText = '未收到回复，回到 CQ 呼叫';
+      this.statusText = I18n.t('ft8.no_reply_cq');
       return;
     }
     if (this.retryCount > 3) {
-      this.statusText = `超时未收到 ${this.dxCall} 回复，已放弃`;
+      this.statusText = I18n.t('ft8.timeout_pre') + this.dxCall + I18n.t('ft8.timeout_post');
       this.qsoState = QS_IDLE;
       this.pendingTx = '';
       this.retryCount = 0;
       return;
     }
-    this.statusText = `等待 ${this.dxCall} 回复（重试 ${this.retryCount}/3）`;
+    this.statusText = I18n.t('ft8.wait_pre') + this.dxCall + I18n.t('ft8.wait_retry_pre') +
+      this.retryCount + I18n.t('ft8.retry_end');
   }
 
   private buildCqMsg(): string {
@@ -783,17 +772,17 @@ export struct FT8TrcvPage {
 
   private ensureTxReady(): boolean {
     if (!this.running) {
-      this.toast('请先启动监听');
+      this.toast(I18n.t('ft8.start_first'));
       return false;
     }
     const call = this.myCall.trim().toUpperCase();
     const grid = this.myGrid.trim().toUpperCase();
     if (call.length < 3 || call.length > 11) {
-      this.toast('请先设置本台呼号');
+      this.toast(I18n.t('ft8.set_call'));
       return false;
     }
     if (grid.length < 4) {
-      this.toast('请先设置本台网格（如 OM89）');
+      this.toast(I18n.t('ft8.set_grid'));
       return false;
     }
     this.myCall = call;
@@ -814,7 +803,7 @@ export struct FT8TrcvPage {
     this.myReport = '';
     this.theirReport = '';
     this.pendingTx = this.buildCqMsg();
-    this.statusText = 'CQ 呼叫中';
+    this.statusText = I18n.t('ft8.cq_calling');
   }
 
   private answerCq(m: RxMessage): void {
@@ -834,30 +823,30 @@ export struct FT8TrcvPage {
     this.retryCount = -1;
     this.cqCount = 0;
     this.pendingTx = `${p.myCall} ${this.myCall} ${this.myGrid}`;
-    this.statusText = `已应答 ${p.myCall}，等待对方报告`;
+    this.statusText = I18n.t('ft8.answered_pre') + p.myCall + I18n.t('ft8.answered_post');
   }
 
   private sendManual(): void {
     if (!this.running) {
-      this.toast('请先启动监听');
+      this.toast(I18n.t('ft8.start_first'));
       return;
     }
     if (this.qsoState !== QS_IDLE) {
-      this.toast('正在 QSO 中，请先停止发射');
+      this.toast(I18n.t('ft8.qso_busy'));
       return;
     }
     const msg = this.manualMsg.trim().toUpperCase();
     if (msg === '') {
-      this.toast('请输入报文');
+      this.toast(I18n.t('ft8.enter_msg'));
       return;
     }
     if (ft8WaveTx(msg, this.txTone) === null) {
-      this.toast('报文无法打包，请检查格式');
+      this.toast(I18n.t('ft8.pack_bad'));
       return;
     }
     this.pendingTx = msg;
     this.manualTx = true;
-    this.statusText = `下个时隙发送: ${msg}`;
+    this.statusText = I18n.t('ft8.tx_next') + msg;
   }
 
   private async haltTx(): Promise<void> {
@@ -878,7 +867,7 @@ export struct FT8TrcvPage {
       }
     }
     if (wasActive) {
-      this.statusText = '已停止发射';
+      this.statusText = I18n.t('ft8.tx_stopped');
     }
   }
 
@@ -909,7 +898,7 @@ export struct FT8TrcvPage {
     }
     const buf = ft8WaveTx(msg, this.txTone);
     if (buf === null) {
-      this.statusText = `报文打包失败: ${msg}`;
+      this.statusText = I18n.t('ft8.pack_fail') + msg;
       return;
     }
     this.txPlaying = true;
@@ -928,7 +917,7 @@ export struct FT8TrcvPage {
         await this.player.play(buf);
       }
     } catch (e) {
-      this.statusText = '发射失败: ' + (e as Error).message;
+      this.statusText = I18n.t('ft8.tx_fail') + (e as Error).message;
       if (this.useCat && this.radioConnected) {
         try {
           await this.mgr.pttOff();
@@ -979,16 +968,16 @@ export struct FT8TrcvPage {
     try {
       const ctx = this.getUIContext().getHostContext() as common.UIAbilityContext;
       await DbService.insertQso(ctx, input);
-      this.toast(`QSO 已记录: ${this.dxCall}`);
+      this.toast(I18n.t('ft8.qso_logged') + this.dxCall);
     } catch (e) {
-      this.toast('QSO 保存失败: ' + (e as Error).message);
+      this.toast(I18n.t('ft8.qso_save_fail') + (e as Error).message);
     }
   }
 
   private async saveToLog(m: RxMessage): Promise<void> {
     const p = m.parsed;
     if (p === null || p.myCall === '') {
-      this.toast('报文无法解析，未提取到呼号');
+      this.toast(I18n.t('ft8.parse_no_call'));
       return;
     }
     const ent = lookupDxcc(p.myCall);
@@ -1026,9 +1015,9 @@ export struct FT8TrcvPage {
       const ctx = this.getUIContext().getHostContext() as common.UIAbilityContext;
       await DbService.insertQso(ctx, input);
       this.savedIds = new Set(this.savedIds).add(m.time + m.msg);
-      this.toast(`已存入日志: ${p.myCall}`);
+      this.toast(I18n.t('ft8.saved_log') + p.myCall);
     } catch (e) {
-      this.toast('保存失败: ' + (e as Error).message);
+      this.toast(I18n.t('ft8.save_fail') + (e as Error).message);
     }
   }
 
@@ -1183,22 +1172,22 @@ export struct FT8TrcvPage {
 
   private qsoStateLabel(): string {
     if (this.qsoState === QS_CQ) {
-      return `CQ 呼叫（第 ${this.cqCount} 轮）`;
+      return I18n.t('ft8.state_cq_pre') + this.cqCount + I18n.t('ft8.state_cq_post');
     }
     if (this.qsoState === QS_ANS) {
-      return `已应答，等 ${this.dxCall} 报告`;
+      return I18n.t('ft8.state_ans_pre') + this.dxCall + I18n.t('ft8.state_ans_post');
     }
     if (this.qsoState === QS_REP) {
-      return `已发 ${this.myReport}，等 R+报告`;
+      return I18n.t('ft8.state_rep_pre') + this.myReport + I18n.t('ft8.state_rep_post');
     }
     if (this.qsoState === QS_RREP) {
-      return `已发 R${this.myReport}，等 RR73`;
+      return I18n.t('ft8.state_rrep_pre') + this.myReport + I18n.t('ft8.state_rrep_post');
     }
     if (this.qsoState === QS_RR73) {
-      return '已发 RR73，等 73';
+      return I18n.t('ft8.state_rr73');
     }
     if (this.qsoState === QS_73) {
-      return '发送 73 中';
+      return I18n.t('ft8.state_73');
     }
     return '';
   }
@@ -1210,6 +1199,25 @@ export struct FT8TrcvPage {
       opts.push(o);
     }
     return opts;
+  }
+
+  private digitalModes(): DigitalModeSpec[] {
+    return [
+      { label: 'FT8', slotMs: 15000, txSeconds: 12.64, supported: true, note: I18n.t('ft8.note_15s') },
+      { label: 'FT4', slotMs: 7500, txSeconds: 4.48, supported: false, note: I18n.t('ft8.note_adapting') },
+      { label: 'FT2', slotMs: 3750, txSeconds: 1.9, supported: false, note: I18n.t('ft8.note_adapting') }
+    ];
+  }
+
+  private audioOptions(): Ft8AudioOption[] {
+    return [
+      { value: 0, label: I18n.t('ft8.src_mic') },
+      { value: 1, label: I18n.t('ft8.src_radio') }
+    ];
+  }
+
+  private slotOptions(): string[] {
+    return [I18n.t('ft8.slot_even'), I18n.t('ft8.slot_odd')];
   }
 
   private visibleMessages(): RxMessage[] {
@@ -1239,12 +1247,12 @@ export struct FT8TrcvPage {
 
   private filterLabel(): string {
     if (this.filterMode === 1) {
-      return '仅 CQ';
+      return I18n.t('ft8.filter_cq');
     }
     if (this.filterMode === 2) {
-      return '仅我';
+      return I18n.t('ft8.filter_me');
     }
-    return '全部';
+    return I18n.t('ft8.filter_all');
   }
 
   private typeColor(type: string): string {
@@ -1318,7 +1326,7 @@ export struct FT8TrcvPage {
 
         Blank()
 
-        Button(this.running ? '停止' : '启动')
+        Button(this.running ? I18n.t('ft8.stop') : I18n.t('ft8.start'))
           .fontSize(12)
           .height(32)
           .constraintSize({ minWidth: 64 })
@@ -1345,7 +1353,7 @@ export struct FT8TrcvPage {
             .backgroundColor(C_CARD2)
             .borderRadius(4)
             .padding({ left: 5, right: 5, top: 2, bottom: 2 })
-          Text(this.running ? `发 ${this.txInSec}s` : '发 --')
+          Text(this.running ? I18n.t('ft8.tx_in_pre') + this.txInSec + 's' : I18n.t('ft8.tx_in_pre') + '--')
             .fontSize(10)
             .fontColor(C_AMBER)
             .fontFamily('monospace')
@@ -1368,14 +1376,14 @@ export struct FT8TrcvPage {
 
       // ===== 数字模式选择（FT8 可用；FT4/FT2 引擎适配中） =====
       Row({ space: 8 }) {
-        ForEach(DIGITAL_MODES, (m: DigitalModeSpec, idx: number) => {
+        ForEach(this.digitalModes(), (m: DigitalModeSpec, idx: number) => {
           Row({ space: 4 }) {
             Text(m.label)
               .fontSize(11)
               .fontWeight(this.modeIdx === idx ? FontWeight.Bold : FontWeight.Normal)
               .fontColor(this.modeIdx === idx ? '#08121b' : (m.supported ? C_TEXT : '#5c7189'))
             if (!m.supported) {
-              Text('待适配')
+              Text(I18n.t('ft8.pending'))
                 .fontSize(10)
                 .fontColor('#5c7189')
             }
@@ -1387,12 +1395,12 @@ export struct FT8TrcvPage {
             if (m.supported) {
               this.modeIdx = idx;
             } else {
-              this.toast(`${m.label} 解码引擎适配中，当前版本请使用 FT8`);
+              this.toast(m.label + I18n.t('ft8.engine_wip'));
             }
           })
         }, (m: DigitalModeSpec, idx: number) => m.label)
         Blank()
-        Text(`${DIGITAL_MODES[this.modeIdx].note} · 自动存日志已开启`)
+        Text(this.digitalModes()[this.modeIdx].note + ' · ' + I18n.t('ft8.auto_log'))
           .fontSize(10)
           .fontColor(C_SUB)
       }
@@ -1444,7 +1452,7 @@ export struct FT8TrcvPage {
           })
 
         Row({ space: 8 }) {
-          Text('电平')
+          Text(I18n.t('ft8.level'))
             .fontSize(10).fontColor(C_SUB).width(24)
           Stack({ alignContent: Alignment.Start }) {
             Column().width('100%').height(6).backgroundColor(C_CARD2).borderRadius(3)
@@ -1464,9 +1472,9 @@ export struct FT8TrcvPage {
 
       // ===== 解码列表头 =====
       Row({ space: 8 }) {
-        Text(`解码 ${this.messages.length}`)
+        Text(I18n.t('ft8.decoded_pre') + this.messages.length)
           .fontSize(11).fontColor(C_SUB)
-        Text('点击瀑布图设置发射音调')
+        Text(I18n.t('ft8.tap_wf'))
           .fontSize(10).fontColor('#5c7189')
         Blank()
         Text(this.filterLabel())
@@ -1479,7 +1487,7 @@ export struct FT8TrcvPage {
             this.filterMode = (this.filterMode + 1) % 3;
             this.saveSettings();
           })
-        Text('清空')
+        Text(I18n.t('ft8.clear'))
           .fontSize(10).fontColor(C_SUB)
           .padding({ left: 6, right: 6, top: 3, bottom: 3 })
           .onClick(() => { this.messages = []; })
@@ -1514,7 +1522,7 @@ export struct FT8TrcvPage {
                   .layoutWeight(1)
                   .maxLines(1)
                 if (m.parsed !== null && (m.parsed.type === 'cq' || m.parsed.type === 'cq_dx')) {
-                  Button('应答')
+                  Button(I18n.t('ft8.answer'))
                     .fontSize(10).height(22)
                     .padding({ left: 8, right: 8 })
                     .backgroundColor(C_ACCENT)
@@ -1524,7 +1532,7 @@ export struct FT8TrcvPage {
                     })
                 }
                 if (m.parsed !== null && Ft8MessageParser.isQsoWorthy(m.parsed)) {
-                  Button(this.savedIds.has(m.time + m.msg) ? '✓' : '存')
+                  Button(this.savedIds.has(m.time + m.msg) ? '✓' : I18n.t('ft8.save_short'))
                     .fontSize(10).height(22)
                     .padding({ left: 8, right: 8 })
                     .backgroundColor(this.savedIds.has(m.time + m.msg) ? C_GREEN : C_CARD2)
@@ -1580,7 +1588,7 @@ export struct FT8TrcvPage {
       Column({ space: 8 }) {
         // 本台信息
         Row({ space: 6 }) {
-          Text('我').fontSize(10).fontColor(C_SUB)
+          Text(I18n.t('ft8.me')).fontSize(10).fontColor(C_SUB)
           TextInput({ text: this.myCall, placeholder: 'BG1ABC' })
             .backgroundColor(C_CARD2)
             .fontColor(C_TEXT)
@@ -1604,7 +1612,7 @@ export struct FT8TrcvPage {
               this.myGrid = v.toUpperCase();
             })
           Blank()
-          Text(this.radioConnected ? '● 电台已连' : '○ 电台未连')
+          Text(this.radioConnected ? I18n.t('ft8.radio_on') : I18n.t('ft8.radio_off'))
             .fontSize(10)
             .fontColor(this.radioConnected ? C_GREEN : '#5c7189')
         }
@@ -1615,17 +1623,17 @@ export struct FT8TrcvPage {
         Scroll() {
         Row({ space: 14 }) {
           Row({ space: 3 }) {
-            Text('音频').fontSize(10).fontColor(C_SUB)
-            Select(AUDIO_OPTIONS.map((o: Ft8AudioOption): SelectOption => { return { value: o.label }; }))
+            Text(I18n.t('ft8.audio')).fontSize(10).fontColor(C_SUB)
+            Select(this.audioOptions().map((o: Ft8AudioOption): SelectOption => { return { value: o.label }; }))
               .selected(this.audioSource)
-              .value(AUDIO_OPTIONS[this.audioSource].label)
+              .value(this.audioOptions()[this.audioSource].label)
               .backgroundColor(C_CARD2)
               .fontColor(C_TEXT)
               .height(28)
               .onSelect((idx: number) => {
                 if (idx === 1 && !this.mgr.isConnected()) {
                   this.radioConnected = false;
-                  this.toast('电台未连接，继续使用麦克风');
+                  this.toast(I18n.t('ft8.no_radio_keep_mic'));
                   return;
                 }
                 this.audioSource = idx;
@@ -1640,20 +1648,20 @@ export struct FT8TrcvPage {
                   this.ensureTxReady();
                 }
               })
-            Text('允许发射').fontSize(10).fontColor(C_TEXT)
+            Text(I18n.t('ft8.allow_tx')).fontSize(10).fontColor(C_TEXT)
           }
           Row({ space: 3 }) {
-            Text('时隙').fontSize(10).fontColor(C_SUB)
-            Select(SLOT_OPTIONS.map((l: string): SelectOption => { return { value: l }; }))
+            Text(I18n.t('ft8.slot')).fontSize(10).fontColor(C_SUB)
+            Select(this.slotOptions().map((l: string): SelectOption => { return { value: l }; }))
               .selected(this.txParity)
-              .value(SLOT_OPTIONS[this.txParity])
+              .value(this.slotOptions()[this.txParity])
               .backgroundColor(C_CARD2)
               .fontColor(C_TEXT)
               .height(28)
               .onSelect((idx: number) => {
                 this.txParity = idx;
                 this.saveSettings();
-                this.statusText = `发射时隙已设为${SLOT_OPTIONS[idx]}（每 30 秒发射一次）`;
+                this.statusText = I18n.t('ft8.slot_set_pre') + this.slotOptions()[idx] + I18n.t('ft8.slot_set_post');
               })
           }
           Row({ space: 4 }) {
@@ -1663,7 +1671,7 @@ export struct FT8TrcvPage {
                 ft8SetDeep(on);
                 this.saveSettings();
               })
-            Text('深度解码').fontSize(10).fontColor(C_TEXT)
+            Text(I18n.t('ft8.deep')).fontSize(10).fontColor(C_TEXT)
           }
           if (this.expCat) {
             Row({ space: 4 }) {
@@ -1673,7 +1681,7 @@ export struct FT8TrcvPage {
                   if (on) {
                     this.radioConnected = this.mgr.isConnected();
                     if (!this.radioConnected) {
-                      this.toast('未连接电台，CAT PTT 不可用');
+                      this.toast(I18n.t('ft8.cat_no_radio'));
                     }
                   }
                 })
@@ -1694,7 +1702,7 @@ export struct FT8TrcvPage {
                 .fontSize(11).fontColor(C_AMBER)
                 .layoutWeight(1).maxLines(1)
               if (this.retryCount > 0) {
-                Text(`重试 ${this.retryCount}/3`)
+                Text(I18n.t('ft8.retry_pre') + this.retryCount + '/3')
                   .fontSize(10).fontColor(C_RED)
               }
             }
@@ -1711,10 +1719,10 @@ export struct FT8TrcvPage {
               }
               Blank()
               if (this.theirReport !== '') {
-                Text(`收报 ${this.theirReport}`).fontSize(10).fontColor(C_ACCENT).fontFamily('monospace')
+                Text(I18n.t('ft8.recv_rst') + this.theirReport).fontSize(10).fontColor(C_ACCENT).fontFamily('monospace')
               }
               if (this.myReport !== '') {
-                Text(`发报 ${this.myReport}`).fontSize(10).fontColor(C_PURPLE).fontFamily('monospace')
+                Text(I18n.t('ft8.sent_rst') + this.myReport).fontSize(10).fontColor(C_PURPLE).fontFamily('monospace')
               }
             }
             .width('100%')
@@ -1732,7 +1740,7 @@ export struct FT8TrcvPage {
           .alignItems(HorizontalAlign.Start)
         } else {
           Row({ space: 6 }) {
-            TextInput({ text: this.manualMsg, placeholder: '手动报文：K1ABC BG1ABC OM89' })
+            TextInput({ text: this.manualMsg, placeholder: I18n.t('ft8.manual_ph') })
               .backgroundColor(C_CARD2)
               .fontColor(C_TEXT)
               .placeholderColor('#5c7189')
@@ -1743,7 +1751,7 @@ export struct FT8TrcvPage {
                 this.manualMsg = v.toUpperCase();
               })
               .layoutWeight(1)
-            Button('发送')
+            Button(I18n.t('ft8.send'))
               .fontSize(12).height(32)
               .backgroundColor(C_PURPLE)
               .fontColor('#08121b')
@@ -1756,7 +1764,7 @@ export struct FT8TrcvPage {
 
         if (this.txPlaying) {
           Row({ space: 6 }) {
-            Text('发射中')
+            Text(I18n.t('ft8.txing'))
               .fontSize(10).fontColor(C_RED).fontWeight(FontWeight.Bold)
             Text(this.lastTxMsg)
               .fontSize(11).fontColor(C_TEXT).fontFamily('monospace')
@@ -1766,7 +1774,7 @@ export struct FT8TrcvPage {
         }
 
         Row({ space: 8 }) {
-          Button('📡 CQ 呼叫')
+          Button(I18n.t('ft8.cq_btn'))
             .fontSize(13)
             .fontWeight(FontWeight.Bold)
             .layoutWeight(1)
@@ -1776,7 +1784,7 @@ export struct FT8TrcvPage {
             .onClick(() => {
               this.startCq();
             })
-          Button('⏹ 停止发射')
+          Button(I18n.t('ft8.stop_tx'))
             .fontSize(13)
             .layoutWeight(1)
             .height(42)

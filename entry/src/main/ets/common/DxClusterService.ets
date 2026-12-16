@@ -15,6 +15,7 @@ import netSocket from '@ohos.net.socket';
 import { resolveHost, friendlyNetError } from './HttpUtil';
 import { lookupDxcc, DxccEntity } from './DxccDatabase';
 import { gridToLatLng, distanceKm, bearingDeg, bearingText, freqToBand } from './GridLocator';
+import { I18n } from './I18n';
 
 /** DX Cluster spot 数据 */
 export interface DxSpot {
@@ -99,11 +100,11 @@ export class DxClusterService {
       });
       this.tcp.on('close', () => {
         this.connected = false;
-        this.notifyStatus(false, '连接已关闭');
+        this.notifyStatus(false, I18n.t('dx.closed'));
       });
       this.tcp.on('connect', () => {
         this.connected = true;
-        this.notifyStatus(true, '已连接 ' + host + ':' + port.toString());
+        this.notifyStatus(true, I18n.t('dx.connected_prefix') + host + ':' + port.toString());
       });
 
       // netSocket 不支持域名直连，先做 DNS 解析
@@ -132,7 +133,7 @@ export class DxClusterService {
     }
     this.connected = false;
     this.loginSent = false;
-    this.notifyStatus(false, '已断开');
+    this.notifyStatus(false, I18n.t('dx.disconnected'));
   }
 
   /** 处理接收缓冲区 */

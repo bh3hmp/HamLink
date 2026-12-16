@@ -7,6 +7,7 @@ import { Theme } from '../common/Theme';
 import { relationalStore } from '@kit.ArkData';
 import { common } from '@kit.AbilityKit';
 import { DbService } from './DbService';
+import { I18n } from './I18n';
 
 /** QSL 卡片状态 */
 export type QslStatus = 'pending' | 'sent' | 'received' | 'confirmed';
@@ -71,29 +72,28 @@ export interface QslStats {
   confirmed: number;
 }
 
-/** 卡片模板预设 */
-const TEMPLATES: QslTemplate[] = [
-  { id: 0, name: '经典蓝', bgColor: '#1a3a5c', textColor: '#e6edf3', borderColor: '#3fb950', style: 'classic' },
-  { id: 1, name: '火腿红', bgColor: '#8b0000', textColor: '#ffd700', borderColor: '#ffd700', style: 'retro' },
-  { id: 2, name: '极简白', bgColor: '#f5f5f5', textColor: '#333333', borderColor: '#2f81f7', style: 'minimal' },
-  { id: 3, name: '现代黑', bgColor: '#0d1117', textColor: '#3fb950', borderColor: '#a371f7', style: 'modern' },
-  { id: 4, name: '日落橙', bgColor: '#ff6b35', textColor: '#ffffff', borderColor: '#ffd700', style: 'modern' },
-  { id: 5, name: '森林绿', bgColor: '#1a4d2e', textColor: '#e6edf3', borderColor: '#3fb950', style: 'classic' },
-];
-
+/** 卡片模板预设（name 按当前语言即时生成，不能在模块加载期调用 I18n） */
 export class QslService {
 
   /** 获取模板列表 */
   static getTemplates(): QslTemplate[] {
-    return TEMPLATES;
+    return [
+      { id: 0, name: I18n.t('qsl.tpl.classic_blue'), bgColor: '#1a3a5c', textColor: '#e6edf3', borderColor: '#3fb950', style: 'classic' },
+      { id: 1, name: I18n.t('qsl.tpl.ham_red'), bgColor: '#8b0000', textColor: '#ffd700', borderColor: '#ffd700', style: 'retro' },
+      { id: 2, name: I18n.t('qsl.tpl.minimal_white'), bgColor: '#f5f5f5', textColor: '#333333', borderColor: '#2f81f7', style: 'minimal' },
+      { id: 3, name: I18n.t('qsl.tpl.modern_black'), bgColor: '#0d1117', textColor: '#3fb950', borderColor: '#a371f7', style: 'modern' },
+      { id: 4, name: I18n.t('qsl.tpl.sunset_orange'), bgColor: '#ff6b35', textColor: '#ffffff', borderColor: '#ffd700', style: 'modern' },
+      { id: 5, name: I18n.t('qsl.tpl.forest_green'), bgColor: '#1a4d2e', textColor: '#e6edf3', borderColor: '#3fb950', style: 'classic' },
+    ];
   }
 
   /** 获取模板 */
   static getTemplate(id: number): QslTemplate {
-    if (id >= 0 && id < TEMPLATES.length) {
-      return TEMPLATES[id];
+    const templates = QslService.getTemplates();
+    if (id >= 0 && id < templates.length) {
+      return templates[id];
     }
-    return TEMPLATES[0];
+    return templates[0];
   }
 
   /** 初始化 QSL 表 */
@@ -262,10 +262,10 @@ export class QslService {
   /** 状态文字 */
   static statusText(status: QslStatus): string {
     switch (status) {
-      case 'pending': return '待发';
-      case 'sent': return '已发';
-      case 'received': return '已收';
-      case 'confirmed': return '已确认';
+      case 'pending': return I18n.t('qsl.status.pending');
+      case 'sent': return I18n.t('qsl.status.sent');
+      case 'received': return I18n.t('qsl.status.received');
+      case 'confirmed': return I18n.t('qsl.status.confirmed');
       default: return status;
     }
   }
@@ -285,7 +285,7 @@ export class QslService {
   static typeText(type: QslType): string {
     switch (type) {
       case 'eqsl': return 'eQSL';
-      case 'paper': return '纸质';
+      case 'paper': return I18n.t('qsl.type.paper');
       case 'lotw': return 'LoTW';
       case 'clublog': return 'ClubLog';
       default: return type;

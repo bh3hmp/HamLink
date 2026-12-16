@@ -175,7 +175,7 @@ export struct AntennaPage {
         // ===== 频率输入 =====
         Column({ space: 10 }) {
           Row({ space: 10 }) {
-            Text('工作频率')
+            Text(I18n.t('ant.freq'))
               .fontSize(14)
               .fontWeight(FontWeight.Bold)
               .fontColor(Theme.color('text_primary'))
@@ -221,7 +221,7 @@ export struct AntennaPage {
           .width('100%')
 
           if (this.freq() === 0) {
-            Text('请输入 0.1 – 3000 MHz 范围内的频率')
+            Text(I18n.t('ant.err_freq_range'))
               .fontSize(12)
               .fontColor(Theme.color('danger'))
           }
@@ -235,10 +235,10 @@ export struct AntennaPage {
         if (this.freq() > 0) {
           // ===== 波长参考 =====
           Column({ space: 2 }) {
-            this.antennaCard('📏', '波长参考', 'λ = 299.79 / f')
-        this.dimRow({ label: '全波长 λ', m: this.fullWave() })
-        this.dimRow({ label: '半波长 λ/2', m: this.fullWave() / 2 })
-        this.dimRow({ label: '四分之一波长 λ/4', m: this.fullWave() / 4 })
+            this.antennaCard('📏', I18n.t('ant.wavelength_ref'), 'λ = 299.79 / f')
+        this.dimRow({ label: I18n.t('ant.full_wave'), m: this.fullWave() })
+        this.dimRow({ label: I18n.t('ant.half_wave'), m: this.fullWave() / 2 })
+        this.dimRow({ label: I18n.t('ant.quarter_wave'), m: this.fullWave() / 4 })
           }
           .width('100%')
           .padding(14)
@@ -247,10 +247,10 @@ export struct AntennaPage {
 
           // ===== 半波偶极 =====
           Column({ space: 2 }) {
-            this.antennaCard('➖', '半波偶极天线 Dipole', 'L = 143 / f')
-        this.dimRow({ label: '总长', m: this.dipoleTotal() })
-        this.dimRow({ label: '单臂振子（×2）', m: this.dipoleTotal() / 2 })
-            Text('· 水平架设，中心馈电，离地高度 ≥ λ/4 效果最佳')
+            this.antennaCard('➖', I18n.t('ant.dipole'), 'L = 143 / f')
+        this.dimRow({ label: I18n.t('ant.total_length'), m: this.dipoleTotal() })
+        this.dimRow({ label: I18n.t('ant.leg_each'), m: this.dipoleTotal() / 2 })
+            Text(I18n.t('ant.dipole_hint'))
               .fontSize(11)
               .fontColor(Theme.color('text_tertiary'))
               .margin({ top: 4 })
@@ -263,10 +263,10 @@ export struct AntennaPage {
 
           // ===== 倒 V =====
           Column({ space: 2 }) {
-            this.antennaCard('🔻', '倒 V 天线 Inverted-V', 'L = 140 / f')
-        this.dimRow({ label: '总长', m: this.invertedVTotal() })
-        this.dimRow({ label: '单臂振子（×2）', m: this.invertedVTotal() / 2 })
-            Text('· 顶角 90°–120°，馈点挂最高处，仅需一棵树/一根杆')
+            this.antennaCard('🔻', I18n.t('ant.inverted_v'), 'L = 140 / f')
+        this.dimRow({ label: I18n.t('ant.total_length'), m: this.invertedVTotal() })
+        this.dimRow({ label: I18n.t('ant.leg_each'), m: this.invertedVTotal() / 2 })
+            Text(I18n.t('ant.inverted_v_hint'))
               .fontSize(11)
               .fontColor(Theme.color('text_tertiary'))
               .margin({ top: 4 })
@@ -279,10 +279,10 @@ export struct AntennaPage {
 
           // ===== 1/4 波垂直 GP =====
           Column({ space: 2 }) {
-            this.antennaCard('📡', '1/4 波垂直天线 GP', 'L = 71.5 / f')
-        this.dimRow({ label: '垂直振子', m: this.quarterVertical() })
-        this.dimRow({ label: '地网单根（×4 根）', m: this.radialLen() })
-            Text('· 地网 45° 下倾可改善匹配与低仰角辐射')
+            this.antennaCard('📡', I18n.t('ant.quarter_gp'), 'L = 71.5 / f')
+        this.dimRow({ label: I18n.t('ant.vertical_element'), m: this.quarterVertical() })
+        this.dimRow({ label: I18n.t('ant.radial'), m: this.radialLen() })
+            Text(I18n.t('ant.quarter_gp_hint'))
               .fontSize(11)
               .fontColor(Theme.color('text_tertiary'))
               .margin({ top: 4 })
@@ -295,9 +295,9 @@ export struct AntennaPage {
 
           // ===== 5/8 波垂直 =====
           Column({ space: 2 }) {
-            this.antennaCard('📶', '5/8 波垂直天线', 'L = 178 / f')
-            this.dimRow({ label: '振子长度', m: this.fiveEighth() })
-            Text('· 低仰角增益优于 1/4 波，底端需加匹配线圈')
+            this.antennaCard('📶', I18n.t('ant.five_eighth'), 'L = 178 / f')
+            this.dimRow({ label: I18n.t('ant.element_length'), m: this.fiveEighth() })
+            Text(I18n.t('ant.five_eighth_hint'))
               .fontSize(11)
               .fontColor(Theme.color('text_tertiary'))
               .margin({ top: 4 })
@@ -310,12 +310,12 @@ export struct AntennaPage {
 
           // ===== 2 单元八木 =====
           Column({ space: 2 }) {
-            this.antennaCard('🏹', '2 单元八木 Yagi', '0.15λ 横担')
-        this.dimRow({ label: '有源振子（折合振子）', m: this.dipoleTotal() })
-        this.dimRow({ label: '反射器（+5%）', m: this.yagiReflector() })
-        this.dimRow({ label: '引向器（-5%）', m: this.yagiDirector() })
-        this.dimRow({ label: '横担长度', m: this.yagiBoom() })
-            Text('· 增益约 4–5 dBd，方向性明显，适合定点通联')
+            this.antennaCard('🏹', I18n.t('ant.yagi2'), I18n.t('ant.yagi2_formula'))
+        this.dimRow({ label: I18n.t('ant.driven_element'), m: this.dipoleTotal() })
+        this.dimRow({ label: I18n.t('ant.reflector'), m: this.yagiReflector() })
+        this.dimRow({ label: I18n.t('ant.director'), m: this.yagiDirector() })
+        this.dimRow({ label: I18n.t('ant.boom_length'), m: this.yagiBoom() })
+            Text(I18n.t('ant.yagi2_hint'))
               .fontSize(11)
               .fontColor(Theme.color('text_tertiary'))
               .margin({ top: 4 })
@@ -328,15 +328,15 @@ export struct AntennaPage {
 
           // ===== 说明 =====
           Column({ space: 4 }) {
-            Text('💡 制作提示')
+            Text(I18n.t('ant.build_tips'))
               .fontSize(13)
               .fontWeight(FontWeight.Bold)
               .fontColor(Theme.color('warning'))
-            Text('· 公式含 0.95 缩短因子（末端效应），实际长度受离地高度、线径、周围环境影响')
+            Text(I18n.t('ant.tip_1'))
               .fontSize(11).fontColor(Theme.color('text_secondary'))
-            Text('· 建议下料时每端预留 3%–5% 长度，架设后用驻波表修剪到最低 SWR')
+            Text(I18n.t('ant.tip_2'))
               .fontSize(11).fontColor(Theme.color('text_secondary'))
-            Text('· 倒 V / 偶极的谐振频率对振子末端最敏感，修剪时两端对称进行')
+            Text(I18n.t('ant.tip_3'))
               .fontSize(11).fontColor(Theme.color('text_secondary'))
           }
           .width('100%')

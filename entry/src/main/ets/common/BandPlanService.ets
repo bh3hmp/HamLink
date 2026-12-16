@@ -1,4 +1,5 @@
 import { Theme } from '../common/Theme';
+import { I18n } from './I18n';
 /**
  * BandPlanService — IARU 业余无线电频段计划
  * 覆盖 HF / VHF / UHF 全频段
@@ -364,29 +365,45 @@ export class BandPlanService {
     const labels: Record<string, string> = {
       'cw': 'CW',
       'ssb': 'SSB',
-      'data': '数据',
+      'data': I18n.t('bandplan.mode.data'),
       'fm': 'FM',
       'rtty': 'RTTY',
       'psk': 'PSK',
       'ft8': 'FT8',
       'sstv': 'SSTV',
       'am': 'AM',
-      'digi': '数字',
-      'beacon': '信标',
-      'satellite': '卫星',
-      'repeater': '中继',
+      'digi': I18n.t('bandplan.mode.digi'),
+      'beacon': I18n.t('bandplan.mode.beacon'),
+      'satellite': I18n.t('bandplan.mode.satellite'),
+      'repeater': I18n.t('bandplan.mode.repeater'),
       'simplex': 'Simplex'
     };
     return labels[mode] || mode;
+  }
+
+  /** 子段 label 显示文案（模块常量中的中文 label 需按语言渲染） */
+  static labelText(label: string): string {
+    switch (label) {
+      case '数据':
+        return I18n.t('bandplan.mode.data');
+      case '卫星':
+        return I18n.t('bandplan.mode.satellite');
+      case '信标':
+        return I18n.t('bandplan.mode.beacon');
+      case '中继':
+        return I18n.t('bandplan.mode.repeater');
+      default:
+        return label;
+    }
   }
 
   /** 区域中文名 */
   static regionLabel(region: IaruRegion): string {
     switch (region) {
       case 'all': return '全球';
-      case 'r1': return 'R1（欧/非）';
-      case 'r2': return 'R2（美洲）';
-      case 'r3': return 'R3（亚/太）';
+      case 'r1': return I18n.t('bandplan.region.r1');
+      case 'r2': return I18n.t('bandplan.region.r2');
+      case 'r3': return I18n.t('bandplan.region.r3');
       default: return region;
     }
   }

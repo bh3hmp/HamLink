@@ -62,7 +62,7 @@ export struct AprsPage {
       (s: AprsStatus) => {
         this.status = s;
         if (s === 'connected') {
-          this.getUIContext().getPromptAction().showToast({ message: 'APRS-IS 已连接' });
+          this.getUIContext().getPromptAction().showToast({ message: I18n.t('aprs.connected_toast') });
         }
       },
       (pos: AprsPosition) => {
@@ -104,7 +104,7 @@ export struct AprsPage {
 
   private async doConnect(): Promise<void> {
     if (this.callsign === '') {
-      this.getUIContext().getPromptAction().showToast({ message: '请先在设置中配置呼号' });
+      this.getUIContext().getPromptAction().showToast({ message: I18n.t('aprs.callsign_required') });
       return;
     }
     const pc = parseInt(this.passcode, 10);
@@ -113,7 +113,7 @@ export struct AprsPage {
     this.updateFilter();
     const ok = await this.svc.connect();
     if (!ok) {
-      this.getUIContext().getPromptAction().showToast({ message: '连接失败，请检查网络' });
+      this.getUIContext().getPromptAction().showToast({ message: I18n.t('aprs.connect_fail') });
     }
   }
 
@@ -123,67 +123,67 @@ export struct AprsPage {
 
   private async sendBeacon(): Promise<void> {
     if (this.status !== 'connected') {
-      this.getUIContext().getPromptAction().showToast({ message: '请先连接 APRS-IS' });
+      this.getUIContext().getPromptAction().showToast({ message: I18n.t('aprs.connect_first') });
       return;
     }
     const ok = await this.svc.sendPositionBeacon(
       this.homeLat, this.homeLon, this.beaconComment, '/', '>'
     );
-    this.getUIContext().getPromptAction().showToast({ message: ok ? '信标已发送' : '发送失败' });
+    this.getUIContext().getPromptAction().showToast({ message: ok ? I18n.t('aprs.beacon_sent') : I18n.t('aprs.send_fail') });
   }
 
   private async sendGridBeacon(): Promise<void> {
     if (this.status !== 'connected') {
-      this.getUIContext().getPromptAction().showToast({ message: '请先连接 APRS-IS' });
+      this.getUIContext().getPromptAction().showToast({ message: I18n.t('aprs.connect_first') });
       return;
     }
     if (this.homeGrid === '') {
-      this.getUIContext().getPromptAction().showToast({ message: '请先设置本台网格' });
+      this.getUIContext().getPromptAction().showToast({ message: I18n.t('aprs.grid_required') });
       return;
     }
     const ok = await this.svc.sendGridBeacon(this.homeGrid, this.beaconComment);
-    this.getUIContext().getPromptAction().showToast({ message: ok ? '网格信标已发送' : '发送失败' });
+    this.getUIContext().getPromptAction().showToast({ message: ok ? I18n.t('aprs.grid_beacon_sent') : I18n.t('aprs.send_fail') });
   }
 
   private async sendStatus(): Promise<void> {
     if (this.status !== 'connected') {
-      this.getUIContext().getPromptAction().showToast({ message: '请先连接 APRS-IS' });
+      this.getUIContext().getPromptAction().showToast({ message: I18n.t('aprs.connect_first') });
       return;
     }
     if (this.statusText === '') {
-      this.getUIContext().getPromptAction().showToast({ message: '请输入状态文本' });
+      this.getUIContext().getPromptAction().showToast({ message: I18n.t('aprs.status_required') });
       return;
     }
     const ok = await this.svc.sendStatus(this.statusText);
-    this.getUIContext().getPromptAction().showToast({ message: ok ? '状态已发送' : '发送失败' });
+    this.getUIContext().getPromptAction().showToast({ message: ok ? I18n.t('aprs.status_sent') : I18n.t('aprs.send_fail') });
   }
 
   private async sendMsg(): Promise<void> {
     if (this.status !== 'connected') {
-      this.getUIContext().getPromptAction().showToast({ message: '请先连接 APRS-IS' });
+      this.getUIContext().getPromptAction().showToast({ message: I18n.t('aprs.connect_first') });
       return;
     }
     if (this.msgTo === '' || this.msgText === '') {
-      this.getUIContext().getPromptAction().showToast({ message: '请填写接收方和消息' });
+      this.getUIContext().getPromptAction().showToast({ message: I18n.t('aprs.msg_required') });
       return;
     }
     const ok = await this.svc.sendTextMessage(this.msgTo, this.msgText);
     if (ok) {
-      this.getUIContext().getPromptAction().showToast({ message: '消息已发送' });
+      this.getUIContext().getPromptAction().showToast({ message: I18n.t('aprs.msg_sent') });
       this.msgText = '';
     } else {
-      this.getUIContext().getPromptAction().showToast({ message: '发送失败' });
+      this.getUIContext().getPromptAction().showToast({ message: I18n.t('aprs.send_fail') });
     }
   }
 
   private statusText2(s: AprsStatus): string {
     switch (s) {
-      case 'disconnected': return '未连接';
-      case 'connecting': return '连接中…';
-      case 'connected': return '已连接';
-      case 'error': return '连接错误';
+      case 'disconnected': return I18n.t('aprs.status_disconnected');
+      case 'connecting': return I18n.t('aprs.status_connecting');
+      case 'connected': return I18n.t('aprs.status_connected');
+      case 'error': return I18n.t('aprs.status_error');
     }
-    return '未知';
+    return I18n.t('aprs.status_unknown');
   }
 
   private statusColor(s: AprsStatus): ResourceColor {
@@ -208,12 +208,12 @@ export struct AprsPage {
             .fontColor(this.statusColor(this.status))
             .layoutWeight(1)
           if (this.status === 'connected' || this.status === 'connecting') {
-            Button('断开')
+            Button(I18n.t('common.disconnect'))
               .height(32).fontSize(12)
               .backgroundColor(Theme.color('danger'))
               .onClick(() => { this.doDisconnect(); })
           } else {
-            Button('连接')
+            Button(I18n.t('common.connect'))
               .height(32).fontSize(12)
               .backgroundColor(Theme.color('success_strong'))
               .onClick(() => { this.doConnect(); })
@@ -226,12 +226,12 @@ export struct AprsPage {
 
         // ===== 配置 =====
         Column({ space: 10 }) {
-          Text('APRS-IS 配置')
+          Text(I18n.t('aprs.config_title'))
             .fontSize(14).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary'))
 
           Row({ space: 10 }) {
-            Text('呼号').fontSize(12).fontColor(Theme.color('text_secondary')).width(50)
-            TextInput({ text: this.callsign, placeholder: '你的呼号' })
+            Text(I18n.t('log.callsign')).fontSize(12).fontColor(Theme.color('text_secondary')).width(50)
+            TextInput({ text: this.callsign, placeholder: I18n.t('aprs.your_call_ph') })
               .fontSize(13)
               .backgroundColor(Theme.color('fill_bg'))
               .fontColor(Theme.color('text_primary'))
@@ -242,7 +242,7 @@ export struct AprsPage {
 
           Row({ space: 10 }) {
             Text('Passcode').fontSize(12).fontColor(Theme.color('text_secondary')).width(50)
-            TextInput({ text: this.passcode, placeholder: '留空为只读模式' })
+            TextInput({ text: this.passcode, placeholder: I18n.t('aprs.passcode_ph') })
               .fontSize(13)
               .backgroundColor(Theme.color('fill_bg'))
               .fontColor(Theme.color('text_primary'))
@@ -257,7 +257,7 @@ export struct AprsPage {
           .width('100%')
 
           Row({ space: 10 }) {
-            Text('服务器').fontSize(12).fontColor(Theme.color('text_secondary')).width(50)
+            Text(I18n.t('dx.server')).fontSize(12).fontColor(Theme.color('text_secondary')).width(50)
             Select(SERVERS.map((s: string): SelectOption => { return { value: s }; }))
               .selected(this.serverIdx)
               .value(SERVERS[this.serverIdx])
@@ -267,7 +267,7 @@ export struct AprsPage {
           .width('100%')
 
           Row({ space: 10 }) {
-            Text('半径(km)').fontSize(12).fontColor(Theme.color('text_secondary')).width(60)
+            Text(I18n.t('aprs.radius_km')).fontSize(12).fontColor(Theme.color('text_secondary')).width(60)
             TextInput({ text: this.filterRange, placeholder: '50' })
               .type(InputType.Number)
               .fontSize(13)
@@ -278,7 +278,7 @@ export struct AprsPage {
                 this.filterRange = v;
                 this.updateFilter();
               })
-            Text('本台: ' + this.homeGrid)
+            Text(I18n.t('aprs.home_prefix') + this.homeGrid)
               .fontSize(11).fontColor(Theme.color('text_secondary'))
           }
           .width('100%')
@@ -291,22 +291,22 @@ export struct AprsPage {
 
         // ===== 信标发送 =====
         Column({ space: 10 }) {
-          Text('位置信标')
+          Text(I18n.t('aprs.beacon_title'))
             .fontSize(14).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary'))
 
-          TextInput({ text: this.beaconComment, placeholder: '信标备注' })
+          TextInput({ text: this.beaconComment, placeholder: I18n.t('aprs.beacon_comment_ph') })
             .fontSize(13)
             .backgroundColor(Theme.color('fill_bg'))
             .fontColor(Theme.color('text_primary'))
             .onChange((v: string) => { this.beaconComment = v; })
 
           Row({ space: 8 }) {
-            Button('发送位置')
+            Button(I18n.t('aprs.send_position'))
               .height(36).fontSize(12)
               .backgroundColor(Theme.color('accent'))
               .layoutWeight(1)
               .onClick(() => { this.sendBeacon(); })
-            Button('网格信标')
+            Button(I18n.t('aprs.grid_beacon_btn'))
               .height(36).fontSize(12)
               .backgroundColor(Theme.color('success_strong'))
               .layoutWeight(1)
@@ -315,13 +315,13 @@ export struct AprsPage {
           .width('100%')
 
           Row({ space: 8 }) {
-            TextInput({ text: this.statusText, placeholder: '状态文本' })
+            TextInput({ text: this.statusText, placeholder: I18n.t('aprs.status_text_ph') })
               .fontSize(13)
               .backgroundColor(Theme.color('fill_bg'))
               .fontColor(Theme.color('text_primary'))
               .layoutWeight(1)
               .onChange((v: string) => { this.statusText = v; })
-            Button('发送')
+            Button(I18n.t('aprs.send'))
               .height(36).fontSize(12)
               .backgroundColor(Theme.color('border'))
               .onClick(() => { this.sendStatus(); })
@@ -336,17 +336,17 @@ export struct AprsPage {
 
         // ===== 消息发送 =====
         Column({ space: 10 }) {
-          Text('APRS 消息')
+          Text(I18n.t('aprs.messages_title'))
             .fontSize(14).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary'))
 
           Row({ space: 8 }) {
-            TextInput({ text: this.msgTo, placeholder: '接收方呼号' })
+            TextInput({ text: this.msgTo, placeholder: I18n.t('aprs.msg_to_ph') })
               .fontSize(13)
               .backgroundColor(Theme.color('fill_bg'))
               .fontColor(Theme.color('text_primary'))
               .width(120)
               .onChange((v: string) => { this.msgTo = v.toUpperCase(); })
-            TextInput({ text: this.msgText, placeholder: '消息内容' })
+            TextInput({ text: this.msgText, placeholder: I18n.t('aprs.msg_text_ph') })
               .fontSize(13)
               .backgroundColor(Theme.color('fill_bg'))
               .fontColor(Theme.color('text_primary'))
@@ -355,7 +355,7 @@ export struct AprsPage {
           }
           .width('100%')
 
-          Button('发送消息')
+          Button(I18n.t('aprs.send_msg'))
             .height(36).fontSize(12)
             .backgroundColor(Theme.color('accent'))
             .onClick(() => { this.sendMsg(); })
@@ -369,7 +369,7 @@ export struct AprsPage {
         // ===== 消息列表 =====
         if (this.messages.length > 0) {
           Column({ space: 6 }) {
-            Text('收到消息 (' + this.messages.length.toString() + ')')
+            Text(I18n.t('aprs.received_msgs_prefix') + this.messages.length.toString() + I18n.t('aprs.received_msgs_suffix'))
               .fontSize(13).fontColor(Theme.color('text_secondary'))
             ForEach(this.messages.slice(0, 10), (msg: AprsMessage) => {
               Column() {
@@ -401,17 +401,17 @@ export struct AprsPage {
 
         // ===== 附近站点 =====
         Column({ space: 6 }) {
-          Text('附近站点 (' + this.stations.length.toString() + ')')
+          Text(I18n.t('aprs.nearby_prefix') + this.stations.length.toString() + I18n.t('aprs.nearby_suffix'))
             .fontSize(13).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary'))
 
           if (this.stations.length === 0) {
-            Text('连接后显示附近 APRS 站点')
+            Text(I18n.t('aprs.nearby_empty'))
               .fontSize(12).fontColor(Theme.color('text_tertiary'))
           } else {
             ForEach(this.stations.slice(0, 30), (st: AprsStation) => {
               Row({ space: 8 }) {
                 Column() {
-                  Text(st.callsign + (st.isDirect ? ' (直跳)' : ''))
+                  Text(st.callsign + (st.isDirect ? I18n.t('aprs.direct') : ''))
                     .fontSize(12).fontColor(st.isDirect ? Theme.color('success') : Theme.color('text_primary'))
                   if (st.position !== null) {
                     Text(st.position.lat.toFixed(2) + '°, ' + st.position.lon.toFixed(2) + '°')
@@ -427,7 +427,7 @@ export struct AprsPage {
                 .alignItems(HorizontalAlign.Start)
                 .layoutWeight(1)
                 Column() {
-                  Text(st.packets.toString() + ' 包')
+                  Text(st.packets.toString() + I18n.t('aprs.packets_suffix'))
                     .fontSize(10).fontColor(Theme.color('text_secondary'))
                   Text(AprsService.formatLastHeard(st.lastHeard))
                     .fontSize(10).fontColor(Theme.color('text_tertiary'))
@@ -447,7 +447,7 @@ export struct AprsPage {
         .borderRadius(10)
         .alignItems(HorizontalAlign.Start)
 
-        Text('⚠ APRS 使用需要持有业余无线电执照，请遵守当地法规')
+        Text(I18n.t('aprs.license_warning'))
           .fontSize(11).fontColor(Theme.color('warning'))
       }
       .padding(16)

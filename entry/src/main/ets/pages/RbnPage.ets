@@ -18,7 +18,7 @@ export struct RbnPage {
   @State modeIdx: number = 0;
   @State callsign: string = '';
   @State connected: boolean = false;
-  @State statusMsg: string = '未连接';
+  @State statusMsg: string = I18n.t('rbn.disconnected');
   @State spots: RbnSpot[] = [];
   @State filterBand: string = 'ALL';
   @State onlyMine: boolean = false;
@@ -84,14 +84,14 @@ export struct RbnPage {
   private async doConnect(): Promise<void> {
     const cs = this.callsign.trim().toUpperCase();
     if (cs === '') {
-      this.getUIContext().getPromptAction().showToast({ message: '请输入呼号（用于登录 RBN）' });
+      this.getUIContext().getPromptAction().showToast({ message: I18n.t('rbn.err_callsign') });
       return;
     }
     const ctx = this.ctx();
     await LocationService.saveHomeCallsign(ctx, cs);
     const sIdx = Math.min(this.modeIdx, RbnService.SERVERS.length - 1);
     const server = RbnService.SERVERS[sIdx];
-    this.statusMsg = '连接中…';
+    this.statusMsg = I18n.t('rbn.connecting');
     await this.svc.connect(server.host, server.port, cs);
   }
 
@@ -124,7 +124,7 @@ export struct RbnPage {
         // ===== 连接配置 =====
         Column({ space: 8 }) {
           Row({ space: 8 }) {
-            Text('模式')
+            Text(I18n.t('rbn.mode'))
               .fontSize(13).fontColor(Theme.color('text_secondary'))
             ForEach(RbnService.SERVERS, (srv: RbnServer, idx: number) => {
               Text(srv.name)
@@ -136,7 +136,7 @@ export struct RbnPage {
                 .border({ width: 1, color: Theme.color('border') })
                 .onClick(() => {
                   if (this.connected) {
-                    this.getUIContext().getPromptAction().showToast({ message: '请先断开当前连接' });
+                    this.getUIContext().getPromptAction().showToast({ message: I18n.t('rbn.err_disconnect_first') });
                     return;
                   }
                   this.modeIdx = idx;
@@ -150,18 +150,18 @@ export struct RbnPage {
           .width('100%')
 
           Row({ space: 8 }) {
-            TextInput({ text: this.callsign, placeholder: '你的呼号' })
+            TextInput({ text: this.callsign, placeholder: I18n.t('rbn.your_call') })
               .onChange((v: string) => {
                 this.callsign = v.toUpperCase();
                 this.refreshMineStats();
               })
               .layoutWeight(1)
             if (this.connected) {
-              Button('断开')
+              Button(I18n.t('common.disconnect'))
                 .backgroundColor(Theme.color('danger'))
                 .onClick(() => { this.doDisconnect(); })
             } else {
-              Button('连接')
+              Button(I18n.t('common.connect'))
                 .backgroundColor(Theme.color('success_strong'))
                 .onClick(() => { this.doConnect(); })
             }
@@ -177,35 +177,35 @@ export struct RbnPage {
         // ===== 我的信号统计 =====
         if (this.callsign.trim() !== '') {
           Column({ space: 6 }) {
-            Text('📡 ' + this.callsign + ' 近 10 分钟被抄收')
+            Text('📡 ' + this.callsign + I18n.t('rbn.spotted_last10'))
               .fontSize(14).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary'))
               .width('100%')
             Row({ space: 10 }) {
               Column() {
                 Text(this.mineCount.toString())
                   .fontSize(22).fontWeight(FontWeight.Bold).fontColor(Theme.color('accent'))
-                Text('侦听台数')
+                Text(I18n.t('rbn.skimmers'))
                   .fontSize(10).fontColor(Theme.color('text_secondary'))
               }
               .layoutWeight(1)
               Column() {
                 Text(this.mineCount > 0 ? this.mineAvgSnr.toString() + ' dB' : '-')
                   .fontSize(22).fontWeight(FontWeight.Bold).fontColor(this.snrColor(this.mineAvgSnr))
-                Text('平均 SNR')
+                Text(I18n.t('rbn.avg_snr'))
                   .fontSize(10).fontColor(Theme.color('text_secondary'))
               }
               .layoutWeight(1)
               Column() {
                 Text(this.mineBestSnr > -99 ? this.mineBestSnr.toString() + ' dB' : '-')
                   .fontSize(22).fontWeight(FontWeight.Bold).fontColor(Theme.color('success'))
-                Text('最佳 SNR')
+                Text(I18n.t('rbn.best_snr'))
                   .fontSize(10).fontColor(Theme.color('text_secondary'))
               }
               .layoutWeight(1)
             }
             .width('100%')
             if (this.mineCount === 0 && this.connected) {
-              Text('尚未被抄收 — 发 CQ 试试，或检查天线/功率')
+              Text(I18n.t('rbn.not_spotted_hint'))
                 .fontSize(11).fontColor(Theme.color('text_tertiary'))
             }
           }
@@ -218,7 +218,7 @@ export struct RbnPage {
 
         // ===== 筛选 =====
         Row({ space: 6 }) {
-          Text(this.onlyMine ? '✅ 只看自己' : '只看自己')
+          Text(this.onlyMine ? '✅ ' + I18n.t('rbn.only_mine') : I18n.t('rbn.only_mine'))
             .fontSize(12)
             .fontColor(this.onlyMine ? '#ffffff' : Theme.color('text_secondary'))
             .padding({ left: 10, right: 10, top: 5, bottom: 5 })
@@ -229,7 +229,7 @@ export struct RbnPage {
           Scroll() {
             Row({ space: 6 }) {
               ForEach(BANDS, (b: string) => {
-                Text(b)
+                Text(b === 'ALL' ? I18n.t('rbn.all') : b)
                   .fontSize(12)
                   .fontColor(this.filterBand === b ? '#ffffff' : Theme.color('text_secondary'))
                   .padding({ left: 10, right: 10, top: 5, bottom: 5 })
@@ -282,7 +282,7 @@ export struct RbnPage {
                     .fontSize(11)
                     .fontColor(Theme.color('text_secondary'))
                     .fontFamily('monospace')
-                  Text('by ' + s.spotter)
+                  Text(I18n.t('rbn.by') + s.spotter)
                     .fontSize(11)
                     .fontColor(Theme.color('purple'))
                   if (s.spotterCountry !== '') {
@@ -320,18 +320,18 @@ export struct RbnPage {
           .width('100%')
         } else {
           Column({ space: 6 }) {
-            Text('🛰️ RBN 反向信标网络')
+            Text(I18n.t('rbn.intro_title'))
               .fontSize(14).fontColor(Theme.color('text_secondary'))
-            Text('· 全球 CW/RTTY Skimmer 自动侦听网络')
+            Text(I18n.t('rbn.intro_1'))
               .fontSize(12).fontColor(Theme.color('text_disabled'))
-            Text('· 连接后实时显示被侦听台抄收的 CQ 呼叫')
+            Text(I18n.t('rbn.intro_2'))
               .fontSize(12).fontColor(Theme.color('text_disabled'))
-            Text('· 自己发 CQ 后可在此看到信号被哪些台听到（SNR/WPM）')
+            Text(I18n.t('rbn.intro_3'))
               .fontSize(12).fontColor(Theme.color('text_disabled'))
-            Text('· 用于评估天线效果、发报质量与传播状况')
+            Text(I18n.t('rbn.intro_4'))
               .fontSize(12).fontColor(Theme.color('text_disabled'))
             if (!this.connected) {
-              Button('🔌 连接 RBN')
+              Button(I18n.t('rbn.connect_rbn'))
                 .backgroundColor(Theme.color('accent'))
                 .margin({ top: 6 })
                 .onClick(() => { this.doConnect(); })

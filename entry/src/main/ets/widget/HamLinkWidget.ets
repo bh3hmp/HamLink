@@ -16,6 +16,13 @@ struct HamLinkCard {
   @LocalStorageProp('sunspots') sunspots: string = '--';
   @LocalStorageProp('geoField') geoField: string = '';
   @LocalStorageProp('updated') updated: string = '--:--';
+  /** 以下标签文案由 WidgetAbility / 主应用按语言推送 */
+  @LocalStorageProp('title') title: string = '';
+  @LocalStorageProp('sfiLabel') sfiLabel: string = '';
+  @LocalStorageProp('kLabelTxt') kLabelTxt: string = '';
+  @LocalStorageProp('aLabelTxt') aLabelTxt: string = '';
+  @LocalStorageProp('geoLabel') geoLabel: string = '';
+  @LocalStorageProp('sunspotsTxt') sunspotsTxt: string = '';
 
   /** K 指数对应颜色 */
   private kColor(): string {
@@ -32,26 +39,11 @@ struct HamLinkCard {
     return '#3fb950';
   }
 
-  /** 地磁状态描述 */
-  private kLabel(): string {
-    const v = parseFloat(this.kIndex);
-    if (Number.isNaN(v)) {
-      return '暂无数据';
-    }
-    if (v >= 5) {
-      return '⚠️ 地磁暴';
-    }
-    if (v >= 4) {
-      return '地磁活跃';
-    }
-    return '地磁平静';
-  }
-
   build() {
     Column({ space: 6 }) {
       // 标题行
       Row() {
-        Text('☀️ 太阳活动')
+        Text(this.title)
           .fontSize(13)
           .fontWeight(FontWeight.Bold)
           .fontColor(Theme.color('text_primary'))
@@ -71,7 +63,7 @@ struct HamLinkCard {
             .fontWeight(FontWeight.Bold)
             .fontColor(Theme.color('accent'))
             .maxLines(1)
-          Text('SFI 通量')
+          Text(this.sfiLabel)
             .fontSize(10)
             .fontColor(Theme.color('text_secondary'))
         }
@@ -83,7 +75,7 @@ struct HamLinkCard {
             .fontWeight(FontWeight.Bold)
             .fontColor(this.kColor())
             .maxLines(1)
-          Text('K 指数')
+          Text(this.kLabelTxt)
             .fontSize(10)
             .fontColor(Theme.color('text_secondary'))
         }
@@ -95,7 +87,7 @@ struct HamLinkCard {
             .fontWeight(FontWeight.Bold)
             .fontColor(Theme.color('text_secondary'))
             .maxLines(1)
-          Text('A 指数')
+          Text(this.aLabelTxt)
             .fontSize(10)
             .fontColor(Theme.color('text_secondary'))
         }
@@ -105,7 +97,7 @@ struct HamLinkCard {
 
       // 底部状态
       Row() {
-        Text(this.kLabel())
+        Text(this.geoLabel)
           .fontSize(10)
           .fontColor(this.kColor())
         if (this.geoField !== '') {
@@ -114,7 +106,7 @@ struct HamLinkCard {
             .fontColor(Theme.color('text_tertiary'))
         }
         Blank()
-        Text('黑子 ' + this.sunspots)
+        Text(this.sunspotsTxt)
           .fontSize(10)
           .fontColor(Theme.color('text_tertiary'))
       }

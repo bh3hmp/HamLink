@@ -55,7 +55,7 @@ export struct QslPage {
   private async createCard(): Promise<void> {
     const ctx = this.getUIContext().getHostContext() as common.UIAbilityContext;
     if (this.qsos.length === 0) {
-      this.getUIContext().getPromptAction().showToast({ message: '没有 QSO 记录可创建卡片' });
+      this.getUIContext().getPromptAction().showToast({ message: I18n.t('qsl.no_qso_for_card') });
       return;
     }
     const qso = this.qsos[this.selectedQsoIdx];
@@ -78,7 +78,7 @@ export struct QslPage {
     });
     await this.reload();
     this.showCreate = false;
-    this.getUIContext().getPromptAction().showToast({ message: 'QSL 卡片已创建' });
+    this.getUIContext().getPromptAction().showToast({ message: I18n.t('qsl.card_created') });
   }
 
   /** 更新状态 */
@@ -96,7 +96,7 @@ export struct QslPage {
     const ctx = this.getUIContext().getHostContext() as common.UIAbilityContext;
     await QslService.deleteCard(ctx, id);
     await this.reload();
-    this.getUIContext().getPromptAction().showToast({ message: '已删除' });
+    this.getUIContext().getPromptAction().showToast({ message: I18n.t('qsl.deleted') });
   }
 
   /** 绘制 QSL 卡片预览 */
@@ -198,7 +198,7 @@ export struct QslPage {
     Column({ space: 10 }) {
       Row() {
         Blank()
-        Button(this.showCreate ? '取消' : '新建')
+        Button(this.showCreate ? I18n.t('common.cancel') : I18n.t('qsl.new_card'))
           .height(32)
           .backgroundColor(this.showCreate ? Theme.color('fill_bg') : Theme.color('success_strong'))
           .onClick(() => { this.showCreate = !this.showCreate; })
@@ -209,19 +209,19 @@ export struct QslPage {
       Row({ space: 12 }) {
         Column() {
           Text(this.stats.total.toString()).fontSize(18).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary'))
-          Text('总数').fontSize(10).fontColor(Theme.color('text_secondary'))
+          Text(I18n.t('qsl.total')).fontSize(10).fontColor(Theme.color('text_secondary'))
         }.layoutWeight(1).alignItems(HorizontalAlign.Center)
         Column() {
           Text(this.stats.sent.toString()).fontSize(18).fontWeight(FontWeight.Bold).fontColor(Theme.color('accent'))
-          Text('已发').fontSize(10).fontColor(Theme.color('text_secondary'))
+          Text(I18n.t('qsl.sent')).fontSize(10).fontColor(Theme.color('text_secondary'))
         }.layoutWeight(1).alignItems(HorizontalAlign.Center)
         Column() {
           Text(this.stats.received.toString()).fontSize(18).fontWeight(FontWeight.Bold).fontColor(Theme.color('warning'))
-          Text('已收').fontSize(10).fontColor(Theme.color('text_secondary'))
+          Text(I18n.t('qsl.received')).fontSize(10).fontColor(Theme.color('text_secondary'))
         }.layoutWeight(1).alignItems(HorizontalAlign.Center)
         Column() {
           Text(this.stats.confirmed.toString()).fontSize(18).fontWeight(FontWeight.Bold).fontColor(Theme.color('success'))
-          Text('已确认').fontSize(10).fontColor(Theme.color('text_secondary'))
+          Text(I18n.t('qsl.confirmed')).fontSize(10).fontColor(Theme.color('text_secondary'))
         }.layoutWeight(1).alignItems(HorizontalAlign.Center)
       }
       .width('100%')
@@ -234,9 +234,9 @@ export struct QslPage {
         Scroll() {
           Column({ space: 10 }) {
             // 选择 QSO
-            Text('选择 QSO').fontSize(13).fontColor(Theme.color('text_secondary'))
+            Text(I18n.t('qsl.select_qso')).fontSize(13).fontColor(Theme.color('text_secondary'))
             if (this.qsos.length === 0) {
-              Text('没有 QSO 记录，请先在日志页录入').fontSize(12).fontColor(Theme.color('danger'))
+              Text(I18n.t('qsl.no_qso_hint')).fontSize(12).fontColor(Theme.color('danger'))
             } else {
               Select(this.qsos.slice(0, 50).map((q: QsoFull): SelectOption => {
                 return { value: q.callsign + ' ' + q.qsoDate + ' ' + q.band };
@@ -248,7 +248,7 @@ export struct QslPage {
             }
 
             // 模板选择
-            Text('卡片模板').fontSize(13).fontColor(Theme.color('text_secondary'))
+            Text(I18n.t('qsl.template')).fontSize(13).fontColor(Theme.color('text_secondary'))
             Flex({ wrap: FlexWrap.Wrap }) {
               ForEach(QslService.getTemplates(), (tpl: QslTemplate) => {
                 Button(tpl.name)
@@ -263,7 +263,7 @@ export struct QslPage {
             .width('100%')
 
             // 卡片预览
-            Text('卡片预览').fontSize(13).fontColor(Theme.color('text_secondary'))
+            Text(I18n.t('qsl.preview')).fontSize(13).fontColor(Theme.color('text_secondary'))
             Canvas(this.canvasCtx)
               .width('100%')
               .height(200)
@@ -275,21 +275,21 @@ export struct QslPage {
               })
 
             // 消息
-            TextInput({ text: this.message, placeholder: '确认消息（如 TNX FOR QSO! 73）' })
+            TextInput({ text: this.message, placeholder: I18n.t('qsl.message_ph') })
               .onChange((v: string) => { this.message = v; this.redrawPreview(); })
               .width('100%')
 
             // 设备信息
-            TextInput({ text: this.rigInfo, placeholder: '电台信息（如 IC-7300 100W' })
+            TextInput({ text: this.rigInfo, placeholder: I18n.t('qsl.rig_ph') })
               .onChange((v: string) => { this.rigInfo = v; this.redrawPreview(); })
               .width('100%')
 
             // QTH
-            TextInput({ text: this.qthInfo, placeholder: 'QTH 信息（网格/地名）' })
+            TextInput({ text: this.qthInfo, placeholder: I18n.t('qsl.qth_ph') })
               .onChange((v: string) => { this.qthInfo = v; this.redrawPreview(); })
               .width('100%')
 
-            Button('创建 QSL 卡片')
+            Button(I18n.t('qsl.create_card'))
               .width('100%')
               .backgroundColor(Theme.color('success_strong'))
               .onClick(() => { this.createCard(); })
@@ -307,13 +307,13 @@ export struct QslPage {
       if (this.cards.length === 0 && !this.showCreate) {
         Column({ space: 8 }) {
           Text('📭').fontSize(48)
-          Text('暂无 QSL 卡片').fontSize(16).fontColor(Theme.color('text_secondary'))
-          Text('点「新建」从 QSO 记录创建 QSL 卡片').fontSize(12).fontColor(Theme.color('text_secondary'))
+          Text(I18n.t('qsl.empty')).fontSize(16).fontColor(Theme.color('text_secondary'))
+          Text(I18n.t('qsl.empty_hint')).fontSize(12).fontColor(Theme.color('text_secondary'))
         }
         .width('100%').margin({ top: 40 })
         .alignItems(HorizontalAlign.Center)
       } else if (!this.showCreate) {
-        Text('卡片列表').fontSize(14).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary')).width('100%')
+        Text(I18n.t('qsl.list_title')).fontSize(14).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary')).width('100%')
 
         List({ space: 8 }) {
           ForEach(this.cards, (card: QslCard) => {

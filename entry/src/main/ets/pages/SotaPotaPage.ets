@@ -78,11 +78,11 @@ export struct SotaPotaPage {
 
   private async saveActivation(): Promise<void> {
     if (this.editRef === '') {
-      this.getUIContext().getPromptAction().showToast({ message: '请填写参考号' });
+      this.getUIContext().getPromptAction().showToast({ message: I18n.t('sota.err_ref') });
       return;
     }
     if (this.editName === '') {
-      this.getUIContext().getPromptAction().showToast({ message: '请填写名称' });
+      this.getUIContext().getPromptAction().showToast({ message: I18n.t('sota.err_name') });
       return;
     }
     const types: ActivationType[] = ['sota', 'pota', 'iota'];
@@ -115,14 +115,14 @@ export struct SotaPotaPage {
     }
     await this.reload();
     this.showEditor = false;
-    this.getUIContext().getPromptAction().showToast({ message: this.editingId > 0 ? '激活已更新' : '激活已记录' });
+    this.getUIContext().getPromptAction().showToast({ message: this.editingId > 0 ? I18n.t('sota.updated') : I18n.t('sota.recorded') });
   }
 
   private async deleteActivation(id: number): Promise<void> {
     const ctx = this.getUIContext().getHostContext() as common.UIAbilityContext;
     await SotaPotaService.remove(ctx, id);
     await this.reload();
-    this.getUIContext().getPromptAction().showToast({ message: '已删除' });
+    this.getUIContext().getPromptAction().showToast({ message: I18n.t('sota.deleted') });
   }
 
   private getFiltered(): Activation[] {
@@ -141,12 +141,12 @@ export struct SotaPotaPage {
   build() {
     Scroll() {
       Column({ space: 10 }) {
-        Text('户外激活管理')
+        Text(I18n.t('sota.subtitle'))
           .fontSize(11).fontColor(Theme.color('text_secondary'))
 
         // 统计概览
         Row({ space: 8 }) {
-          this.statCard('总激活', this.stats.totalActivations.toString(), Theme.color('text_primary'))
+          this.statCard(I18n.t('sota.total_activations'), this.stats.totalActivations.toString(), Theme.color('text_primary'))
           this.statCard('SOTA', this.stats.sotaCount.toString(), Theme.color('success'))
           this.statCard('POTA', this.stats.potaCount.toString(), Theme.color('warning'))
           this.statCard('IOTA', this.stats.iotaCount.toString(), Theme.color('accent_light'))
@@ -154,16 +154,16 @@ export struct SotaPotaPage {
         .width('100%')
 
         Row({ space: 8 }) {
-          this.statCard('SOTA积分', this.stats.totalPoints.toString(), Theme.color('success'))
-          this.statCard('通联数', this.stats.totalQso.toString(), Theme.color('warning'))
-          this.statCard('独立峰/园/岛', this.stats.uniqueSummits.toString(), Theme.color('purple'))
+          this.statCard(I18n.t('sota.sota_points'), this.stats.totalPoints.toString(), Theme.color('success'))
+          this.statCard(I18n.t('sota.qso_count'), this.stats.totalQso.toString(), Theme.color('warning'))
+          this.statCard(I18n.t('sota.unique_refs'), this.stats.uniqueSummits.toString(), Theme.color('purple'))
         }
         .width('100%')
 
         // 类型筛选
         Scroll() {
           Row({ space: 6 }) {
-            ForEach(['全部', 'SOTA', 'POTA', 'IOTA'], (label: string, idx: number) => {
+            ForEach([I18n.t('sota.all'), 'SOTA', 'POTA', 'IOTA'], (label: string, idx: number) => {
               Text(label)
                 .fontSize(12)
                 .fontColor(this.filterType === idx ? '#ffffff' : Theme.color('text_secondary'))
@@ -181,7 +181,7 @@ export struct SotaPotaPage {
         .height(30)
 
         // 新建按钮
-        Button('+ 记录新激活')
+        Button(I18n.t('sota.new_activation'))
           .width('100%')
           .height(40)
           .fontSize(14)
@@ -209,7 +209,7 @@ export struct SotaPotaPage {
                   .fontColor(Theme.color('text_secondary'))
                   .layoutWeight(1)
                 if (act.type === 'sota' && act.points > 0) {
-                  Text(act.points.toString() + '分')
+                  Text(act.points.toString() + I18n.t('sota.pts'))
                     .fontSize(11)
                     .fontColor(Theme.color('success'))
                 }
@@ -246,11 +246,11 @@ export struct SotaPotaPage {
               }
 
               Row({ space: 8 }) {
-                Button('编辑')
+                Button(I18n.t('common.edit'))
                   .height(24).fontSize(10)
                   .backgroundColor(Theme.color('border'))
                   .onClick(() => { this.openEditor(act); })
-                Button('删除')
+                Button(I18n.t('common.delete'))
                   .height(24).fontSize(10)
                   .backgroundColor(Theme.color('danger'))
                   .onClick(() => { this.deleteActivation(act.id); })
@@ -266,7 +266,7 @@ export struct SotaPotaPage {
             .borderColor(Theme.color('border'))
           }, (act: Activation) => act.id.toString())
         } else {
-          Text('暂无激活记录，点击「记录新激活」开始')
+          Text(I18n.t('sota.empty'))
             .fontSize(12).fontColor(Theme.color('text_tertiary'))
             .padding(16)
         }
@@ -274,7 +274,7 @@ export struct SotaPotaPage {
         // 编辑器
         if (this.showEditor) {
           Column({ space: 10 }) {
-            Text(this.editingId > 0 ? '编辑激活' : '记录新激活')
+            Text(this.editingId > 0 ? I18n.t('sota.edit_activation') : I18n.t('sota.record_activation'))
               .fontSize(15).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary'))
 
             // 类型选择
@@ -289,27 +289,27 @@ export struct SotaPotaPage {
             }
             .width('100%')
 
-            TextInput({ text: this.editRef, placeholder: '参考号（如 G/SP-001 / US-1234 / OC-016）' })
+            TextInput({ text: this.editRef, placeholder: I18n.t('sota.ref_ph') })
               .fontSize(13)
               .backgroundColor(Theme.color('fill_bg'))
               .fontColor(Theme.color('text_primary'))
               .onChange((v: string) => { this.editRef = v; })
 
-            TextInput({ text: this.editName, placeholder: '名称（如 Kinder Scout）' })
+            TextInput({ text: this.editName, placeholder: I18n.t('sota.name_ph') })
               .fontSize(13)
               .backgroundColor(Theme.color('fill_bg'))
               .fontColor(Theme.color('text_primary'))
               .onChange((v: string) => { this.editName = v; })
 
             Row({ space: 8 }) {
-              TextInput({ text: this.editAltitude, placeholder: '海拔(米)' })
+              TextInput({ text: this.editAltitude, placeholder: I18n.t('sota.altitude_ph') })
                 .type(InputType.Number)
                 .fontSize(13)
                 .backgroundColor(Theme.color('fill_bg'))
                 .fontColor(Theme.color('text_primary'))
                 .layoutWeight(1)
                 .onChange((v: string) => { this.editAltitude = v; })
-              TextInput({ text: this.editDate, placeholder: '日期 YYYY-MM-DD' })
+              TextInput({ text: this.editDate, placeholder: I18n.t('sota.date_ph') })
                 .fontSize(13)
                 .backgroundColor(Theme.color('fill_bg'))
                 .fontColor(Theme.color('text_primary'))
@@ -319,13 +319,13 @@ export struct SotaPotaPage {
             .width('100%')
 
             Row({ space: 8 }) {
-              TextInput({ text: this.editGrid, placeholder: '网格(如 OM89)' })
+              TextInput({ text: this.editGrid, placeholder: I18n.t('sota.grid_ph') })
                 .fontSize(13)
                 .backgroundColor(Theme.color('fill_bg'))
                 .fontColor(Theme.color('text_primary'))
                 .layoutWeight(1)
                 .onChange((v: string) => { this.editGrid = v; })
-              TextInput({ text: this.editQsoCount, placeholder: '通联数' })
+              TextInput({ text: this.editQsoCount, placeholder: I18n.t('sota.qso_count') })
                 .type(InputType.Number)
                 .fontSize(13)
                 .backgroundColor(Theme.color('fill_bg'))
@@ -336,13 +336,13 @@ export struct SotaPotaPage {
             .width('100%')
 
             Row({ space: 8 }) {
-              TextInput({ text: this.editBands, placeholder: '频段(如 20m,40m)' })
+              TextInput({ text: this.editBands, placeholder: I18n.t('sota.bands_ph') })
                 .fontSize(13)
                 .backgroundColor(Theme.color('fill_bg'))
                 .fontColor(Theme.color('text_primary'))
                 .layoutWeight(1)
                 .onChange((v: string) => { this.editBands = v; })
-              TextInput({ text: this.editModes, placeholder: '模式(如 SSB,CW)' })
+              TextInput({ text: this.editModes, placeholder: I18n.t('sota.modes_ph') })
                 .fontSize(13)
                 .backgroundColor(Theme.color('fill_bg'))
                 .fontColor(Theme.color('text_primary'))
@@ -351,19 +351,19 @@ export struct SotaPotaPage {
             }
             .width('100%')
 
-            TextInput({ text: this.editNote, placeholder: '备注' })
+            TextInput({ text: this.editNote, placeholder: I18n.t('log.comment') })
               .fontSize(13)
               .backgroundColor(Theme.color('fill_bg'))
               .fontColor(Theme.color('text_primary'))
               .onChange((v: string) => { this.editNote = v; })
 
             Row({ space: 10 }) {
-              Button('取消')
+              Button(I18n.t('common.cancel'))
                 .height(36).fontSize(13)
                 .backgroundColor(Theme.color('border'))
                 .layoutWeight(1)
                 .onClick(() => { this.showEditor = false; })
-              Button('保存')
+              Button(I18n.t('common.save'))
                 .height(36).fontSize(13)
                 .backgroundColor(Theme.color('success_strong'))
                 .layoutWeight(1)
@@ -377,7 +377,7 @@ export struct SotaPotaPage {
           .borderRadius(12)
         }
 
-        Text('💡 SOTA: Summits On The Air — 山峰激活\nPOTA: Parks On The Air — 公园激活\nIOTA: Islands On The Air — 岛屿激活')
+        Text(I18n.t('sota.glossary'))
           .fontSize(10).fontColor(Theme.color('text_tertiary'))
           .padding(16)
       }

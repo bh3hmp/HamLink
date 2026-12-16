@@ -196,7 +196,7 @@ export struct LogPage {
       this.contestTypes = await ContestService.listContestTypes(ctx);
       await this.reload();
     } catch (e) {
-      this.dbMsg = '初始化失败: ' + (e as Error).message;
+      this.dbMsg = I18n.t('log.init_fail_prefix') + (e as Error).message;
     }
   }
 
@@ -222,7 +222,7 @@ export struct LogPage {
       this.totalQso = this.allQsos.length;
       this.applyFilter();
     } catch (e) {
-      this.dbMsg = '数据加载失败: ' + (e as Error).message;
+      this.dbMsg = I18n.t('log.load_fail_prefix') + (e as Error).message;
     }
   }
 
@@ -268,7 +268,7 @@ export struct LogPage {
         const target = gridToLatLng(this.grid);
         const dist = distanceKm(home, target);
         const brng = bearingDeg(home, target);
-        this.distPreview = `距离 ${dist} km · 方位 ${brng}° ${bearingText(brng)}`;
+        this.distPreview = I18n.t('log.dist_prefix') + dist + ' km · ' + I18n.t('log.bearing_prefix') + brng + '° ' + bearingText(brng);
       }
     } else {
       this.dxccPreview = '';
@@ -283,18 +283,18 @@ export struct LogPage {
   private async save(): Promise<void> {
     const cs = this.call.trim().toUpperCase();
     if (cs === '') {
-      this.getUIContext().getPromptAction().showToast({ message: '请输入呼号' });
+      this.getUIContext().getPromptAction().showToast({ message: I18n.t('log.toast_call_empty') });
       return;
     }
     const f = parseFloat(this.freq);
     const qsoDate = this.normalizeDateInput();
     if (qsoDate === '') {
-      this.getUIContext().getPromptAction().showToast({ message: '日期格式应为 YYYYMMDD' });
+      this.getUIContext().getPromptAction().showToast({ message: I18n.t('log.toast_date_format') });
       return;
     }
     const timeOn = this.normalizeTimeInput();
     if (timeOn === '') {
-      this.getUIContext().getPromptAction().showToast({ message: '时间格式应为 HHMM 或 HHMMSS' });
+      this.getUIContext().getPromptAction().showToast({ message: I18n.t('log.toast_time_format') });
       return;
     }
     const ent = lookupDxcc(cs);
@@ -334,15 +334,15 @@ export struct LogPage {
 
     if (this.isEditing && this.editingId > 0) {
       this.getUIContext().showAlertDialog({
-        title: '确认更新',
-        message: `确定更新呼号 ${cs} 的 QSO 记录吗？`,
+        title: I18n.t('log.confirm_update_title'),
+        message: I18n.t('log.confirm_update_prefix') + cs + I18n.t('log.confirm_update_suffix'),
         primaryButton: {
-          value: '取消',
+          value: I18n.t('common.cancel'),
           action: () => {
           }
         },
         secondaryButton: {
-          value: '更新',
+          value: I18n.t('log.update'),
           fontColor: Theme.color('accent'),
           action: (): void => {
             this.persistQso(cs, input);
@@ -361,15 +361,15 @@ export struct LogPage {
       const ctx = this.getUIContext().getHostContext() as common.UIAbilityContext;
       if (this.isEditing && this.editingId > 0) {
         await DbService.updateQso(ctx, this.editingId, input);
-        this.getUIContext().getPromptAction().showToast({ message: `已更新: ${cs}` });
+        this.getUIContext().getPromptAction().showToast({ message: I18n.t('log.updated_prefix') + cs });
       } else {
         await DbService.insertQso(ctx, input);
-        this.getUIContext().getPromptAction().showToast({ message: `已保存 QSO: ${cs}` });
+        this.getUIContext().getPromptAction().showToast({ message: I18n.t('log.saved_qso_prefix') + cs });
       }
       this.cancelEdit();
       await this.reload();
     } catch (e) {
-      this.getUIContext().getPromptAction().showToast({ message: '保存失败: ' + (e as Error).message });
+      this.getUIContext().getPromptAction().showToast({ message: I18n.t('log.save_fail_prefix') + (e as Error).message });
     } finally {
       this.qsoSaving = false;
     }
@@ -416,21 +416,21 @@ export struct LogPage {
     const ctx = this.getUIContext().getHostContext() as common.UIAbilityContext;
     await DbService.deleteQso(ctx, id);
     await this.reload();
-    this.getUIContext().getPromptAction().showToast({ message: '已删除' });
+    this.getUIContext().getPromptAction().showToast({ message: I18n.t('log.deleted') });
   }
 
   /** 删除单条（带确认弹窗） */
   private confirmDeleteQso(rec: QsoFull): void {
     this.getUIContext().showAlertDialog({
-      title: '删除确认',
-      message: `删除仅移除本地记录，已上传云端的日志不受影响。确定删除呼号 ${rec.callsign} 的这条日志吗？`,
+      title: I18n.t('log.delete_confirm_title'),
+      message: I18n.t('log.delete_note') + I18n.t('log.delete_call_prefix') + rec.callsign + I18n.t('log.delete_call_suffix'),
       primaryButton: {
-        value: '取消',
+        value: I18n.t('common.cancel'),
         action: () => {
         }
       },
       secondaryButton: {
-        value: '删除',
+        value: I18n.t('common.delete'),
         fontColor: Theme.color('danger'),
         action: (): void => {
           this.deleteQso(rec.id);
@@ -482,19 +482,19 @@ export struct LogPage {
   private confirmDeleteSelected(): void {
     const n = this.selectedIds.length;
     if (n === 0) {
-      this.getUIContext().getPromptAction().showToast({ message: '请先选择要删除的记录' });
+      this.getUIContext().getPromptAction().showToast({ message: I18n.t('log.toast_select_first') });
       return;
     }
     this.getUIContext().showAlertDialog({
-      title: '删除确认',
-      message: `删除仅移除本地记录，已上传云端的日志不受影响。确定删除选中的 ${n} 条日志吗？`,
+      title: I18n.t('log.delete_confirm_title'),
+      message: I18n.t('log.delete_note') + I18n.t('log.delete_selected_prefix') + n.toString() + I18n.t('log.delete_selected_suffix'),
       primaryButton: {
-        value: '取消',
+        value: I18n.t('common.cancel'),
         action: () => {
         }
       },
       secondaryButton: {
-        value: '删除',
+        value: I18n.t('common.delete'),
         fontColor: Theme.color('danger'),
         action: (): void => {
           this.deleteSelected();
@@ -512,9 +512,9 @@ export struct LogPage {
       }
       this.exitSelect();
       await this.reload();
-      this.getUIContext().getPromptAction().showToast({ message: `已删除 ${ids.length} 条` });
+      this.getUIContext().getPromptAction().showToast({ message: I18n.t('log.deleted_count_prefix') + ids.length + I18n.t('log.deleted_count_suffix') });
     } catch (e) {
-      this.getUIContext().getPromptAction().showToast({ message: '删除失败: ' + (e as Error).message });
+      this.getUIContext().getPromptAction().showToast({ message: I18n.t('log.delete_fail_prefix') + (e as Error).message });
     }
   }
 
@@ -526,7 +526,7 @@ export struct LogPage {
     const file = fs.openSync(path, fs.OpenMode.READ_WRITE | fs.OpenMode.CREATE | fs.OpenMode.TRUNC);
     fs.writeSync(file.fd, text);
     fs.closeSync(file);
-    this.getUIContext().getPromptAction().showToast({ message: '已导出 ' + this.allQsos.length + ' 条: ' + path });
+    this.getUIContext().getPromptAction().showToast({ message: I18n.t('log.exported_prefix') + this.allQsos.length + I18n.t('log.exported_mid') + path });
   }
 
   /** 导入 ADIF 文件 */
@@ -552,16 +552,16 @@ export struct LogPage {
       fs.closeSync(src);
       fs.closeSync(dst);
       // 导入
-      this.getUIContext().getPromptAction().showToast({ message: '正在导入...' });
+      this.getUIContext().getPromptAction().showToast({ message: I18n.t('log.importing') });
       const result = await AdifImporter.importFromFile(ctx, tmpPath);
       await this.reload();
-      let msg = '共 ' + result.total + ' 条，导入 ' + result.imported + ' 条';
+      let msg = I18n.t('log.import_total_prefix') + result.total + I18n.t('log.import_total_mid') + result.imported + I18n.t('log.import_count_suffix');
       if (result.skipped > 0) {
-        msg += '，跳过重复 ' + result.skipped + ' 条';
+        msg += I18n.t('log.import_skip_prefix') + result.skipped + I18n.t('log.import_skip_suffix');
       }
       this.getUIContext().getPromptAction().showToast({ message: msg });
     } catch (e) {
-      this.getUIContext().getPromptAction().showToast({ message: '导入失败: ' + (e as Error).message });
+      this.getUIContext().getPromptAction().showToast({ message: I18n.t('log.import_fail_prefix') + (e as Error).message });
     }
   }
 
@@ -587,18 +587,18 @@ export struct LogPage {
     Scroll() {
       Column({ space: 12 }) {
         Row() {
-          Text(this.isEditing ? '✏ 编辑 QSO' : '快速记录 QSO')
+          Text(this.isEditing ? I18n.t('log.edit_qso_title') : I18n.t('log.quick_qso_title'))
             .fontSize(18).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary'))
           Blank()
           if (!this.isEditing) {
-            Text(`${this.nowHm()} · 自动时间`)
+            Text(this.nowHm() + I18n.t('log.auto_time'))
               .fontSize(11).fontColor(Theme.color('text_secondary'))
           }
         }
         .width('100%')
 
         Row({ space: 8 }) {
-          TextInput({ text: this.call, placeholder: '对方呼号（必填）' })
+          TextInput({ text: this.call, placeholder: I18n.t('log.call_required_ph') })
             .layoutWeight(1).height(42)
             .backgroundColor(Theme.color('fill_bg'))
             .fontColor(Theme.color('text_primary'))
@@ -620,7 +620,7 @@ export struct LogPage {
         }
 
         Row({ space: 8 }) {
-          TextInput({ text: this.freq, placeholder: '频率 MHz' })
+          TextInput({ text: this.freq, placeholder: I18n.t('log.frequency') })
             .layoutWeight(1).height(42)
             .type(InputType.NUMBER_DECIMAL)
             .backgroundColor(Theme.color('fill_bg'))
@@ -628,7 +628,7 @@ export struct LogPage {
             .placeholderColor(Theme.color('text_tertiary'))
             .fontFamily('monospace')
             .onChange((v: string) => { this.freq = v; })
-          TextInput({ text: this.grid, placeholder: '网格（如 PM01）' })
+          TextInput({ text: this.grid, placeholder: I18n.t('log.grid_ph_example') })
             .width(150).height(42)
             .backgroundColor(Theme.color('fill_bg'))
             .fontColor(Theme.color('text_primary'))
@@ -643,21 +643,21 @@ export struct LogPage {
         }
 
         Row({ space: 8 }) {
-          TextInput({ text: this.entryDate, placeholder: '日期 YYYYMMDD' })
+          TextInput({ text: this.entryDate, placeholder: I18n.t('log.date_ph') })
             .layoutWeight(1).height(42)
             .backgroundColor(Theme.color('fill_bg'))
             .fontColor(Theme.color('text_primary'))
             .placeholderColor(Theme.color('text_tertiary'))
             .fontFamily('monospace')
             .onChange((v: string) => { this.entryDate = v; })
-          TextInput({ text: this.entryTime, placeholder: '时间 HHMMSS' })
+          TextInput({ text: this.entryTime, placeholder: I18n.t('log.time_ph') })
             .layoutWeight(1).height(42)
             .backgroundColor(Theme.color('fill_bg'))
             .fontColor(Theme.color('text_primary'))
             .placeholderColor(Theme.color('text_tertiary'))
             .fontFamily('monospace')
             .onChange((v: string) => { this.entryTime = v; })
-          Button('现在')
+          Button(I18n.t('log.now'))
             .width(60).height(42).fontSize(13)
             .backgroundColor(Theme.color('fill_bg'))
             .fontColor(Theme.color('accent'))
@@ -666,19 +666,19 @@ export struct LogPage {
         .width('100%')
 
         if (this.dateDisplay() !== '' && this.timeDisplay() !== '') {
-          Text(`记录时间 ${this.dateDisplay()} ${this.timeDisplay()}`)
+          Text(I18n.t('log.record_time_prefix') + this.dateDisplay() + ' ' + this.timeDisplay())
             .fontSize(11).fontColor(Theme.color('text_tertiary')).width('100%')
         }
 
         Row({ space: 8 }) {
-          TextInput({ text: this.rstSent, placeholder: 'RST 发' })
+          TextInput({ text: this.rstSent, placeholder: I18n.t('log.rst_sent_ph') })
             .layoutWeight(1).height(42)
             .backgroundColor(Theme.color('fill_bg'))
             .fontColor(Theme.color('text_primary'))
             .placeholderColor(Theme.color('text_tertiary'))
             .fontFamily('monospace')
             .onChange((v: string) => { this.rstSent = v; })
-          TextInput({ text: this.rstRecv, placeholder: 'RST 收' })
+          TextInput({ text: this.rstRecv, placeholder: I18n.t('log.rst_recv_ph') })
             .layoutWeight(1).height(42)
             .backgroundColor(Theme.color('fill_bg'))
             .fontColor(Theme.color('text_primary'))
@@ -689,13 +689,13 @@ export struct LogPage {
         .width('100%')
 
         Row({ space: 8 }) {
-          TextInput({ text: this.name, placeholder: '姓名（可选）' })
+          TextInput({ text: this.name, placeholder: I18n.t('log.name_optional_ph') })
             .layoutWeight(1).height(42)
             .backgroundColor(Theme.color('fill_bg'))
             .fontColor(Theme.color('text_primary'))
             .placeholderColor(Theme.color('text_tertiary'))
             .onChange((v: string) => { this.name = v; })
-          TextInput({ text: this.qth, placeholder: 'QTH 地名（可选）' })
+          TextInput({ text: this.qth, placeholder: I18n.t('log.qth_ph') })
             .layoutWeight(1).height(42)
             .backgroundColor(Theme.color('fill_bg'))
             .fontColor(Theme.color('text_primary'))
@@ -704,7 +704,7 @@ export struct LogPage {
         }
         .width('100%')
 
-        TextInput({ text: this.comment, placeholder: '备注（可选）' })
+        TextInput({ text: this.comment, placeholder: I18n.t('log.comment_optional_ph') })
           .width('100%').height(42)
           .backgroundColor(Theme.color('fill_bg'))
           .fontColor(Theme.color('text_primary'))
@@ -713,9 +713,9 @@ export struct LogPage {
 
         if (this.isEditing) {
           Row() {
-            Text('日志平台同步状态')
+            Text(I18n.t('log.sync_status_title'))
               .fontSize(12).fontColor(Theme.color('text_secondary')).layoutWeight(1)
-            Text('绿=已同步 · 红=未同步')
+            Text(I18n.t('log.sync_legend'))
               .fontSize(10).fontColor(Theme.color('text_tertiary'))
           }
           .width('100%')
@@ -784,7 +784,7 @@ export struct LogPage {
           .width('100%')
         }
 
-        Button(this.qsoSaving ? '保存中…' : (this.isEditing ? '更新 QSO' : '保存 QSO'))
+        Button(this.qsoSaving ? I18n.t('log.saving') : (this.isEditing ? I18n.t('log.update_qso') : I18n.t('log.save_qso')))
           .width('100%').height(46).fontSize(16)
           .backgroundColor(this.isEditing ? Theme.color('warning') : Theme.color('accent'))
           .enabled(!this.qsoSaving)
@@ -792,12 +792,12 @@ export struct LogPage {
 
         if (!this.isEditing) {
           Row({ space: 10 }) {
-            Button('导入 ADIF')
+            Button(I18n.t('log.import_adif'))
               .layoutWeight(1).height(38).fontSize(13)
               .backgroundColor(Theme.color('fill_bg'))
               .fontColor(Theme.color('text_secondary'))
               .onClick(() => { this.importAdif(); })
-            Button('导出 ADIF')
+            Button(I18n.t('log.export_adif'))
               .layoutWeight(1).height(38).fontSize(13)
               .backgroundColor(Theme.color('fill_bg'))
               .fontColor(Theme.color('text_secondary'))
@@ -825,7 +825,7 @@ export struct LogPage {
           Row({ space: 16 }) {
             Column() {
               Text(this.totalQso.toString()).fontSize(22).fontWeight(FontWeight.Bold).fontColor(Theme.color('accent'))
-              Text('总通联').fontSize(11).fontColor(Theme.color('text_secondary'))
+              Text(I18n.t('stats.total_qso')).fontSize(11).fontColor(Theme.color('text_secondary'))
             }.layoutWeight(1).alignItems(HorizontalAlign.Center)
 
             Column() {
@@ -837,7 +837,7 @@ export struct LogPage {
             Column() {
               Text(this.allQsos.length > 0 ? QsoAnalyzer.analyze(this.allQsos, this.homeGrid).uniqueGrids4.toString() : '0')
                 .fontSize(22).fontWeight(FontWeight.Bold).fontColor(Theme.color('success'))
-              Text('网格数').fontSize(11).fontColor(Theme.color('text_secondary'))
+              Text(I18n.t('log.grid_count')).fontSize(11).fontColor(Theme.color('text_secondary'))
             }.layoutWeight(1).alignItems(HorizontalAlign.Center)
           }
           .width('100%')
@@ -847,12 +847,12 @@ export struct LogPage {
 
           // ===== 搜索筛选区 =====
           Row({ space: 8 }) {
-            TextInput({ text: this.searchText, placeholder: '搜索呼号/网格/国家' })
+            TextInput({ text: this.searchText, placeholder: I18n.t('log.search_ph') })
               .onChange((v: string) => { this.onSearchInput(v); })
               .layoutWeight(1)
               .height(32)
             if (this.searchText !== '' || this.filterBand !== '' || this.filterMode !== '') {
-              Button('清除')
+              Button(I18n.t('log.clear_filter'))
                 .height(32).fontSize(11)
                 .onClick(() => { this.clearFilter(); })
             }
@@ -861,10 +861,10 @@ export struct LogPage {
 
           Row({ space: 8 }) {
             Select(['', '160m', '80m', '40m', '20m', '15m', '10m', '6m', '2m'].map((b: string): SelectOption => {
-              return { value: b === '' ? '全部频段' : b };
+              return { value: b === '' ? I18n.t('log.filter_band') : b };
             }))
               .selected(0)
-              .value(this.filterBand === '' ? '全部频段' : this.filterBand)
+              .value(this.filterBand === '' ? I18n.t('log.filter_band') : this.filterBand)
               .onSelect((idx: number) => {
                 const bands = ['', '160m', '80m', '40m', '20m', '15m', '10m', '6m', '2m'];
                 this.filterBand = bands[idx] || '';
@@ -873,10 +873,10 @@ export struct LogPage {
               .layoutWeight(1)
 
             Select(['', 'SSB', 'CW', 'FT8', 'FM', 'DIGI'].map((m: string): SelectOption => {
-              return { value: m === '' ? '全部模式' : m };
+              return { value: m === '' ? I18n.t('log.filter_mode') : m };
             }))
               .selected(0)
-              .value(this.filterMode === '' ? '全部模式' : this.filterMode)
+              .value(this.filterMode === '' ? I18n.t('log.filter_mode') : this.filterMode)
               .onSelect((idx: number) => {
                 const modes = ['', 'SSB', 'CW', 'FT8', 'FM', 'DIGI'];
                 this.filterMode = modes[idx] || '';
@@ -887,10 +887,10 @@ export struct LogPage {
           .width('100%')
 
           Select(['__all__'].concat(this.contestTypes).map((t: string): SelectOption => {
-            return { value: t === '__all__' ? '全部（含竞赛）' : ContestService.contestDisplayName(t) };
+            return { value: t === '__all__' ? I18n.t('log.filter_all_contest') : ContestService.contestDisplayName(t) };
           }))
             .selected(this.filterContest === '' ? 0 : this.contestTypes.indexOf(this.filterContest) + 1)
-            .value(this.filterContest === '' ? '竞赛筛选' : ContestService.contestDisplayName(this.filterContest))
+            .value(this.filterContest === '' ? I18n.t('log.filter_contest') : ContestService.contestDisplayName(this.filterContest))
             .onSelect((idx: number) => {
               const type = idx === 0 ? '' : (this.contestTypes[idx - 1] || '');
               this.applyContestFilter(type);
@@ -900,18 +900,18 @@ export struct LogPage {
           if (this.filterContest === '') {
             if (this.selecting) {
               Row({ space: 8 }) {
-                Text(`已选 ${this.selectedIds.length.toString()} 项`)
+                Text(I18n.t('log.selected_prefix') + this.selectedIds.length.toString() + I18n.t('log.selected_suffix'))
                   .fontSize(12).fontColor(Theme.color('accent')).layoutWeight(1)
-                Button(this.selectedIds.length === this.list.length ? '取消全选' : '全选')
+                Button(this.selectedIds.length === this.list.length ? I18n.t('log.unselect_all') : I18n.t('log.select_all'))
                   .height(30).fontSize(11)
                   .backgroundColor(Theme.color('fill_bg'))
                   .fontColor(Theme.color('text_secondary'))
                   .onClick(() => { this.toggleSelectAll(); })
-                Button('删除')
+                Button(I18n.t('common.delete'))
                   .height(30).fontSize(11)
                   .backgroundColor(Theme.color('danger'))
                   .onClick(() => { this.confirmDeleteSelected(); })
-                Button('取消')
+                Button(I18n.t('common.cancel'))
                   .height(30).fontSize(11)
                   .backgroundColor(Theme.color('fill_bg'))
                   .fontColor(Theme.color('text_secondary'))
@@ -919,7 +919,7 @@ export struct LogPage {
               }
               .width('100%')
             } else {
-              Text(`显示 ${this.list.length.toString()} 条（共 ${this.totalQso.toString()} 条）`)
+              Text(I18n.t('log.showing_prefix') + this.list.length.toString() + I18n.t('log.showing_mid') + this.totalQso.toString() + I18n.t('log.showing_suffix'))
                 .fontSize(12).fontColor(Theme.color('text_secondary'))
             }
 
@@ -928,12 +928,12 @@ export struct LogPage {
               if (this.selecting) {
                 Text('').width(22)
               }
-              Text('呼号').layoutWeight(3).fontSize(10).fontColor(Theme.color('text_tertiary'))
-              Text('日期').layoutWeight(3).fontSize(10).fontColor(Theme.color('text_tertiary'))
-              Text('网格').layoutWeight(2).fontSize(10).fontColor(Theme.color('text_tertiary'))
-              Text('信号').layoutWeight(2).fontSize(10).fontColor(Theme.color('text_tertiary'))
-              Text('频段/模式').layoutWeight(2).fontSize(10).fontColor(Theme.color('text_tertiary'))
-              Text('同步').layoutWeight(4).fontSize(10).fontColor(Theme.color('text_tertiary'))
+              Text(I18n.t('log.callsign')).layoutWeight(3).fontSize(10).fontColor(Theme.color('text_tertiary'))
+              Text(I18n.t('log.date')).layoutWeight(3).fontSize(10).fontColor(Theme.color('text_tertiary'))
+              Text(I18n.t('log.grid')).layoutWeight(2).fontSize(10).fontColor(Theme.color('text_tertiary'))
+              Text(I18n.t('log.rst_header')).layoutWeight(2).fontSize(10).fontColor(Theme.color('text_tertiary'))
+              Text(I18n.t('log.band_mode_header')).layoutWeight(2).fontSize(10).fontColor(Theme.color('text_tertiary'))
+              Text(I18n.t('log.sync_header')).layoutWeight(4).fontSize(10).fontColor(Theme.color('text_tertiary'))
               Text('').width(56)
             }
             .width('100%')
@@ -1074,14 +1074,14 @@ export struct LogPage {
             }
             .width('100%')
           } else {
-            Text(`显示 ${this.contestQsos.length.toString()} 条 · ${ContestService.contestDisplayName(this.filterContest)}`)
+            Text(I18n.t('log.showing_prefix') + this.contestQsos.length.toString() + I18n.t('log.showing_contest_mid') + ContestService.contestDisplayName(this.filterContest))
               .fontSize(12).fontColor(Theme.color('text_secondary'))
 
             Row() {
-              Text('呼号').layoutWeight(3).fontSize(10).fontColor(Theme.color('text_tertiary'))
-              Text('日期').layoutWeight(3).fontSize(10).fontColor(Theme.color('text_tertiary'))
-              Text('交换').layoutWeight(4).fontSize(10).fontColor(Theme.color('text_tertiary'))
-              Text('分数').layoutWeight(2).fontSize(10).fontColor(Theme.color('text_tertiary'))
+              Text(I18n.t('log.callsign')).layoutWeight(3).fontSize(10).fontColor(Theme.color('text_tertiary'))
+              Text(I18n.t('log.date')).layoutWeight(3).fontSize(10).fontColor(Theme.color('text_tertiary'))
+              Text(I18n.t('log.exchange_header')).layoutWeight(4).fontSize(10).fontColor(Theme.color('text_tertiary'))
+              Text(I18n.t('log.score_header')).layoutWeight(2).fontSize(10).fontColor(Theme.color('text_tertiary'))
             }
             .width('100%')
             .padding({ left: 14, right: 14 })
@@ -1120,7 +1120,7 @@ export struct LogPage {
                     .layoutWeight(3)
                     .alignItems(HorizontalAlign.Start)
 
-                    Text(`发:${cq.exchangeSent}  收:${cq.exchangeRecv}`)
+                    Text(I18n.t('log.exchange_sent_prefix') + cq.exchangeSent + I18n.t('log.exchange_recv_prefix') + cq.exchangeRecv)
                       .layoutWeight(4)
                       .fontSize(11).fontColor(Theme.color('text_secondary'))
                       .maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })

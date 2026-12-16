@@ -52,9 +52,9 @@ export struct LocationPage {
       const msg = (e as Error).message;
       if (msg.includes('permission') || msg.includes('Permission') || msg.includes('授权')) {
         this.permDenied = true;
-        this.error = '需要位置权限：设置 → 应用 → 业余无线电工具箱 → 位置信息 → 允许';
+        this.error = I18n.t('loc.perm_denied');
       } else {
-        this.error = '定位失败: ' + msg;
+        this.error = I18n.t('loc.locate_failed') + msg;
       }
     }
     this.locating = false;
@@ -70,14 +70,14 @@ export struct LocationPage {
     this.homeLat = this.result.lat;
     this.homeLon = this.result.lon;
     this.manualGrid = this.result.grid6;
-    this.getUIContext().getPromptAction().showToast({ message: `已保存本台网格: ${this.result.grid6}` });
+    this.getUIContext().getPromptAction().showToast({ message: I18n.t('loc.saved_grid_prefix') + this.result.grid6 });
   }
 
   /** 手动输入网格 → 保存 */
   private async saveManualGrid(): Promise<void> {
     const g = this.manualGrid.trim().toUpperCase();
     if (g.length < 4) {
-      this.getUIContext().getPromptAction().showToast({ message: '网格至少 4 位（如 OM89）' });
+      this.getUIContext().getPromptAction().showToast({ message: I18n.t('loc.err_grid_short') });
       return;
     }
     const ctx = this.getUIContext().getHostContext() as common.UIAbilityContext;
@@ -87,14 +87,14 @@ export struct LocationPage {
     this.homeGrid = g;
     this.homeLat = ll.lat;
     this.homeLon = ll.lon;
-    this.getUIContext().getPromptAction().showToast({ message: `已保存本台网格: ${g}` });
+    this.getUIContext().getPromptAction().showToast({ message: I18n.t('loc.saved_grid_prefix') + g });
   }
 
   build() {
     Scroll() {
       Column({ space: 12 }) {
         // ===== 定位按钮 =====
-        Button(this.locating ? '定位中…' : '📍 开始定位')
+        Button(this.locating ? I18n.t('loc.locating') : I18n.t('loc.start_locate'))
           .width('100%')
           .height(48)
           .backgroundColor(Theme.color('accent'))
@@ -108,27 +108,27 @@ export struct LocationPage {
         // ===== 定位结果 =====
         if (this.result !== null) {
           Column({ space: 8 }) {
-            Text('当前位置').fontSize(15).fontWeight(FontWeight.Bold).fontColor(Theme.color('success'))
+            Text(I18n.t('loc.current_position')).fontSize(15).fontWeight(FontWeight.Bold).fontColor(Theme.color('success'))
             Row({ space: 16 }) {
               Column() {
                 Text(this.result.grid4).fontSize(28).fontWeight(FontWeight.Bold).fontColor(Theme.color('warning'))
-                Text('四位网格').fontSize(11).fontColor(Theme.color('text_secondary'))
+                Text(I18n.t('loc.grid4')).fontSize(11).fontColor(Theme.color('text_secondary'))
               }
               Column() {
                 Text(this.result.grid6).fontSize(20).fontWeight(FontWeight.Bold).fontColor(Theme.color('purple'))
-                Text('六位网格').fontSize(11).fontColor(Theme.color('text_secondary'))
+                Text(I18n.t('loc.grid6')).fontSize(11).fontColor(Theme.color('text_secondary'))
               }
             }
             .width('100%')
             .justifyContent(FlexAlign.Center)
 
             Row({ space: 16 }) {
-              Text(`经度: ${this.result.lon.toFixed(4)}°`).fontSize(12).fontColor(Theme.color('text_secondary'))
-              Text(`纬度: ${this.result.lat.toFixed(4)}°`).fontSize(12).fontColor(Theme.color('text_secondary'))
+              Text(I18n.t('loc.longitude') + ': ' + this.result.lon.toFixed(4) + '°').fontSize(12).fontColor(Theme.color('text_secondary'))
+              Text(I18n.t('loc.latitude') + ': ' + this.result.lat.toFixed(4) + '°').fontSize(12).fontColor(Theme.color('text_secondary'))
             }
-            Text(`定位精度: ±${this.result.accuracy.toFixed(0)} m`).fontSize(12).fontColor(Theme.color('text_secondary'))
+            Text(I18n.t('loc.accuracy_prefix') + '±' + this.result.accuracy.toFixed(0) + ' m').fontSize(12).fontColor(Theme.color('text_secondary'))
 
-            Button('保存为本台 QTH')
+            Button(I18n.t('loc.save_qth'))
               .width('100%')
               .backgroundColor(Theme.color('success'))
               .onClick(() => { this.saveAsHome(); })
@@ -142,23 +142,23 @@ export struct LocationPage {
 
         // ===== 本台 QTH =====
         Column({ space: 8 }) {
-          Text('🏠 本台 QTH').fontSize(15).fontWeight(FontWeight.Bold)
+          Text('🏠 ' + I18n.t('clock.home_qth')).fontSize(15).fontWeight(FontWeight.Bold)
           if (this.homeGrid !== '') {
-            Text(`网格: ${this.homeGrid}`).fontSize(16).fontColor(Theme.color('success'))
-            Text(`经纬度: ${this.homeLat.toFixed(4)}°, ${this.homeLon.toFixed(4)}°`)
+            Text(I18n.t('call.grid') + ': ' + this.homeGrid).fontSize(16).fontColor(Theme.color('success'))
+            Text(I18n.t('loc.latlon') + this.homeLat.toFixed(4) + '°, ' + this.homeLon.toFixed(4) + '°')
               .fontSize(12).fontColor(Theme.color('text_secondary'))
           } else {
-            Text('未设置。定位后保存，或手动输入网格。').fontSize(12).fontColor(Theme.color('text_secondary'))
+            Text(I18n.t('loc.not_set_hint')).fontSize(12).fontColor(Theme.color('text_secondary'))
           }
 
           Divider().color(Theme.color('border')).margin({ top: 4, bottom: 4 })
 
-          Text('手动输入网格').fontSize(13).fontColor(Theme.color('text_primary'))
+          Text(I18n.t('loc.manual_grid')).fontSize(13).fontColor(Theme.color('text_primary'))
           Row({ space: 8 }) {
-            TextInput({ text: this.manualGrid, placeholder: '如 OM89wx' })
+            TextInput({ text: this.manualGrid, placeholder: I18n.t('loc.grid_ph') })
               .onChange((v: string) => { this.manualGrid = v.toUpperCase(); })
               .layoutWeight(1)
-            Button('保存')
+            Button(I18n.t('common.save'))
               .onClick(() => { this.saveManualGrid(); })
           }
           .width('100%')
@@ -171,14 +171,14 @@ export struct LocationPage {
 
         // ===== 说明 =====
         Column({ space: 4 }) {
-          Text('💡 说明').fontSize(13).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_secondary'))
-          Text('• 四位网格（如 OM89）用于 VUCC 奖状，精度约 100km')
+          Text(I18n.t('loc.notes_title')).fontSize(13).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_secondary'))
+          Text(I18n.t('loc.note_1'))
             .fontSize(11).fontColor(Theme.color('text_secondary'))
-          Text('• 六位网格（如 OM89wx）用于精确定位，精度约 5km')
+          Text(I18n.t('loc.note_2'))
             .fontSize(11).fontColor(Theme.color('text_secondary'))
-          Text('• 本台网格用于计算通联距离和方位角')
+          Text(I18n.t('loc.note_3'))
             .fontSize(11).fontColor(Theme.color('text_secondary'))
-          Text('• 定位使用北斗+GPS+Wi-Fi 融合定位，室内精度较低')
+          Text(I18n.t('loc.note_4'))
             .fontSize(11).fontColor(Theme.color('text_secondary'))
         }
         .width('100%')

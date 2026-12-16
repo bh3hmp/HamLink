@@ -7,6 +7,7 @@ import { image } from '@kit.ImageKit';
 import { fileIo as fs } from '@kit.CoreFileKit';
 import audio from '@ohos.multimedia.audio';
 import { PromptAction } from '@kit.ArkUI';
+import { I18n } from '../../common/I18n';
 
 // ==================== 类型定义 ====================
 
@@ -295,7 +296,7 @@ export struct sstv_full {
   @Consume('index') index: NavPathStack;
   @State selectedImage: image.PixelMap | undefined = undefined;
   @State isGenerating: boolean = false;
-  @State statusMessage: string = '准备就绪';
+  @State statusMessage: string = I18n.t('sstv.ready');
   @State selectedMode: SSTVMode = SSTVModeParams.MARTIN_M1;
   @State progress: number = 0;
 
@@ -380,10 +381,10 @@ export struct sstv_full {
       };
 
       this.audioRenderer = await audio.createAudioRenderer(audioRendererOptions);
-      this.statusMessage = '音频设备就绪';
+      this.statusMessage = I18n.t('sstv.audio_ready');
     } catch (err) {
       console.error('初始化音频渲染器失败:', err);
-      this.statusMessage = '音频初始化失败';
+      this.statusMessage = I18n.t('sstv.audio_init_fail');
     }
   }
 
@@ -391,7 +392,7 @@ export struct sstv_full {
 
   async getPictureFromAlbum(): Promise<void> {
     try {
-      this.statusMessage = '正在选择图片...';
+      this.statusMessage = I18n.t('sstv.selecting_image');
 
       const PhotoSelectOptions = new photoAccessHelper.PhotoSelectOptions();
       PhotoSelectOptions.MIMEType = photoAccessHelper.PhotoViewMIMETypes.IMAGE_TYPE;
@@ -417,11 +418,11 @@ export struct sstv_full {
         desiredSize: { width: this.selectedMode.width, height: this.selectedMode.height }
       });
 
-      this.statusMessage = '图片已选择，准备生成音频';
+      this.statusMessage = I18n.t('sstv.image_selected');
     } catch (error) {
       console.error("选择图片失败:", error);
-      this.promptAction.showToast({ message: '选择图片失败', duration: 2000 });
-      this.statusMessage = '选择图片失败';
+      this.promptAction.showToast({ message: I18n.t('sstv.select_image_fail'), duration: 2000 });
+      this.statusMessage = I18n.t('sstv.select_image_fail');
     }
   }
 
@@ -1511,7 +1512,7 @@ export struct sstv_full {
     this.isPlaybackComplete = true;
     this.isGenerating = false;
     this.allDataProvided = false;
-    this.statusMessage = '播放完成';
+    this.statusMessage = I18n.t('sstv.playback_done');
     this.progress = 100;
 
     // 停止音频渲染器
@@ -1530,7 +1531,7 @@ export struct sstv_full {
 
   private async startAudioPlayback(): Promise<void> {
     if (!this.selectedImage) {
-      this.promptAction.showToast({ message: '请先选择图片', duration: 2000 });
+      this.promptAction.showToast({ message: I18n.t('sstv.select_image_first'), duration: 2000 });
       return;
     }
 
@@ -1539,7 +1540,7 @@ export struct sstv_full {
     }
 
     try {
-      this.statusMessage = `生成 ${this.selectedMode.name} 音频中...`;
+      this.statusMessage = I18n.t('sstv.generating_prefix') + this.selectedMode.name + I18n.t('sstv.generating_suffix');
       this.isGenerating = true;
       this.progress = 0;
 
@@ -1547,7 +1548,7 @@ export struct sstv_full {
 
       if (this.fullPcmData.byteLength === 0) {
         this.isGenerating = false;
-        this.statusMessage = '生成失败';
+        this.statusMessage = I18n.t('sstv.generate_fail');
         return;
       }
 
@@ -1557,10 +1558,10 @@ export struct sstv_full {
       this.audioRenderer!.on('writeData', this.writeDataCallback);
 
       await this.audioRenderer!.start();
-      this.statusMessage = `播放 ${this.selectedMode.name} 音频中...`;
+      this.statusMessage = I18n.t('sstv.playing_prefix') + this.selectedMode.name + I18n.t('sstv.playing_suffix');
     } catch (error) {
       console.error("生成或播放失败:", error);
-      this.statusMessage = '生成或播放失败';
+      this.statusMessage = I18n.t('sstv.gen_play_fail');
       this.isGenerating = false;
     }
   }
@@ -1593,7 +1594,7 @@ export struct sstv_full {
       Row({ space: 12 }) {
         // 当前模式显示
         Column({ space: 4 }) {
-          Text('当前模式')
+          Text(I18n.t('sstv.current_mode'))
             .fontSize(12)
             .fontColor($r('sys.color.font_secondary'))
           Text(this.selectedMode.name)
@@ -1605,7 +1606,7 @@ export struct sstv_full {
         .alignItems(HorizontalAlign.Start)
 
         // 选择模式按钮
-        Button('选择模式')
+        Button(I18n.t('sstv.select_mode'))
           .width('35%')
           .height(48)
           .backgroundColor($r('sys.color.comp_background_secondary'))
@@ -1623,7 +1624,7 @@ export struct sstv_full {
                 const mode = this.modeMap.get(key);
                 if (mode) {
                   this.selectedMode = mode;
-                  this.statusMessage = '已选择: ' + mode.name + ' (' + mode.transmissionTime + '秒)';
+                  this.statusMessage = I18n.t('sstv.selected_prefix') + mode.name + ' (' + mode.transmissionTime + I18n.t('sstv.sec_paren');
                 }
               }
             });
@@ -1637,7 +1638,7 @@ export struct sstv_full {
       // 模式参数信息
       Column({ space: 6 }) {
         Row({ space: 8 }) {
-          Text('分辨率:')
+          Text(I18n.t('sstv.resolution'))
             .fontSize(12)
             .fontColor($r('sys.color.font_secondary'))
             .width(60)
@@ -1649,11 +1650,11 @@ export struct sstv_full {
         .width('100%')
 
         Row({ space: 8 }) {
-          Text('传输时间:')
+          Text(I18n.t('sstv.transmission_time'))
             .fontSize(12)
             .fontColor($r('sys.color.font_secondary'))
             .width(60)
-          Text(`约 ${this.selectedMode.transmissionTime} 秒`)
+          Text(I18n.t('sstv.about_prefix') + this.selectedMode.transmissionTime + I18n.t('sstv.approx_seconds_suffix'))
             .fontSize(12)
             .fontColor($r('sys.color.font_primary'))
             .layoutWeight(1)
@@ -1661,7 +1662,7 @@ export struct sstv_full {
         .width('100%')
 
         Row({ space: 8 }) {
-          Text('色彩模式:')
+          Text(I18n.t('sstv.color_mode'))
             .fontSize(12)
             .fontColor($r('sys.color.font_secondary'))
             .width(60)
@@ -1683,7 +1684,7 @@ export struct sstv_full {
   @Builder
   ImagePreview() {
     Column({ space: 12 }) {
-      Text('图片预览')
+      Text(I18n.t('sstv.image_preview'))
         .fontSize(16)
         .fontWeight(FontWeight.Medium)
         .fontColor($r('sys.color.font_primary'))
@@ -1698,7 +1699,7 @@ export struct sstv_full {
             .borderRadius(8)
 
           // 重新选择图片按钮
-          Button('重新选择图片')
+          Button(I18n.t('sstv.reselect_image'))
             .width(140)
             .height(36)
             .fontSize(14)
@@ -1713,11 +1714,11 @@ export struct sstv_full {
       } else {
         Column({ space: 16 }) {
           Column() {
-            Text('未选择图片')
+            Text(I18n.t('sstv.no_image'))
               .fontSize(16)
               .fontColor($r('sys.color.font_secondary'))
               .margin({ bottom: 8 })
-            Text('请选择一张图片转换为SSTV音频信号')
+            Text(I18n.t('sstv.no_image_hint'))
               .fontSize(12)
               .fontColor($r('sys.color.font_tertiary'))
           }
@@ -1726,7 +1727,7 @@ export struct sstv_full {
           .justifyContent(FlexAlign.Center)
 
           // 选择图片按钮 - 放在未选择图片区域的中心
-          Button('选择图片')
+          Button(I18n.t('sstv.select_image'))
             .width(160)
             .height(44)
             .fontSize(16)
@@ -1754,7 +1755,7 @@ export struct sstv_full {
       Scroll() {
         Column({ space: 16 }) {
           // 页面标题
-          Text('SSTV 音频生成器')
+          Text(I18n.t('sstv.title'))
             .fontSize(24)
             .fontWeight(FontWeight.Bold)
             .fontColor($r('sys.color.font_primary'))
@@ -1780,7 +1781,7 @@ export struct sstv_full {
             .fontColor($r('sys.color.font_secondary'))
 
           // 控制按钮 - 生成音频
-          Button(this.isGenerating ? '停止生成' : '生成 SSTV 音频')
+          Button(this.isGenerating ? I18n.t('sstv.stop_generate') : I18n.t('sstv.generate_audio'))
             .width('80%')
             .height(48)
             .fontSize(16)
@@ -1797,7 +1798,7 @@ export struct sstv_full {
             })
 
           // 说明文字
-          Text('说明：选择 SSTV 模式和图片后，点击"生成音频"将图片转换为 SSTV 音频信号。')
+          Text(I18n.t('sstv.hint'))
             .fontSize(12)
             .fontColor($r('sys.color.font_tertiary'))
             .width('90%')

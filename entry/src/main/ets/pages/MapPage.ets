@@ -64,11 +64,11 @@ export struct MapPage {
       Column({ space: 10 }) {
         Row() {
           Blank()
-          Button('复位视图')
+          Button(I18n.t('map.reset_view'))
             .height(32)
             .margin({ right: 8 })
             .onClick(() => { this.resetKey++; })
-          Button('刷新')
+          Button(I18n.t('common.refresh'))
             .height(32)
             .onClick(() => { this.init(); })
         }
@@ -81,37 +81,37 @@ export struct MapPage {
           Toggle({ type: ToggleType.Checkbox, isOn: this.showQso })
             .selectedColor(Theme.color('accent'))
             .onChange((on: boolean) => { this.showQso = on; })
-          Text('QSO').fontSize(11).fontColor(Theme.color('text_secondary'))
+          Text(I18n.t('map.layer_qso')).fontSize(11).fontColor(Theme.color('text_secondary'))
         }
         Row({ space: 4 }) {
           Toggle({ type: ToggleType.Checkbox, isOn: this.showDx })
             .selectedColor('#ff6b35')
             .onChange((on: boolean) => { this.showDx = on; })
-          Text('DX').fontSize(11).fontColor(Theme.color('text_secondary'))
+          Text(I18n.t('map.layer_dx')).fontSize(11).fontColor(Theme.color('text_secondary'))
         }
         Row({ space: 4 }) {
           Toggle({ type: ToggleType.Checkbox, isOn: this.showSat })
             .selectedColor(Theme.color('success'))
             .onChange((on: boolean) => { this.showSat = on; })
-          Text('卫星').fontSize(11).fontColor(Theme.color('text_secondary'))
+          Text(I18n.t('map.layer_sat')).fontSize(11).fontColor(Theme.color('text_secondary'))
         }
         Row({ space: 4 }) {
           Toggle({ type: ToggleType.Checkbox, isOn: this.showGrids })
             .selectedColor(Theme.color('success'))
             .onChange((on: boolean) => { this.showGrids = on; })
-          Text('网格').fontSize(11).fontColor(Theme.color('text_secondary'))
+          Text(I18n.t('call.grid')).fontSize(11).fontColor(Theme.color('text_secondary'))
         }
         Row({ space: 4 }) {
           Toggle({ type: ToggleType.Checkbox, isOn: this.showGreatCircle })
             .selectedColor(Theme.color('accent'))
             .onChange((on: boolean) => { this.showGreatCircle = on; })
-          Text('大圆').fontSize(11).fontColor(Theme.color('text_secondary'))
+          Text(I18n.t('map.great_circle')).fontSize(11).fontColor(Theme.color('text_secondary'))
         }
         Row({ space: 4 }) {
           Toggle({ type: ToggleType.Checkbox, isOn: this.showTerminator })
             .selectedColor('#f5c542')
             .onChange((on: boolean) => { this.showTerminator = on; })
-          Text('昼夜').fontSize(11).fontColor(Theme.color('text_secondary'))
+          Text(I18n.t('map.terminator')).fontSize(11).fontColor(Theme.color('text_secondary'))
         }
         }
         .constraintSize({ minWidth: '100%' })
@@ -123,7 +123,7 @@ export struct MapPage {
       // 卫星选择
       if (this.showSat) {
         Row({ space: 8 }) {
-          Text('卫星:').fontSize(12).fontColor(Theme.color('text_secondary'))
+          Text(I18n.t('map.satellite')).fontSize(12).fontColor(Theme.color('text_secondary'))
           Select(SAT_NAMES.map((n: string): SelectOption => {
             return { value: n };
           }))
@@ -137,7 +137,7 @@ export struct MapPage {
       }
 
       if (this.loading) {
-        Text('加载中…')
+        Text(I18n.t('common.loading'))
           .fontSize(14)
           .fontColor(Theme.color('text_secondary'))
           .padding(40)
@@ -171,7 +171,7 @@ export struct MapPage {
           .borderRadius(12)
           .clip(true)
 
-        Text('拖动平移 · 双指缩放 · 双击放大 · 点击查看详情')
+        Text(I18n.t('map.gesture_hint'))
           .fontSize(10)
           .fontColor(Theme.color('text_tertiary'))
           .width('100%')
@@ -205,7 +205,7 @@ export struct MapPage {
                 .fontSize(18).fontWeight(FontWeight.Bold).fontColor(this.selectedPoint.color)
             }
             Text(this.selectedPoint.detail).fontSize(12).fontColor(Theme.color('text_primary'))
-            Text('坐标: ' + this.selectedPoint.lat.toFixed(2) + '°, ' + this.selectedPoint.lon.toFixed(2) + '°')
+            Text(I18n.t('clock.coords') + ': ' + this.selectedPoint.lat.toFixed(2) + '°, ' + this.selectedPoint.lon.toFixed(2) + '°')
               .fontSize(11).fontColor(Theme.color('text_secondary'))
           }
           .width('100%')
