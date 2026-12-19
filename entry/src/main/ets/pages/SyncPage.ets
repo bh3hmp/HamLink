@@ -4,7 +4,9 @@ import { Theme } from '../common/Theme';
  * LoTW / QRZ Logbook / ClubLog / Wavelog / eQSL 统一配置与同步
  * 配置持久化存储，支持单独同步和一键全部同步
  */
-import { SyncService, SyncConfig, SyncResult, SyncQsoItem, SyncStationInfo } from '../common/SyncService';
+import { SyncService, SyncConfig, SyncResult, SyncQsoItem, SyncStationInfo, WavelogDownloadResult, WavelogStation } from '../common/SyncService';
+import { AdifImporter } from '../common/AdifImporter';
+import { preferences } from '@kit.ArkData';
 import { QsoAnalyzer } from '../common/QsoAnalyzer';
 import { DbService } from '../common/DbService';
 import { common } from '@kit.AbilityKit';
@@ -24,7 +26,9 @@ export struct SyncPage {
     wavelogUrl: '', wavelogKey: '', wavelogProfile: '',
     eqslUser: '', eqslPass: '',
     autoSyncEnabled: false, autoSyncIntervalMin: 60,
-    realtimeClublog: false, realtimeWavelog: false
+    realtimeClublog: false, realtimeWavelog: false,
+    enableLotw: true, enableQrz: true, enableClublog: true, enableWavelog: true, enableEqsl: true,
+    lotwSinceYears: 0
   };
   @State syncing: boolean = false;
   @State results: SyncResult[] = [];
@@ -33,6 +37,9 @@ export struct SyncPage {
   @State showQrz: boolean = false;
   @State showClublog: boolean = false;
   @State showWavelog: boolean = false;
+  @State wlStations: WavelogStation[] = [];
+  @State wlTesting: boolean = false;
+  @State wlTested: boolean = false;
   @State showEqsl: boolean = false;
   @State certInfo: string = '';
   @State p12Loaded: boolean = false;
@@ -68,6 +75,63 @@ export struct SyncPage {
   }
 
   /** 从数据库加载全部 QSO 并生成 ADIF */
+  /** LoTW 下载范围 → 选项索引 */
+  private lotwRangeIndex(): number {
+    const y = this.cfg.lotwSinceYears;
+    if (y === 1) return 1;
+    if (y === 3) return 2;
+    if (y === 5) return 3;
+    return 0;
+  }
+
+  /** LoTW 下载范围显示文案 */
+  private lotwRangeLabel(): string {
+    const opts = [I18n.t('sync.range_all'), I18n.t('sync.range_1y'), I18n.t('sync.range_3y'), I18n.t('sync.range_5y')];
+    return opts[this.lotwRangeIndex()];
+  }
+
+  /** LoTW qso_qslsince 起始日期（YYYY-MM-DD） */
+  private lotwSinceDate(): string {
+    const yrs = this.cfg.lotwSinceYears;
+    if (yrs <= 0) {
+      return '2000-01-01';
+    }
+    const d = new Date();
+    d.setFullYear(d.getFullYear() - yrs);
+    const mm = (d.getMonth() + 1) < 10 ? '0' + (d.getMonth() + 1).toString() : (d.getMonth() + 1).toString();
+    const dd = d.getDate() < 10 ? '0' + d.getDate().toString() : d.getDate().toString();
+    return d.getFullYear().toString() + '-' + mm + '-' + dd;
+  }
+
+  /** 保存配置（开关切换时） */
+  private async persistConfig(): Promise<void> {
+    const ctx = this.getUIContext().getHostContext() as common.UIAbilityContext;
+    await SyncService.saveConfig(ctx, this.cfg);
+  }
+
+  /** 同步完成后弹窗展示结果 */
+  private showResultsDialog(): void {
+    if (this.results.length === 0) {
+      return;
+    }
+    const lines: string[] = [];
+    let allOk = true;
+    for (const r of this.results) {
+      if (!r.success) {
+        allOk = false;
+      }
+      lines.push((r.success ? '✓ ' : '✗ ') + r.message);
+    }
+    this.getUIContext().showAlertDialog({
+      title: allOk ? I18n.t('sync.done_title') : I18n.t('sync.not_done_title'),
+      message: lines.join('\n'),
+      confirm: {
+        value: I18n.t('common.confirm'),
+        action: () => {
+        }
+      }
+    });
+  }
   private async loadAdif(): Promise<string> {
     const ctx = this.getUIContext().getHostContext() as common.UIAbilityContext;
     const all = await DbService.loadAllQsos(ctx);
@@ -109,6 +173,7 @@ export struct SyncPage {
       this.results.push({ success: false, message: I18n.t('sync.sync_fail_prefix') + (e as Error).message, count: 0 });
     }
     this.syncing = false;
+    this.showResultsDialog();
   }
 
   /** 单独同步 QRZ */
@@ -124,6 +189,7 @@ export struct SyncPage {
       this.results = [{ success: false, message: (e as Error).message, count: 0 }];
     }
     this.syncing = false;
+    this.showResultsDialog();
   }
 
   /** 单独同步 ClubLog */
@@ -141,6 +207,7 @@ export struct SyncPage {
       this.results = [{ success: false, message: (e as Error).message, count: 0 }];
     }
     this.syncing = false;
+    this.showResultsDialog();
   }
 
   /** 单独同步 Wavelog */
@@ -157,9 +224,112 @@ export struct SyncPage {
       this.results = [{ success: false, message: (e as Error).message, count: 0 }];
     }
     this.syncing = false;
+    this.showResultsDialog();
   }
 
-  /** 单独同步 eQSL（上传+下载） */
+  /** 当前选中站点在列表中的索引 */
+  private wlStationIndex(): number {
+    for (let i = 0; i < this.wlStations.length; i++) {
+      if (this.wlStations[i].id.toString() === this.cfg.wavelogProfile) {
+        return i;
+      }
+    }
+    return 0;
+  }
+
+  /** 当前选中站点显示文案 */
+  private wlStationLabel(): string {
+    if (this.wlStations.length === 0) {
+      return '';
+    }
+    const s = this.wlStations[this.wlStationIndex()];
+    return s.name + ' · ' + s.callsign + (s.grid !== '' ? ' (' + s.grid + ')' : '');
+  }
+
+  /** 测试 Wavelog 连接并拉取站点档案 */
+  private async testWavelog(): Promise<void> {
+    if (this.wlTesting) {
+      return;
+    }
+    this.wlTesting = true;
+    this.wlStations = [];
+    this.wlTested = false;
+    const ctx = this.getUIContext().getHostContext() as common.UIAbilityContext;
+    // 先保存 URL 和 API Key（Key 入系统安全存储）
+    await SyncService.saveConfig(ctx, this.cfg);
+    const r = await SyncService.wavelogStations(this.cfg.wavelogUrl, this.cfg.wavelogKey);
+    if (!r.success) {
+      this.wlTesting = false;
+      this.getUIContext().getPromptAction().showToast({ message: r.message });
+      return;
+    }
+    this.wlStations = r.stations;
+    this.wlTested = true;
+    this.wlTesting = false;
+    this.getUIContext().getPromptAction().showToast({
+      message: I18n.t('sync.wavelog_test_ok_prefix') + r.stations.length.toString() + I18n.t('sync.wavelog_test_ok_suffix')
+    });
+    // 已保存的 profile 不在列表中时自动选第一个
+    if (r.stations.length > 0 && this.wlStationIndex() === 0 && this.cfg.wavelogProfile !== r.stations[0].id.toString()) {
+      let matched = false;
+      for (const s of r.stations) {
+        if (s.id.toString() === this.cfg.wavelogProfile) {
+          matched = true;
+          break;
+        }
+      }
+      if (!matched) {
+        this.cfg.wavelogProfile = r.stations[0].id.toString();
+        await this.saveWavelogSelection();
+      }
+    }
+  }
+
+  /** 保存站点档案选择 */
+  private async saveWavelogSelection(): Promise<void> {
+    const ctx = this.getUIContext().getHostContext() as common.UIAbilityContext;
+    await SyncService.saveConfig(ctx, this.cfg);
+    this.getUIContext().getPromptAction().showToast({ message: I18n.t('set.saved') });
+  }
+
+  /** 从 Wavelog 下载（官方 get_contacts_adif 增量接口）并导入本地 */
+  private async syncWavelogDownload(): Promise<void> {
+    this.syncing = true;
+    this.results = [];
+    const ctx = this.getUIContext().getHostContext() as common.UIAbilityContext;
+    await SyncService.saveConfig(ctx, this.cfg);
+    try {
+      const pref = await preferences.getPreferences(ctx, 'hamlink_settings');
+      const saved = pref.getSync('wavelog_last_id', 0) as number;
+      const fromId = typeof saved === 'number' ? saved : 0;
+      const dl: WavelogDownloadResult = await SyncService.wavelogDownload(
+        this.cfg.wavelogUrl, this.cfg.wavelogKey, this.cfg.wavelogProfile, fromId);
+      if (!dl.success) {
+        this.results = [{ success: false, message: dl.message, count: 0 }];
+        this.syncing = false;
+    this.showResultsDialog();
+        return;
+      }
+      if (dl.adif === '') {
+        this.results = [{ success: true, message: dl.message, count: 0 }];
+        this.syncing = false;
+    this.showResultsDialog();
+        return;
+      }
+      const imp = await AdifImporter.importFromText(ctx, dl.adif);
+      await pref.put('wavelog_last_id', dl.lastId);
+      await pref.flush();
+      const msg = dl.message + I18n.t('sync.wavelog_imported_prefix') + imp.imported +
+        I18n.t('sync.wavelog_imported_mid') + imp.skipped;
+      this.results = [{ success: true, message: msg, count: imp.imported }];
+    } catch (e) {
+      this.results = [{ success: false, message: (e as Error).message, count: 0 }];
+    }
+    this.syncing = false;
+    this.showResultsDialog();
+  }
+
+  /** 单独同步 eQSL（上传 + 下载） */
   private async syncEqslOnly(): Promise<void> {
     this.syncing = true;
     this.results = [];
@@ -175,16 +345,68 @@ export struct SyncPage {
       this.results = [{ success: false, message: (e as Error).message, count: 0 }];
     }
     this.syncing = false;
+    this.showResultsDialog();
   }
 
-  /** 单独下载 LoTW 确认 */
+  /** 单独下载 LoTW 确认（分块导入本地库） */
   private async syncLotwOnly(): Promise<void> {
     this.syncing = true;
     this.results = [];
     const ctx = this.getUIContext().getHostContext() as common.UIAbilityContext;
     await SyncService.saveConfig(ctx, this.cfg);
-    this.results = [await SyncService.lotwDownloadConfirmations(this.cfg.lotwUser, this.cfg.lotwPass)];
+    try {
+      const dl = await SyncService.lotwDownloadAdif(this.cfg.lotwUser, this.cfg.lotwPass, this.lotwSinceDate());
+      if (!dl.success) {
+        this.results = [{ success: false, message: dl.message, count: 0 }];
+      } else if (dl.adif === '') {
+        this.results = [{ success: true, message: dl.message, count: 0 }];
+      } else {
+        // 分块导入（每块 200 条），避免大响应一次性解析卡顿
+        const chunks = this.splitAdifChunks(dl.adif, 200);
+        let imported = 0;
+        let skipped = 0;
+        for (const chunk of chunks) {
+          const imp = await AdifImporter.importFromText(ctx, chunk);
+          imported += imp.imported;
+          skipped += imp.skipped;
+        }
+        this.results = [{
+          success: true,
+          message: dl.message + I18n.t('sync.wavelog_imported_prefix') + imported +
+            I18n.t('sync.wavelog_imported_mid') + skipped,
+          count: imported
+        }];
+      }
+    } catch (e) {
+      this.results = [{ success: false, message: (e as Error).message, count: 0 }];
+    }
     this.syncing = false;
+    this.showResultsDialog();
+  }
+
+  /** 按 <EOR> 将 ADIF 文本切分为固定条数的块 */
+  private splitAdifChunks(adif: string, perChunk: number): string[] {
+    const normalized = adif.replace(new RegExp('<eor>', 'gi'), '<eor>');
+    const parts = normalized.split('<eor>');
+    const chunks: string[] = [];
+    let cur = '';
+    let cnt = 0;
+    for (const p of parts) {
+      if (p.trim() === '') {
+        continue;
+      }
+      cur += p + '<eor>';
+      cnt++;
+      if (cnt >= perChunk) {
+        chunks.push(cur);
+        cur = '';
+        cnt = 0;
+      }
+    }
+    if (cur !== '') {
+      chunks.push(cur);
+    }
+    return chunks;
   }
 
   /** 导入 .p12 证书文件 */
@@ -268,6 +490,7 @@ export struct SyncPage {
       this.results = [{ success: false, message: (e as Error).message, count: 0 }];
     }
     this.syncing = false;
+    this.showResultsDialog();
   }
 
   /** 加载 QSO 列表（LoTW 格式） */
@@ -346,6 +569,10 @@ export struct SyncPage {
           Row() {
             Text(I18n.t('sync.lotw')).fontSize(15).fontWeight(FontWeight.Bold).fontColor(Theme.color('success'))
               .layoutWeight(1)
+            Toggle({ type: ToggleType.Switch, isOn: this.cfg.enableLotw })
+              .selectedColor(Theme.color('success'))
+              .width(38).height(22)
+              .onChange((on: boolean) => { this.cfg.enableLotw = on; this.persistConfig(); })
             Button(this.showLotw ? I18n.t('set.collapse') : I18n.t('set.expand'))
               .height(28).fontSize(12)
               .responseRegion({ x: 0, y: -6, width: '100%', height: 40 })
@@ -384,6 +611,22 @@ export struct SyncPage {
               .onChange((v: string) => { this.cfg.lotwPass = v; })
               .width('100%')
 
+            Row({ space: 8 }) {
+              Text(I18n.t('sync.lotw_range'))
+                .fontSize(12).fontColor(Theme.color('text_secondary')).width(80)
+              Select([I18n.t('sync.range_all'), I18n.t('sync.range_1y'), I18n.t('sync.range_3y'), I18n.t('sync.range_5y')]
+                .map((s: string): SelectOption => { return { value: s }; }))
+                .selected(this.lotwRangeIndex())
+                .value(this.lotwRangeLabel())
+                .onSelect((idx: number) => {
+                  const years: number[] = [0, 1, 3, 5];
+                  this.cfg.lotwSinceYears = years[idx];
+                  this.persistConfig();
+                })
+                .layoutWeight(1)
+            }
+            .width('100%')
+
             // 操作按钮
             this.SyncButton(I18n.t('sync.sign_upload'), Theme.color('success_strong'), () => { this.lotwSignUpload(); })
             this.SyncButton(I18n.t('sync.download_lotw'), Theme.color('success'), () => { this.syncLotwOnly(); })
@@ -403,6 +646,10 @@ export struct SyncPage {
           Row() {
             Text(I18n.t('sync.qrz')).fontSize(15).fontWeight(FontWeight.Bold).fontColor(Theme.color('purple'))
               .layoutWeight(1)
+            Toggle({ type: ToggleType.Switch, isOn: this.cfg.enableQrz })
+              .selectedColor(Theme.color('success'))
+              .width(38).height(22)
+              .onChange((on: boolean) => { this.cfg.enableQrz = on; this.persistConfig(); })
             Button(this.showQrz ? I18n.t('set.collapse') : I18n.t('set.expand'))
               .height(28).fontSize(12)
               .responseRegion({ x: 0, y: -6, width: '100%', height: 40 })
@@ -431,6 +678,10 @@ export struct SyncPage {
           Row() {
             Text(I18n.t('sync.clublog')).fontSize(15).fontWeight(FontWeight.Bold).fontColor(Theme.color('warning'))
               .layoutWeight(1)
+            Toggle({ type: ToggleType.Switch, isOn: this.cfg.enableClublog })
+              .selectedColor(Theme.color('success'))
+              .width(38).height(22)
+              .onChange((on: boolean) => { this.cfg.enableClublog = on; this.persistConfig(); })
             Button(this.showClublog ? I18n.t('set.collapse') : I18n.t('set.expand'))
               .height(28).fontSize(12)
               .responseRegion({ x: 0, y: -6, width: '100%', height: 40 })
@@ -466,6 +717,10 @@ export struct SyncPage {
           Row() {
             Text(I18n.t('sync.wavelog')).fontSize(15).fontWeight(FontWeight.Bold).fontColor(Theme.color('danger'))
               .layoutWeight(1)
+            Toggle({ type: ToggleType.Switch, isOn: this.cfg.enableWavelog })
+              .selectedColor(Theme.color('success'))
+              .width(38).height(22)
+              .onChange((on: boolean) => { this.cfg.enableWavelog = on; this.persistConfig(); })
             Button(this.showWavelog ? I18n.t('set.collapse') : I18n.t('set.expand'))
               .height(28).fontSize(12)
               .responseRegion({ x: 0, y: -6, width: '100%', height: 40 })
@@ -481,11 +736,45 @@ export struct SyncPage {
               .type(InputType.Password)
               .onChange((v: string) => { this.cfg.wavelogKey = v; })
               .width('100%')
-            TextInput({ text: this.cfg.wavelogProfile, placeholder: I18n.t('sync.wavelog_profile_ph') })
-              .type(InputType.Number)
-              .onChange((v: string) => { this.cfg.wavelogProfile = v; })
+
+            Row({ space: 8 }) {
+              Button(this.wlTesting ? I18n.t('sync.syncing') : I18n.t('sync.wavelog_test_btn'))
+                .height(34).fontSize(12)
+                .backgroundColor(Theme.color('accent'))
+                .layoutWeight(1)
+                .enabled(!this.wlTesting)
+                .onClick(() => { this.testWavelog(); })
+            }
+            .width('100%')
+
+            if (this.wlStations.length > 0) {
+              Row({ space: 8 }) {
+                Text(I18n.t('sync.wavelog_station_pick'))
+                  .fontSize(12).fontColor(Theme.color('text_secondary')).width(80)
+                Select(this.wlStations.map((s: WavelogStation): SelectOption => {
+                  return { value: s.name + ' · ' + s.callsign + (s.grid !== '' ? ' (' + s.grid + ')' : '') };
+                }))
+                  .selected(this.wlStationIndex())
+                  .value(this.wlStationLabel())
+                  .onSelect((idx: number) => {
+                    this.cfg.wavelogProfile = this.wlStations[idx].id.toString();
+                    this.saveWavelogSelection();
+                  })
+                  .layoutWeight(1)
+              }
               .width('100%')
+            } else if (this.wlTested) {
+              Text(I18n.t('sync.wavelog_no_stations'))
+                .fontSize(11).fontColor(Theme.color('warning'))
+            } else {
+              TextInput({ text: this.cfg.wavelogProfile, placeholder: I18n.t('sync.wavelog_profile_ph') })
+                .type(InputType.Number)
+                .onChange((v: string) => { this.cfg.wavelogProfile = v; })
+                .width('100%')
+            }
+
             this.SyncButton(I18n.t('sync.upload_wavelog'), Theme.color('danger'), () => { this.syncWavelogOnly(); })
+            this.SyncButton(I18n.t('sync.wavelog_download_btn'), Theme.color('accent'), () => { this.syncWavelogDownload(); })
           }
         }
         .width('100%')
@@ -499,6 +788,10 @@ export struct SyncPage {
           Row() {
             Text('eQSL.cc').fontSize(15).fontWeight(FontWeight.Bold).fontColor(Theme.color('purple_light'))
               .layoutWeight(1)
+            Toggle({ type: ToggleType.Switch, isOn: this.cfg.enableEqsl })
+              .selectedColor(Theme.color('success'))
+              .width(38).height(22)
+              .onChange((on: boolean) => { this.cfg.enableEqsl = on; this.persistConfig(); })
             Button(this.showEqsl ? I18n.t('set.collapse') : I18n.t('set.expand'))
               .height(28).fontSize(12)
               .responseRegion({ x: 0, y: -6, width: '100%', height: 40 })

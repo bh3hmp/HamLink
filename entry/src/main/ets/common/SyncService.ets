@@ -15,6 +15,7 @@ import { common } from '@kit.AbilityKit';
 import { lotwGetCertInfo, lotwSignTq8 } from 'libft8.so';
 import { SecureStore } from './SecureStore';
 import { I18n } from './I18n';
+import { hilog } from '@kit.PerformanceAnalysisKit';
 
 /** 手动统计子串出现次数（大小写不敏感） */
 function countSubstring(text: string, sub: string): number {
@@ -48,7 +49,88 @@ export interface SyncConfig {
   autoSyncEnabled: boolean;      // 定时自动同步
   autoSyncIntervalMin: number;   // 自动同步间隔（分钟）
   realtimeClublog: boolean;      // 保存 QSO 后实时上传 ClubLog
-  realtimeWavelog: boolean;      // 保存 QSO 后实时上传 Wavelog
+    realtimeWavelog: boolean;      // 保存 QSO 后实时上传 Wavelog
+    enableLotw: boolean;           // 一键同步包含 LoTW
+    enableQrz: boolean;            // 一键同步包含 QRZ
+    enableClublog: boolean;        // 一键同步包含 ClubLog
+    enableWavelog: boolean;        // 一键同步包含 Wavelog
+    enableEqsl: boolean;           // 一键同步包含 eQSL
+    lotwSinceYears: number;        // LoTW 下载范围（年，0 = 全部）
+  }
+
+/** Wavelog qso 接口响应 */
+interface WavelogQsoResp {
+  status?: string;
+  reason?: string;
+  adif_count?: number;
+  adif_errors?: number;
+  messages?: string[];
+}
+
+/** Wavelog qso 请求体 */
+interface WavelogQsoReq {
+  key: string;
+  type: string;
+  string: string;
+  station_profile_id: number;
+}
+
+/** Wavelog get_contacts_adif 请求体 */
+interface WavelogExportReq {
+  key: string;
+  station_id: number;
+  fetchfromid: number;
+  output_format: string;
+  limit: number;
+}
+
+/** Wavelog get_contacts_adif 响应 */
+interface WavelogExportResp {
+  status?: string;
+  reason?: string;
+  lastfetchedid?: number;
+  exported_qsos?: number;
+  adif?: string;
+}
+
+/** LoTW 下载结果 */
+export interface LotwDownloadResult {
+  success: boolean;
+  message: string;
+  adif: string;
+  count: number;
+}
+
+/** Wavelog 站点档案 */
+export interface WavelogStation {
+  id: number;
+  name: string;
+  callsign: string;
+  grid: string;
+}
+
+/** Wavelog station_info 原始条目 */
+interface WavelogStationRaw {
+  station_id?: number | string;
+  station_profile_name?: string;
+  station_callsign?: string;
+  station_gridsquare?: string;
+}
+
+/** Wavelog 站点列表结果 */
+export interface WavelogStationsResult {
+  success: boolean;
+  message: string;
+  stations: WavelogStation[];
+}
+
+/** Wavelog 下载结果 */
+export interface WavelogDownloadResult {
+  success: boolean;
+  message: string;
+  count: number;
+  adif: string;
+  lastId: number;
 }
 
 export interface SyncResult {
@@ -109,10 +191,16 @@ export class SyncService {
       wavelogProfile: p.getSync('wavelog_profile', '') as string,
       eqslUser: p.getSync('eqsl_user', '') as string,
       eqslPass: await SecureStore.get(ctx, 'eqsl_pass'),
-      autoSyncEnabled: p.getSync('auto_sync_enabled', false) as boolean,
-      autoSyncIntervalMin: p.getSync('auto_sync_interval_min', 60) as number,
-      realtimeClublog: p.getSync('realtime_clublog', false) as boolean,
-      realtimeWavelog: p.getSync('realtime_wavelog', false) as boolean,
+        autoSyncEnabled: p.getSync('auto_sync_enabled', false) as boolean,
+        autoSyncIntervalMin: p.getSync('auto_sync_interval_min', 60) as number,
+        realtimeClublog: p.getSync('realtime_clublog', false) as boolean,
+        realtimeWavelog: p.getSync('realtime_wavelog', false) as boolean,
+        enableLotw: p.getSync('enable_lotw', true) as boolean,
+        enableQrz: p.getSync('enable_qrz', true) as boolean,
+        enableClublog: p.getSync('enable_clublog', true) as boolean,
+        enableWavelog: p.getSync('enable_wavelog', true) as boolean,
+        enableEqsl: p.getSync('enable_eqsl', true) as boolean,
+        lotwSinceYears: p.getSync('lotw_since_years', 0) as number,
     };
   }
 
@@ -128,7 +216,13 @@ export class SyncService {
     await p.put('auto_sync_enabled', cfg.autoSyncEnabled);
     await p.put('auto_sync_interval_min', cfg.autoSyncIntervalMin);
     await p.put('realtime_clublog', cfg.realtimeClublog);
-    await p.put('realtime_wavelog', cfg.realtimeWavelog);
+       await p.put('realtime_wavelog', cfg.realtimeWavelog);
+       await p.put('enable_lotw', cfg.enableLotw);
+       await p.put('enable_qrz', cfg.enableQrz);
+       await p.put('enable_clublog', cfg.enableClublog);
+       await p.put('enable_wavelog', cfg.enableWavelog);
+       await p.put('enable_eqsl', cfg.enableEqsl);
+       await p.put('lotw_since_years', cfg.lotwSinceYears);
     await p.flush();
     await SecureStore.put(ctx, 'lotw_pass', cfg.lotwPass);
     await SecureStore.put(ctx, 'lotw_p12', cfg.lotwP12);
@@ -366,27 +460,161 @@ export class SyncService {
     if (baseUrl === '' || key === '') {
       return { success: false, message: I18n.t('sync.wavelog_credentials_missing'), count: 0 };
     }
+    // Wavelog 官方 API 要求 station_profile_id 必填（须属于该 API Key 用户）
+    const profileId = profile.trim();
+    if (profileId === '' || isNaN(parseInt(profileId, 10))) {
+      return { success: false, message: I18n.t('sync.wavelog_profile_required'), count: 0 };
+    }
     // 安全校验：API Key 随请求体传输，禁止明文 HTTP，避免凭据被窃听
     if (!baseUrl.toLowerCase().startsWith('https://')) {
       return { success: false, message: I18n.t('sync.wavelog_https_required'), count: 0 };
     }
-    const body: Record<string, string> = {
-      'key': key,
-      'type': 'adif',
-      'string': adif
+    const body: WavelogQsoReq = {
+      key: key,
+      type: 'adif',
+      string: adif,
+      station_profile_id: parseInt(profileId, 10)
     };
-    if (profile.trim() !== '') {
-      body['station_profile_id'] = profile.trim();
-    }
+    const fallbackCount = countSubstring(adif, '<eor>');
     try {
-      const resp = await httpPostJson(baseUrl + '/index.php/api/qso', JSON.stringify(body));
-      const count = countSubstring(adif, '<eor>');
-      return { success: true, message: 'Wavelog' + I18n.t('sync.upload_ok_mid') + count + I18n.t('sync.upload_ok_suffix'), count };
+      const resp = await httpPostJson(baseUrl + '/index.php/api/qso', JSON.stringify(body), 60000);
+      let status = '';
+      let adifCount = fallbackCount;
+      let adifErrors = 0;
+      try {
+        const j = JSON.parse(resp) as WavelogQsoResp;
+        if (typeof j.status === 'string') {
+          status = j.status;
+        }
+        if (typeof j.adif_count === 'number') {
+          adifCount = j.adif_count;
+        }
+        if (typeof j.adif_errors === 'number') {
+          adifErrors = j.adif_errors;
+        }
+        if (status === 'failed') {
+          const reason = typeof j.reason === 'string' ? j.reason : 'failed';
+          return { success: false, message: I18n.t('sync.wavelog_upload_fail') + reason, count: 0 };
+        }
+        if (status === 'abort') {
+          const msgs = Array.isArray(j.messages) ? j.messages : [];
+          const detail = msgs.length > 0 ? msgs[msgs.length - 1] : 'abort';
+          return { success: false, message: I18n.t('sync.wavelog_upload_fail') + detail, count: 0 };
+        }
+      } catch (_e) {
+        // 非 JSON 响应按成功处理（兼容旧版本）
+      }
+      const warn = adifErrors > 0 ? ' (' + I18n.t('sync.wavelog_errors_prefix') + adifErrors + ')' : '';
+      return { success: true, message: 'Wavelog' + I18n.t('sync.upload_ok_mid') + adifCount + I18n.t('sync.upload_ok_suffix') + warn, count: adifCount };
     } catch (e) {
       return { success: false, message: I18n.t('sync.wavelog_upload_fail') + (e as Error).message, count: 0 };
     }
   }
 
+  /**
+   * LoTW — 下载确认记录（ADIF 原文，供分块导入）
+   * 参数 since 为 qso_qslsince（默认 2000-01-01）
+   */
+  static async lotwDownloadAdif(user: string, pass: string, since: string = '2000-01-01'): Promise<LotwDownloadResult> {
+    if (user === '' || pass === '') {
+      return { success: false, message: I18n.t('sync.lotw_credentials_missing'), adif: '', count: 0 };
+    }
+    const url = 'https://lotw.arrl.org/lotwuser/lotwreport.adi?login=' + encodeURIComponent(user) +
+      '&password=' + encodeURIComponent(pass) + '&qso_query=1&qso_qsl=yes&qso_qsldetail=yes' +
+      '&qso_qslsince=' + encodeURIComponent(since);
+    try {
+      const resp = await httpGet(url, 60000);
+      const count = countSubstring(resp, '<eor>');
+      return { success: true, message: I18n.t('sync.lotw_confirm_prefix') + count + I18n.t('sync.lotw_confirm_suffix'), adif: resp, count };
+    } catch (e) {
+      return { success: false, message: I18n.t('sync.lotw_download_fail') + (e as Error).message, adif: '', count: 0 };
+    }
+  }
+  /**
+   * Wavelog — 获取 API Key 下的站点档案（官方 GET api/station_info/<key>）
+   * 用于设置页测试连接后下拉选择 station_profile_id
+   */
+  static async wavelogStations(url: string, key: string): Promise<WavelogStationsResult> {
+    const baseUrl = url.trim().replace(/\/+$/, '');
+    if (baseUrl === '' || key.trim() === '') {
+      return { success: false, message: I18n.t('sync.wavelog_credentials_missing'), stations: [] };
+    }
+    if (!baseUrl.toLowerCase().startsWith('https://')) {
+      return { success: false, message: I18n.t('sync.wavelog_https_required'), stations: [] };
+    }
+    try {
+      const resp = await httpGet(baseUrl + '/index.php/api/station_info/' + encodeURIComponent(key.trim()), 30000);
+      hilog.info(0x0000, 'HamLink', '[Wavelog] station_info resp len=%{public}d', resp.length);
+      const raw = JSON.parse(resp) as WavelogStationRaw[];
+      const out: WavelogStation[] = [];
+      if (Array.isArray(raw)) {
+        for (const r of raw) {
+          if (r.station_id === undefined || r.station_id === null) {
+            continue;
+          }
+          const idNum = typeof r.station_id === 'number' ? r.station_id : parseInt(String(r.station_id), 10);
+          if (isNaN(idNum)) {
+            continue;
+          }
+          out.push({
+            id: idNum,
+            name: typeof r.station_profile_name === 'string' ? r.station_profile_name : '',
+            callsign: typeof r.station_callsign === 'string' ? r.station_callsign : '',
+            grid: typeof r.station_gridsquare === 'string' ? r.station_gridsquare : ''
+          });
+        }
+      } else {
+        hilog.warn(0x0000, 'HamLink', '[Wavelog] station_info not array: %{public}s', resp.substring(0, Math.min(200, resp.length)));
+      }
+      hilog.info(0x0000, 'HamLink', '[Wavelog] station_info parsed=%{public}d', out.length);
+      return { success: true, message: 'Wavelog', stations: out };
+    } catch (e) {
+      return { success: false, message: I18n.t('sync.wavelog_test_fail') + (e as Error).message, stations: [] };
+    }
+  }
+
+  /**
+   * Wavelog — 按官方 get_contacts_adif API 增量下载 ADIF
+   * POST {base}/index.php/api/get_contacts_adif  { key, station_id, fetchfromid, output_format: 'adif' }
+   * 返回 lastfetchedid 供下次增量拉取
+   */
+  static async wavelogDownload(url: string, key: string, stationId: string, fromId: number): Promise<WavelogDownloadResult> {
+    const baseUrl = url.trim().replace(/\/+$/, '');
+    if (baseUrl === '' || key === '') {
+      return { success: false, message: I18n.t('sync.wavelog_credentials_missing'), count: 0, adif: '', lastId: fromId };
+    }
+    const sid = parseInt(stationId.trim(), 10);
+    if (stationId.trim() === '' || isNaN(sid)) {
+      return { success: false, message: I18n.t('sync.wavelog_profile_required'), count: 0, adif: '', lastId: fromId };
+    }
+    if (!baseUrl.toLowerCase().startsWith('https://')) {
+      return { success: false, message: I18n.t('sync.wavelog_https_required'), count: 0, adif: '', lastId: fromId };
+    }
+    const body: WavelogExportReq = {
+      key: key,
+      station_id: sid,
+      fetchfromid: fromId,
+      output_format: 'adif',
+      limit: 5000
+    };
+    try {
+      const resp = await httpPostJson(baseUrl + '/index.php/api/get_contacts_adif', JSON.stringify(body), 60000);
+      const j = JSON.parse(resp) as WavelogExportResp;
+      if (typeof j.status === 'string' && j.status !== 'successful') {
+        const reason = typeof j.reason === 'string' ? j.reason : j.status;
+        return { success: false, message: I18n.t('sync.wavelog_dl_fail') + reason, count: 0, adif: '', lastId: fromId };
+      }
+      const adif = typeof j.adif === 'string' ? j.adif : '';
+      const exported = typeof j.exported_qsos === 'number' ? j.exported_qsos : 0;
+      const lastId = typeof j.lastfetchedid === 'number' ? j.lastfetchedid : fromId;
+      if (exported <= 0 || adif === '') {
+        return { success: true, message: I18n.t('sync.wavelog_dl_none'), count: 0, adif: '', lastId: lastId };
+      }
+      return { success: true, message: 'Wavelog' + I18n.t('sync.wavelog_dl_ok_mid') + exported, count: exported, adif: adif, lastId: lastId };
+    } catch (e) {
+      return { success: false, message: I18n.t('sync.wavelog_dl_fail') + (e as Error).message, count: 0, adif: '', lastId: fromId };
+    }
+  }
   /**
    * eQSL.cc — 下载收件箱中的 eQSL 确认记录
    * 返回 ADIF 格式的已确认 QSL
@@ -460,29 +688,29 @@ export class SyncService {
    */
   static async syncAll(cfg: SyncConfig, adif: string, qsos?: SyncQsoItem[], station?: SyncStationInfo): Promise<SyncResult[]> {
     const results: SyncResult[] = [];
-    // QRZ
-    if (cfg.qrzKey !== '') {
-      results.push(await SyncService.qrzUpload(cfg.qrzKey, adif));
-    }
-    // ClubLog
-    if (cfg.clublogEmail !== '' && cfg.clublogCallsign !== '') {
-      results.push(await SyncService.clublogUpload(cfg.clublogEmail, cfg.clublogPass, cfg.clublogCallsign, cfg.clublogApi, adif));
-    }
-    // Wavelog
-    if (cfg.wavelogUrl !== '' && cfg.wavelogKey !== '') {
-      results.push(await SyncService.wavelogUpload(cfg.wavelogUrl, cfg.wavelogKey, cfg.wavelogProfile, adif));
-    }
-    // eQSL — 上传 + 下载确认
-    if (cfg.eqslUser !== '' && cfg.eqslPass !== '') {
-      results.push(await SyncService.eqslUploadOutbox(cfg.eqslUser, cfg.eqslPass, adif));
-      results.push(await SyncService.eqslDownloadInbox(cfg.eqslUser, cfg.eqslPass));
-    }
-    // LoTW — 有 .p12 证书时签名上传，否则仅下载确认
-    if (cfg.lotwP12 !== '' && qsos !== undefined && qsos.length > 0 && station !== undefined) {
-      results.push(await SyncService.lotwSignAndUpload(cfg.lotwP12, cfg.lotwP12Pass, station, qsos));
-    } else if (cfg.lotwUser !== '' && cfg.lotwPass !== '') {
-      results.push(await SyncService.lotwDownloadConfirmations(cfg.lotwUser, cfg.lotwPass));
-    }
+      // QRZ（受开关控制）
+      if (cfg.enableQrz && cfg.qrzKey !== '') {
+        results.push(await SyncService.qrzUpload(cfg.qrzKey, adif));
+      }
+      // ClubLog（受开关控制）
+      if (cfg.enableClublog && cfg.clublogEmail !== '' && cfg.clublogCallsign !== '') {
+        results.push(await SyncService.clublogUpload(cfg.clublogEmail, cfg.clublogPass, cfg.clublogCallsign, cfg.clublogApi, adif));
+      }
+      // Wavelog（受开关控制）
+      if (cfg.enableWavelog && cfg.wavelogUrl !== '' && cfg.wavelogKey !== '') {
+        results.push(await SyncService.wavelogUpload(cfg.wavelogUrl, cfg.wavelogKey, cfg.wavelogProfile, adif));
+      }
+      // eQSL（受开关控制）— 上传 + 下载确认
+      if (cfg.enableEqsl && cfg.eqslUser !== '' && cfg.eqslPass !== '') {
+        results.push(await SyncService.eqslUploadOutbox(cfg.eqslUser, cfg.eqslPass, adif));
+        results.push(await SyncService.eqslDownloadInbox(cfg.eqslUser, cfg.eqslPass));
+      }
+      // LoTW（受开关控制）— 有 .p12 证书时签名上传，否则仅下载确认
+      if (cfg.enableLotw && cfg.lotwP12 !== '' && qsos !== undefined && qsos.length > 0 && station !== undefined) {
+        results.push(await SyncService.lotwSignAndUpload(cfg.lotwP12, cfg.lotwP12Pass, station, qsos));
+      } else if (cfg.enableLotw && cfg.lotwUser !== '' && cfg.lotwPass !== '') {
+        results.push(await SyncService.lotwDownloadConfirmations(cfg.lotwUser, cfg.lotwPass));
+      }
     return results;
   }
 }

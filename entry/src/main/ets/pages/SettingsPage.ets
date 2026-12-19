@@ -32,6 +32,10 @@ export struct SettingsPage {
   @State aprsServerIdx: number = 0;
   @State aprsPasscode: string = '';
   @State aprsRadius: string = '300';
+  @State mapCustomOn: boolean = false;
+  @State mapTileUrl: string = '';
+  @State mapTileSubs: string = '';
+  @State mapTileAttr: string = '';
 
   aboutToAppear(): void {
     this.loadSettings();
@@ -49,6 +53,23 @@ export struct SettingsPage {
       this.aprsPasscode = AprsService.calculatePasscode(this.homeCallsign).toString();
     }
     this.aprsRadius = cfg.radiusKm === '' ? '300' : cfg.radiusKm;
+    const pref = await preferences.getPreferences(ctx, 'hamlink_settings');
+    this.mapCustomOn = (pref.getSync('map_custom_enabled', false) as boolean);
+    this.mapTileUrl = (pref.getSync('map_tile_url', '') as string);
+    this.mapTileSubs = (pref.getSync('map_tile_subs', '') as string);
+    this.mapTileAttr = (pref.getSync('map_tile_attr', '') as string);
+  }
+
+  /** 保存自定义地图瓦片配置 */
+  private async saveMapTileConfig(): Promise<void> {
+    const ctx = this.getUIContext().getHostContext() as common.UIAbilityContext;
+    const pref = await preferences.getPreferences(ctx, 'hamlink_settings');
+    pref.putSync('map_custom_enabled', this.mapCustomOn);
+    pref.putSync('map_tile_url', this.mapTileUrl.trim());
+    pref.putSync('map_tile_subs', this.mapTileSubs.trim());
+    pref.putSync('map_tile_attr', this.mapTileAttr.trim());
+    await pref.flush();
+    this.getUIContext().getPromptAction().showToast({ message: I18n.t('set.saved') });
   }
 
   /** 保存 APRS-IS 配置 */
@@ -330,6 +351,61 @@ export struct SettingsPage {
               .height(32)
               .backgroundColor(Theme.color('accent'))
               .onClick(() => { this.saveAprsConfig(); })
+          }
+          .width('100%')
+        }
+        .width('100%')
+        .padding(14)
+        .borderRadius(12)
+        .backgroundColor(Theme.color('card_bg'))
+        .alignItems(HorizontalAlign.Start)
+
+        // ===== 自定义地图瓦片 =====
+        Column({ space: 10 }) {
+          Row({ space: 10 }) {
+            Text(I18n.t('set.map_custom_title'))
+              .fontSize(15).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary'))
+              .layoutWeight(1)
+            Toggle({ type: ToggleType.Switch, isOn: this.mapCustomOn })
+              .selectedColor(Theme.color('success'))
+              .width(38).height(22)
+              .onChange((on: boolean) => {
+                this.mapCustomOn = on;
+                this.saveMapTileConfig();
+              })
+          }
+          .width('100%')
+
+          TextInput({ text: this.mapTileUrl, placeholder: I18n.t('set.map_tile_url') })
+            .fontSize(12)
+            .backgroundColor(Theme.color('fill_bg'))
+            .fontColor(Theme.color('text_primary'))
+            .onChange((v: string) => { this.mapTileUrl = v; })
+            .width('100%')
+
+          Row({ space: 10 }) {
+            TextInput({ text: this.mapTileSubs, placeholder: I18n.t('set.map_tile_subs') })
+              .fontSize(12)
+              .backgroundColor(Theme.color('fill_bg'))
+              .fontColor(Theme.color('text_primary'))
+              .onChange((v: string) => { this.mapTileSubs = v; })
+              .layoutWeight(1)
+            TextInput({ text: this.mapTileAttr, placeholder: I18n.t('set.map_tile_attr') })
+              .fontSize(12)
+              .backgroundColor(Theme.color('fill_bg'))
+              .fontColor(Theme.color('text_primary'))
+              .onChange((v: string) => { this.mapTileAttr = v; })
+              .layoutWeight(1)
+          }
+          .width('100%')
+
+          Row({ space: 8 }) {
+            Text(I18n.t('set.map_custom_hint'))
+              .fontSize(11).fontColor(Theme.color('text_secondary')).layoutWeight(1)
+            Button(I18n.t('common.save'))
+              .height(32)
+              .backgroundColor(Theme.color('accent'))
+              .onClick(() => { this.saveMapTileConfig(); })
           }
           .width('100%')
         }

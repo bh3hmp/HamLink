@@ -13,6 +13,8 @@ import { latLngToGrid } from '../common/GridLocator';
 import { SpaceWeatherService } from '../common/SpaceWeatherService';
 import { SolarData } from '../common/SpaceWeatherService';
 import { WorldMapCanvas } from '../components/WorldMap';
+import { TileMapCanvas } from '../components/TileMap';
+import { preferences } from '@kit.ArkData';
 import { I18n } from '../common/I18n';
 import { lookupDxcc, countryColorFor } from '../common/DxccDatabase';
 import { FeatureItem, buildQuickItems } from '../common/FeatureCatalog';
@@ -35,6 +37,10 @@ export struct HomePage {
   @State quickItems: FeatureItem[] = [];
   /** 应用版本号（bundleManager 动态读取，避免硬编码漏更） */
   @State appVersion: string = '';
+  @State mapCustomOn: boolean = false;
+  @State tileUrl: string = '';
+  @State tileSubs: string = '';
+  @State tileAttr: string = '';
   /** 跟随 AppStorage('app_lang')，语言切换时重建分组标签 */
   @StorageProp('app_lang') @Watch('onLangChanged') appLang: string = 'zh';
 

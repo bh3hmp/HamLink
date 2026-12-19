@@ -82,6 +82,35 @@ export class AdifImporter {
     return { total, imported, skipped, errors };
   }
 
+  /** 从 ADIF 文本导入到本地数据库（用于云端同步下载） */
+  static async importFromText(ctx: common.UIAbilityContext, text: string): Promise<AdifParseResult> {
+    const errors: string[] = [];
+    let total = 0;
+    let imported = 0;
+    let skipped = 0;
+    try {
+      const records = AdifImporter.parseAdifText(text);
+      total = records.length;
+      for (const rec of records) {
+        try {
+          const input = AdifImporter.recordToInput(rec);
+          const exists = await AdifImporter.checkDuplicate(ctx, input);
+          if (exists) {
+            skipped++;
+            continue;
+          }
+          await DbService.insertQso(ctx, input);
+          imported++;
+        } catch (e) {
+          errors.push(I18n.t('adif.record_prefix') + total + ': ' + (e as Error).message);
+        }
+      }
+    } catch (e) {
+      errors.push(I18n.t('adif.file_read_fail') + (e as Error).message);
+    }
+    return { total, imported, skipped, errors };
+  }
+
   /** 解析 ADIF 文本为记录列表 */
   static parseAdifText(text: string): AdifRecord[] {
     const records: AdifRecord[] = [];

@@ -11,6 +11,8 @@ import { DbService } from '../common/DbService';
 import { DxClusterService, DxSpot } from '../common/DxClusterService';
 import { SatelliteService } from '../common/SatelliteService';
 import { WorldMapCanvas, MapPoint, BAND_COLORS } from '../components/WorldMap';
+import { TileMapCanvas } from '../components/TileMap';
+import { preferences } from '@kit.ArkData';
 import { I18n } from '../common/I18n';
 
 /** 卫星下拉选项（与 SatelliteService 列表顺序一致） */
@@ -38,6 +40,10 @@ export struct MapPage {
   @State resetKey: number = 0;
   /** 地图最大高度（随视口高度自适应，保证底部控件避让导航条 ≥ 28vp） */
   @State mapMaxH: number = 420;
+  @State mapCustomOn: boolean = false;
+  @State tileUrl: string = '';
+  @State tileSubs: string = '';
+  @State tileAttr: string = '';
 
   aboutToAppear(): void {
     this.init();
@@ -47,6 +53,11 @@ export struct MapPage {
     this.loading = true;
     const ctx = this.getUIContext().getHostContext() as common.UIAbilityContext;
     try {
+      const pref = await preferences.getPreferences(ctx, 'hamlink_settings');
+      this.mapCustomOn = (pref.getSync('map_custom_enabled', false) as boolean);
+      this.tileUrl = (pref.getSync('map_tile_url', '') as string);
+      this.tileSubs = (pref.getSync('map_tile_subs', '') as string);
+      this.tileAttr = (pref.getSync('map_tile_attr', '') as string);
       const home = await LocationService.getHomeLatLng(ctx);
       this.homeLat = home.lat;
       this.homeLon = home.lon;
@@ -142,34 +153,56 @@ export struct MapPage {
           .fontColor(Theme.color('text_secondary'))
           .padding(40)
       } else {
-        // 世界通联地图
-        WorldMapCanvas({
-          qsos: this.qsos,
-          dxSpots: this.dxSpots,
-          showQso: this.showQso,
-          showDx: this.showDx,
-          showSat: this.showSat,
-          showGridLabels: true,
-          showWorkedGrids: this.showGrids,
-          showLegend: true,
-          showGreatCircle: this.showGreatCircle,
-          showTerminator: this.showTerminator,
-          selLat: this.selectedPoint === null ? 999 : this.selectedPoint.lat,
-          selLon: this.selectedPoint === null ? 999 : this.selectedPoint.lon,
-          resetKey: this.resetKey,
-          selectedSat: this.selectedSat,
-          homeLat: this.homeLat,
-          homeLon: this.homeLon,
-          homeGrid: this.homeGrid,
-          onPointTap: (p: MapPoint | null) => {
-            this.selectedPoint = p;
-          }
-        })
-          .width('100%')
-          .constraintSize({ maxWidth: 900, maxHeight: this.mapMaxH })
-          .alignSelf(ItemAlign.Center)
-          .borderRadius(12)
-          .clip(true)
+        // 世界通联地图（自定义瓦片开启时使用瓦片底图）
+        if (this.mapCustomOn && this.tileUrl !== '') {
+          TileMapCanvas({
+            tileUrl: this.tileUrl,
+            subdomains: this.tileSubs,
+            attribution: this.tileAttr,
+            qsos: this.qsos,
+            showQso: this.showQso,
+            homeLat: this.homeLat,
+            homeLon: this.homeLon,
+            homeGrid: this.homeGrid,
+            interactive: true,
+            initLat: this.homeLat,
+            initLon: this.homeLon,
+            initZoom: 6
+          })
+            .width('100%')
+            .constraintSize({ maxWidth: 900, maxHeight: this.mapMaxH })
+            .alignSelf(ItemAlign.Center)
+            .borderRadius(12)
+            .clip(true)
+        } else {
+          WorldMapCanvas({
+            qsos: this.qsos,
+            dxSpots: this.dxSpots,
+            showQso: this.showQso,
+            showDx: this.showDx,
+            showSat: this.showSat,
+            showGridLabels: true,
+            showWorkedGrids: this.showGrids,
+            showLegend: true,
+            showGreatCircle: this.showGreatCircle,
+            showTerminator: this.showTerminator,
+            selLat: this.selectedPoint === null ? 999 : this.selectedPoint.lat,
+            selLon: this.selectedPoint === null ? 999 : this.selectedPoint.lon,
+            resetKey: this.resetKey,
+            selectedSat: this.selectedSat,
+            homeLat: this.homeLat,
+            homeLon: this.homeLon,
+            homeGrid: this.homeGrid,
+            onPointTap: (p: MapPoint | null) => {
+              this.selectedPoint = p;
+            }
+          })
+            .width('100%')
+            .constraintSize({ maxWidth: 900, maxHeight: this.mapMaxH })
+            .alignSelf(ItemAlign.Center)
+            .borderRadius(12)
+            .clip(true)
+        }
 
         Text(I18n.t('map.gesture_hint'))
           .fontSize(10)
@@ -177,7 +210,7 @@ export struct MapPage {
           .width('100%')
           .textAlign(TextAlign.Center)
 
-        Text(I18n.t('map.attribution'))
+        Text(this.mapCustomOn && this.tileAttr !== '' ? '© ' + this.tileAttr : I18n.t('map.attribution'))
           .fontSize(10)
           .fontColor(Theme.color('text_tertiary'))
           .width('100%')

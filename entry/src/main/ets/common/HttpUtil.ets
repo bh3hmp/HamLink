@@ -43,7 +43,19 @@ export function httpGet(url: string, timeoutMs: number = 10000): Promise<string>
     }).then((resp: http.HttpResponse) => {
       client.destroy();
       if (resp.responseCode >= 400) {
-        reject(new Error(`HTTP ${resp.responseCode}`));
+        let msg = 'HTTP ' + resp.responseCode;
+        if (typeof resp.result === 'string') {
+          try {
+            const j = JSON.parse(resp.result) as Record<string, Object>;
+            const r = j['reason'] !== undefined ? j['reason'] : j['message'];
+            if (r !== undefined && typeof r === 'string' && r !== '') {
+              msg = r + ' (HTTP ' + resp.responseCode + ')';
+            }
+          } catch (_e) {
+            // 非 JSON 错误体，保留状态码
+          }
+        }
+        reject(new Error(msg));
       } else if (typeof resp.result === 'string') {
         resolve(resp.result);
       } else {
@@ -70,7 +82,20 @@ export function httpPostJson(url: string, body: string, timeoutMs: number = 1500
     }).then((resp: http.HttpResponse) => {
       client.destroy();
       if (resp.responseCode >= 400) {
-        reject(new Error(`HTTP ${resp.responseCode}`));
+        // 尽量提取服务端 JSON 中的 reason/message，便于提示（如 Wavelog API 错误）
+        let msg = 'HTTP ' + resp.responseCode;
+        if (typeof resp.result === 'string') {
+          try {
+            const j = JSON.parse(resp.result) as Record<string, Object>;
+            const r = j['reason'] !== undefined ? j['reason'] : j['message'];
+            if (r !== undefined && typeof r === 'string' && r !== '') {
+              msg = r + ' (HTTP ' + resp.responseCode + ')';
+            }
+          } catch (_e) {
+            // 非 JSON 错误体，保留状态码
+          }
+        }
+        reject(new Error(msg));
       } else if (typeof resp.result === 'string') {
         resolve(resp.result);
       } else {
