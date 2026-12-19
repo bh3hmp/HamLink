@@ -289,6 +289,7 @@ export function DxClusterBuilder() {
   NavDestination() {
     DxClusterPage()
   }
-  .title(I18n.t('title.dxcluster'))
+  .title(I18n.t('title.dxcluster'), { backgroundColor: Theme.color('page_bg') })
+  .backgroundColor(Theme.color('page_bg'))
   .systemTransition(NavigationSystemTransitionType.FADE)
 }

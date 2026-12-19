@@ -103,7 +103,9 @@ export struct StatsPage {
           Text(I18n.t('common.loading')).fontSize(14).fontColor(Theme.color('text_secondary')).margin({ top: 40 })
         } else if (this.stats === null) {
           Column({ space: 8 }) {
-            Text('📭').fontSize(48)
+            SymbolGlyph($r('sys.symbol.envelope_open'))
+              .fontSize(48)
+              .fontColor([Theme.color('text_disabled')])
             Text(I18n.t('stats.no_data')).fontSize(16).fontColor(Theme.color('text_secondary'))
             Text(I18n.t('stats.no_data_hint')).fontSize(12).fontColor(Theme.color('text_secondary'))
           }
@@ -127,7 +129,14 @@ export struct StatsPage {
           // 最远通联
           if (this.stats.maxDistance !== null) {
             Column({ space: 6 }) {
-              Text('🏆 ' + I18n.t('stats.max_distance')).fontSize(15).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary'))
+              Row({ space: 6 }) {
+                SymbolGlyph($r('sys.symbol.star_trophy'))
+                  .fontSize(16)
+                  .fontColor([Theme.color('warning')])
+                Text(I18n.t('stats.max_distance'))
+                  .fontSize(15).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary'))
+              }
+              .width('100%')
               Text(this.stats.maxDistance.callsign)
                 .fontSize(20).fontWeight(FontWeight.Bold).fontColor(Theme.color('success'))
               Row({ space: 8 }) {
@@ -137,8 +146,13 @@ export struct StatsPage {
                   .fontSize(14).fontColor(Theme.color('text_secondary'))
               }
               if (this.stats.maxDistance.grid !== '') {
-                Text(`📍 ${this.stats.maxDistance.grid} · ${this.stats.maxDistance.country}`)
-                  .fontSize(12).fontColor(Theme.color('text_secondary'))
+                Row({ space: 4 }) {
+                  SymbolGlyph($r('sys.symbol.location_up'))
+                    .fontSize(12)
+                    .fontColor([Theme.color('text_secondary')])
+                  Text(this.stats.maxDistance.grid + ' · ' + this.stats.maxDistance.country)
+                    .fontSize(12).fontColor(Theme.color('text_secondary'))
+                }
               }
               Text(`${this.stats.maxDistance.band} · ${this.stats.maxDistance.mode} · ${this.stats.maxDistance.date}`)
                 .fontSize(12).fontColor(Theme.color('text_secondary'))
@@ -153,7 +167,14 @@ export struct StatsPage {
           // 大洲分布
           if (this.stats.continentStats.size > 0) {
             Column({ space: 8 }) {
-              Text('🌍 ' + I18n.t('stats.continents')).fontSize(15).fontWeight(FontWeight.Bold)
+              Row({ space: 6 }) {
+                SymbolGlyph($r('sys.symbol.compass'))
+                  .fontSize(16)
+                  .fontColor([Theme.color('accent')])
+                Text(I18n.t('stats.continents'))
+                  .fontSize(15).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary'))
+              }
+              .width('100%')
               ForEach(Array.from(this.stats.continentStats.entries()).sort((a, b) => b[1] - a[1]),
                 (item: [string, number]) => {
                   Row() {
@@ -175,7 +196,14 @@ export struct StatsPage {
           // Band × Mode 矩阵
           if (this.stats.bandModeMatrix.size > 0) {
             Column({ space: 8 }) {
-              Text('📊 ' + I18n.t('stats.band_mode_matrix')).fontSize(15).fontWeight(FontWeight.Bold)
+              Row({ space: 6 }) {
+                SymbolGlyph($r('sys.symbol.rectangle_grid_2x1'))
+                  .fontSize(16)
+                  .fontColor([Theme.color('accent')])
+                Text(I18n.t('stats.band_mode_matrix'))
+                  .fontSize(15).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary'))
+              }
+              .width('100%')
               Row() {
                 Text(I18n.t('stats.band_header')).fontSize(10).fontColor(Theme.color('text_secondary')).width('20%')
                 ForEach(this.sortedModes(), (m: string) => {
@@ -211,7 +239,14 @@ export struct StatsPage {
           // Top DXCC
           if (this.stats.topDxcc.length > 0) {
             Column({ space: 8 }) {
-              Text('🏆 ' + I18n.t('stats.dxcc_top10')).fontSize(15).fontWeight(FontWeight.Bold)
+              Row({ space: 6 }) {
+                SymbolGlyph($r('sys.symbol.star_trophy'))
+                  .fontSize(16)
+                  .fontColor([Theme.color('warning')])
+                Text(I18n.t('stats.dxcc_top10'))
+                  .fontSize(15).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary'))
+              }
+              .width('100%')
               ForEach(this.stats.topDxcc, (item: QsoAnDxccCount, idx: number) => {
                 Row() {
                   Text(`${(idx + 1).toString()}. ${item.entity.flag} ${item.entity.name}`)
@@ -231,7 +266,14 @@ export struct StatsPage {
           // Top 网格
           if (this.stats.topGrids.length > 0) {
             Column({ space: 8 }) {
-              Text('📍 ' + I18n.t('stats.grids_top10')).fontSize(15).fontWeight(FontWeight.Bold)
+              Row({ space: 6 }) {
+                SymbolGlyph($r('sys.symbol.location_up'))
+                  .fontSize(16)
+                  .fontColor([Theme.color('success')])
+                Text(I18n.t('stats.grids_top10'))
+                  .fontSize(15).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary'))
+              }
+              .width('100%')
               ForEach(this.stats.topGrids, (item: QsoAnGridCount, idx: number) => {
                 Row() {
                   Text(`${(idx + 1).toString()}. ${item.grid}`)
@@ -251,7 +293,14 @@ export struct StatsPage {
           // CQ 分区
           if (this.stats.cqZoneStats.size > 0) {
             Column({ space: 8 }) {
-              Text('🗺 ' + I18n.t('stats.cq_zones')).fontSize(15).fontWeight(FontWeight.Bold)
+              Row({ space: 6 }) {
+                SymbolGlyph($r('sys.symbol.map'))
+                  .fontSize(16)
+                  .fontColor([Theme.color('purple')])
+                Text(I18n.t('stats.cq_zones'))
+                  .fontSize(15).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary'))
+              }
+              .width('100%')
               ForEach(Array.from(this.stats.cqZoneStats.entries()).sort((a, b) => a[0] - b[0]),
                 (item: [number, number]) => {
                   Row() {
@@ -296,6 +345,7 @@ export function StatsBuilder() {
   NavDestination() {
     StatsPage()
   }
-  .title(I18n.t('title.stats'))
+  .title(I18n.t('title.stats'), { backgroundColor: Theme.color('page_bg') })
+  .backgroundColor(Theme.color('page_bg'))
   .systemTransition(NavigationSystemTransitionType.FADE)
 }

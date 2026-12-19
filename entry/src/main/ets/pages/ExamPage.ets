@@ -32,7 +32,7 @@ class ReviewItem {
 /** modeCard 参数对象：@Builder 按引用传参才能响应状态变化 */
 interface ModeCardData {
   mode: string;
-  icon: string;
+  icon: Resource;
   title: string;
   desc: string;
 }
@@ -563,9 +563,9 @@ export struct ExamPage {
 
         // 模式入口
         Column({ space: 10 }) {
-          this.modeCard({ mode: MODE_PRACTICE, icon: '🎲', title: I18n.t('exam.mode_practice'), desc: I18n.t('exam.practice_desc') })
-          this.modeCard({ mode: MODE_EXAM, icon: '📝', title: I18n.t('exam.mode_exam'), desc: I18n.t('exam.exam_desc') })
-          this.modeCard({ mode: MODE_WRONG, icon: '🔁', title: I18n.t('exam.mode_wrong'), desc: I18n.t('exam.wrong_desc_prefix') + this.wrongCountOf(this.cls).toString() + I18n.t('exam.wrong_desc_suffix') })
+        this.modeCard({ mode: MODE_PRACTICE, icon: $r('sys.symbol.compass'), title: I18n.t('exam.mode_practice'), desc: I18n.t('exam.practice_desc') })
+        this.modeCard({ mode: MODE_EXAM, icon: $r('sys.symbol.square_and_pencil'), title: I18n.t('exam.mode_exam'), desc: I18n.t('exam.exam_desc') })
+        this.modeCard({ mode: MODE_WRONG, icon: $r('sys.symbol.repeat'), title: I18n.t('exam.mode_wrong'), desc: I18n.t('exam.wrong_desc_prefix') + this.wrongCountOf(this.cls).toString() + I18n.t('exam.wrong_desc_suffix') })
           if (this.wrongCountOf(this.cls) > 0) {
             Text(I18n.t('exam.clear_wrong_label'))
               .fontSize(12)
@@ -654,8 +654,9 @@ export struct ExamPage {
   @Builder
   modeCard(data: ModeCardData) {
     Row() {
-      Text(data.icon)
-        .fontSize(22)
+      SymbolGlyph(data.icon)
+        .fontSize(24)
+        .fontColor([Theme.color('accent')])
         .margin({ right: 12 })
       Column({ space: 2 }) {
         Text(data.title)
@@ -1079,6 +1080,7 @@ export function ExamBuilder() {
   NavDestination() {
     ExamPage()
   }
-  .title(I18n.t('title.exam'))
+  .title(I18n.t('title.exam'), { backgroundColor: Theme.color('page_bg') })
+  .backgroundColor(Theme.color('page_bg'))
   .systemTransition(NavigationSystemTransitionType.FADE)
 }

@@ -198,6 +198,7 @@ export struct PropagationPage {
 
         Text(this.condText())
           .fontSize(15)
+          .fontColor(Theme.color('text_primary'))
           .padding(10)
           .backgroundColor(Theme.color('card_bg'))
           .borderRadius(8)
@@ -281,6 +282,7 @@ export function PropagationBuilder() {
   NavDestination() {
     PropagationPage()
   }
-  .title(I18n.t('title.propagation'))
+  .title(I18n.t('title.propagation'), { backgroundColor: Theme.color('page_bg') })
+  .backgroundColor(Theme.color('page_bg'))
   .systemTransition(NavigationSystemTransitionType.FADE)
 }

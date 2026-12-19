@@ -417,6 +417,7 @@ export function SotaPotaBuilder() {
   NavDestination() {
     SotaPotaPage()
   }
-  .title(I18n.t('title.sotapota'))
+  .title(I18n.t('title.sotapota'), { backgroundColor: Theme.color('page_bg') })
+  .backgroundColor(Theme.color('page_bg'))
   .systemTransition(NavigationSystemTransitionType.FADE)
 }

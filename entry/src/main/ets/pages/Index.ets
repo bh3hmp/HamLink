@@ -149,11 +149,11 @@ struct Index {
 
   /** 底部标签项（等宽均分，选中态高亮） */
   @Builder
-  tabBarItem(idx: number, icon: string, label: string) {
+  tabBarItem(idx: number, icon: Resource, label: string) {
     Column({ space: 2 }) {
-      Text(icon)
-        .fontSize(20)
-        .opacity(this.currentTab === idx ? 1 : 0.5)
+      SymbolGlyph(icon)
+        .fontSize(22)
+        .fontColor([this.currentTab === idx ? Theme.color('accent') : Theme.color('text_secondary')])
       Text(label)
         .fontSize(10)
         .maxLines(1)
@@ -209,11 +209,11 @@ struct Index {
               // ===== 自适应底部标签栏（手机全宽均分，宽屏限宽居中） =====
               Column() {
                 Row() {
-                  this.tabBarItem(0, '🏠', I18n.t('tabbar.home'))
-                  this.tabBarItem(1, '📡', I18n.t('tabbar.comm'))
-                  this.tabBarItem(2, '🌍', I18n.t('tabbar.obs'))
-                  this.tabBarItem(3, '📒', I18n.t('tabbar.record'))
-                  this.tabBarItem(4, '🧰', I18n.t('tabbar.more'))
+                  this.tabBarItem(0, $r('sys.symbol.house'), I18n.t('tabbar.home'))
+                  this.tabBarItem(1, $r('sys.symbol.dot_radiowaves_left_and_right'), I18n.t('tabbar.comm'))
+                  this.tabBarItem(2, $r('sys.symbol.compass'), I18n.t('tabbar.obs'))
+                  this.tabBarItem(3, $r('sys.symbol.book'), I18n.t('tabbar.record'))
+                  this.tabBarItem(4, $r('sys.symbol.square_grid_2x2'), I18n.t('tabbar.more'))
                 }
                 .width('100%')
                 .constraintSize({ maxWidth: 720 })

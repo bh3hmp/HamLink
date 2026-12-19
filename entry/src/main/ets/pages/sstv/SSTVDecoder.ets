@@ -10,6 +10,7 @@ import { abilityAccessCtrl, Permissions } from '@kit.AbilityKit';
 import { photoAccessHelper } from '@kit.MediaLibraryKit';
 import { fileIo as fs } from '@kit.CoreFileKit';
 import { I18n } from '../../common/I18n';
+import { Theme } from '../../common/Theme';
 
 const SAMPLE_RATE = 44100;
 const FFT_SIZE = 512;
@@ -1904,7 +1905,8 @@ export struct sstv_decoder {
       .scrollBar(BarState.Auto)
       .edgeEffect(EdgeEffect.Spring)
     }
-    .title(I18n.t('feat.sstvdecode'))
+    .title(I18n.t('feat.sstvdecode'), { backgroundColor: Theme.color('page_bg') })
+    .backgroundColor(Theme.color('page_bg'))
     .onBackPressed(() => {
       this.index.pop();
       return true;

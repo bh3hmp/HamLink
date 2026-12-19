@@ -142,7 +142,13 @@ export struct LocationPage {
 
         // ===== 本台 QTH =====
         Column({ space: 8 }) {
-          Text('🏠 ' + I18n.t('clock.home_qth')).fontSize(15).fontWeight(FontWeight.Bold)
+          Row({ space: 6 }) {
+            SymbolGlyph($r('sys.symbol.house'))
+              .fontSize(16)
+              .fontColor([Theme.color('accent')])
+            Text(I18n.t('clock.home_qth')).fontSize(15).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary'))
+          }
+          .width('100%')
           if (this.homeGrid !== '') {
             Text(I18n.t('call.grid') + ': ' + this.homeGrid).fontSize(16).fontColor(Theme.color('success'))
             Text(I18n.t('loc.latlon') + this.homeLat.toFixed(4) + '°, ' + this.homeLon.toFixed(4) + '°')
@@ -201,6 +207,7 @@ export function LocationBuilder() {
   NavDestination() {
     LocationPage()
   }
-  .title(I18n.t('title.location'))
+  .title(I18n.t('title.location'), { backgroundColor: Theme.color('page_bg') })
+  .backgroundColor(Theme.color('page_bg'))
   .systemTransition(NavigationSystemTransitionType.FADE)
 }

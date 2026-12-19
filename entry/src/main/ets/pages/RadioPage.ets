@@ -747,8 +747,9 @@ export struct RadioPage {
         .edgeEffect(EdgeEffect.Spring)
       } else {
         Column({ space: 12 }) {
-          Text('🧪')
+          SymbolGlyph($r('sys.symbol.laboratories'))
             .fontSize(40)
+            .fontColor([Theme.color('text_tertiary')])
           Text(I18n.t('cat.exp_disabled_title'))
             .fontSize(16).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary'))
           Text(I18n.t('cat.exp_disabled_hint'))
@@ -771,6 +772,7 @@ export function RadioBuilder() {
   NavDestination() {
     RadioPage()
   }
-  .title(I18n.t('title.radio'))
+  .title(I18n.t('title.radio'), { backgroundColor: Theme.color('page_bg') })
+  .backgroundColor(Theme.color('page_bg'))
   .systemTransition(NavigationSystemTransitionType.FADE)
 }

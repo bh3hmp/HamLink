@@ -14,6 +14,7 @@ import { DbService } from '../common/DbService';
 import { QsoAnalyzer } from '../common/QsoAnalyzer';
 import { I18n, Lang } from '../common/I18n';
 import { ExperimentFlags } from '../common/ExperimentFlags';
+import { AprsService, AprsConfig } from '../common/AprsService';
 
 @Component
 export struct SettingsPage {
@@ -28,6 +29,9 @@ export struct SettingsPage {
   @StorageProp('app_lang') appLang: string = 'zh';
   /** 实验功能开关：CAT 控制 */
   @StorageLink('exp_cat_enabled') expCat: boolean = false;
+  @State aprsServerIdx: number = 0;
+  @State aprsPasscode: string = '';
+  @State aprsRadius: string = '300';
 
   aboutToAppear(): void {
     this.loadSettings();
@@ -38,6 +42,30 @@ export struct SettingsPage {
     this.homeCallsign = await LocationService.getHomeCallsign(ctx);
     this.homeGrid = await LocationService.getHomeGrid(ctx);
     this.updateDxccPreview();
+    const cfg = await AprsService.loadConfig(ctx);
+    this.aprsServerIdx = Math.max(0, Math.min(AprsService.getServers().length - 1, cfg.serverIdx));
+    this.aprsPasscode = cfg.passcode;
+    if (this.aprsPasscode.trim() === '' && this.homeCallsign !== '') {
+      this.aprsPasscode = AprsService.calculatePasscode(this.homeCallsign).toString();
+    }
+    this.aprsRadius = cfg.radiusKm === '' ? '300' : cfg.radiusKm;
+  }
+
+  /** 保存 APRS-IS 配置 */
+  private async saveAprsConfig(): Promise<void> {
+    const ctx = this.getUIContext().getHostContext() as common.UIAbilityContext;
+    let pc = this.aprsPasscode.trim();
+    if (pc === '' && this.homeCallsign !== '') {
+      pc = AprsService.calculatePasscode(this.homeCallsign).toString();
+      this.aprsPasscode = pc;
+    }
+    const cfg: AprsConfig = {
+      serverIdx: this.aprsServerIdx,
+      passcode: pc,
+      radiusKm: this.aprsRadius.trim() === '' ? '300' : this.aprsRadius.trim()
+    };
+    await AprsService.saveConfig(ctx, cfg);
+    this.getUIContext().getPromptAction().showToast({ message: I18n.t('set.saved') });
   }
 
   private updateDxccPreview(): void {
@@ -248,6 +276,69 @@ export struct SettingsPage {
         .backgroundColor(Theme.color('card_bg'))
         .alignItems(HorizontalAlign.Start)
 
+        // ===== APRS-IS 配置 =====
+        Column({ space: 10 }) {
+          Text(I18n.t('set.aprs_title'))
+            .fontSize(15).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary'))
+
+          Row({ space: 10 }) {
+            Text(I18n.t('set.aprs_server'))
+              .fontSize(12).fontColor(Theme.color('text_secondary')).width(90)
+            Select(AprsService.getServers().map((s: string): SelectOption => { return { value: s }; }))
+              .selected(this.aprsServerIdx)
+              .value(AprsService.getServers()[this.aprsServerIdx])
+              .onSelect((idx: number) => {
+                this.aprsServerIdx = idx;
+                this.saveAprsConfig();
+              })
+              .layoutWeight(1)
+          }
+          .width('100%')
+
+          Row({ space: 10 }) {
+            Text(I18n.t('set.aprs_passcode'))
+              .fontSize(12).fontColor(Theme.color('text_secondary')).width(90)
+            TextInput({ text: this.aprsPasscode, placeholder: I18n.t('aprs.passcode_ph') })
+              .type(InputType.Number)
+              .fontSize(13)
+              .backgroundColor(Theme.color('fill_bg'))
+              .fontColor(Theme.color('text_primary'))
+              .layoutWeight(1)
+              .onChange((v: string) => { this.aprsPasscode = v; })
+              .onSubmit(() => { this.saveAprsConfig(); })
+          }
+          .width('100%')
+
+          Row({ space: 10 }) {
+            Text(I18n.t('set.aprs_radius'))
+              .fontSize(12).fontColor(Theme.color('text_secondary')).width(90)
+            TextInput({ text: this.aprsRadius, placeholder: '300' })
+              .type(InputType.Number)
+              .fontSize(13)
+              .backgroundColor(Theme.color('fill_bg'))
+              .fontColor(Theme.color('text_primary'))
+              .layoutWeight(1)
+              .onChange((v: string) => { this.aprsRadius = v; })
+              .onSubmit(() => { this.saveAprsConfig(); })
+          }
+          .width('100%')
+
+          Row({ space: 8 }) {
+            Text(I18n.t('set.aprs_hint'))
+              .fontSize(11).fontColor(Theme.color('text_secondary')).layoutWeight(1)
+            Button(I18n.t('common.save'))
+              .height(32)
+              .backgroundColor(Theme.color('accent'))
+              .onClick(() => { this.saveAprsConfig(); })
+          }
+          .width('100%')
+        }
+        .width('100%')
+        .padding(14)
+        .borderRadius(12)
+        .backgroundColor(Theme.color('card_bg'))
+        .alignItems(HorizontalAlign.Start)
+
         // ===== 同步状态 =====
         Column({ space: 8 }) {
           Text(I18n.t('set.sync_status'))
@@ -351,6 +442,7 @@ export function SettingsBuilder() {
   NavDestination() {
     SettingsPage()
   }
-  .title(I18n.t('title.settings'))
+  .title(I18n.t('title.settings'), { backgroundColor: Theme.color('page_bg') })
+  .backgroundColor(Theme.color('page_bg'))
   .systemTransition(NavigationSystemTransitionType.FADE)
 }

@@ -226,7 +226,7 @@ export struct SyncPage {
       this.certInfo = I18n.t('sync.cert_valid') + '\n' + I18n.t('sync.cert_callsign_prefix') + r.callsign +
         '\n' + I18n.t('sync.cert_valid_until_prefix') + r.validTo;
     } else {
-      this.certInfo = `❌ ${r.error}`;
+      this.certInfo = r.error;
     }
   }
 
@@ -334,7 +334,7 @@ export struct SyncPage {
         .width('100%')
 
         // ===== 一键全部同步 =====
-        Button(this.syncing ? I18n.t('sync.syncing') : '☁ ' + I18n.t('sync.sync_all'))
+        Button(this.syncing ? I18n.t('sync.syncing') : I18n.t('sync.sync_all'))
           .width('100%')
           .height(48)
           .backgroundColor(Theme.color('accent'))
@@ -385,7 +385,7 @@ export struct SyncPage {
               .width('100%')
 
             // 操作按钮
-            this.SyncButton('🔐 ' + I18n.t('sync.sign_upload'), Theme.color('success_strong'), () => { this.lotwSignUpload(); })
+            this.SyncButton(I18n.t('sync.sign_upload'), Theme.color('success_strong'), () => { this.lotwSignUpload(); })
             this.SyncButton(I18n.t('sync.download_lotw'), Theme.color('success'), () => { this.syncLotwOnly(); })
 
             Text(I18n.t('sync.tqsl_hint'))
@@ -535,7 +535,9 @@ export struct SyncPage {
             Text(I18n.t('sync.results')).fontSize(14).fontWeight(FontWeight.Bold)
             ForEach(this.results, (r: SyncResult, idx: number) => {
               Row({ space: 6 }) {
-                Text(r.success ? '✅' : '❌').fontSize(14)
+                SymbolGlyph(r.success ? $r('sys.symbol.checkmark_circle') : $r('sys.symbol.xmark_circle'))
+                  .fontSize(15)
+                  .fontColor([r.success ? Theme.color('success') : Theme.color('danger')])
                 Text(r.message).fontSize(12)
                   .fontColor(r.success ? Theme.color('success') : Theme.color('danger'))
                   .layoutWeight(1)
@@ -564,6 +566,7 @@ export function SyncBuilder() {
   NavDestination() {
     SyncPage()
   }
-  .title(I18n.t('title.sync'))
+  .title(I18n.t('title.sync'), { backgroundColor: Theme.color('page_bg') })
+  .backgroundColor(Theme.color('page_bg'))
   .systemTransition(NavigationSystemTransitionType.FADE)
 }

@@ -85,7 +85,7 @@ export struct ContestPage {
   /** 呼号 → DXCC 国旗 emoji */
   private flagOf(call: string): string {
     const e = lookupDxcc(call);
-    return e !== null ? e.flag : '🏳️';
+    return e !== null ? e.flag : '';
   }
 
   /** 呼号 → DXCC 实体名称 */
@@ -1092,6 +1092,7 @@ export function ContestBuilder() {
   NavDestination() {
     ContestPage()
   }
-  .title(I18n.t('title.contest'))
+  .title(I18n.t('title.contest'), { backgroundColor: Theme.color('page_bg') })
+  .backgroundColor(Theme.color('page_bg'))
   .systemTransition(NavigationSystemTransitionType.FADE)
 }

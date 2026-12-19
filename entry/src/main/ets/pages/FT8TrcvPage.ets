@@ -18,6 +18,7 @@ import { LocationService } from '../common/LocationService';
 import { Ft8Player } from '../audio/Ft8Player';
 import { RadioManager } from '../common/RadioManager';
 import { I18n } from '../common/I18n';
+import { Theme } from '../common/Theme';
 import { QuickQsoSheet } from '../components/QuickQsoSheet';
 
 class RxMessage {
@@ -1558,8 +1559,13 @@ export struct FT8TrcvPage {
                       .fontSize(10).fontColor('#5c7189').fontFamily('monospace')
                   }
                   if (m.parsed.grid !== '') {
-                    Text(`📍${m.parsed.grid}`)
-                      .fontSize(10).fontColor(C_AMBER).fontFamily('monospace')
+                    Row({ space: 2 }) {
+                      SymbolGlyph($r('sys.symbol.location_up'))
+                        .fontSize(11)
+                        .fontColor([C_AMBER])
+                      Text(m.parsed.grid)
+                        .fontSize(10).fontColor(C_AMBER).fontFamily('monospace')
+                    }
                     if (this.myGrid.length >= 4 && m.parsed.grid.length >= 4) {
                       Text(this.distText(m.parsed.grid))
                         .fontSize(10).fontColor(C_GREEN)
@@ -1834,6 +1840,7 @@ export function Ft8TrcvBuilder() {
   NavDestination() {
     FT8TrcvPage()
   }
-  .title(I18n.t('title.ft8trcv'))
+  .title(I18n.t('title.ft8trcv'), { backgroundColor: Theme.color('page_bg') })
+  .backgroundColor(Theme.color('page_bg'))
   .systemTransition(NavigationSystemTransitionType.FADE)
 }

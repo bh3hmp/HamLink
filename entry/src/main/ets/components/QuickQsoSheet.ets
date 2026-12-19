@@ -214,13 +214,14 @@ export struct QuickQsoSheet {
   }
 
   build() {
-    Button('📝')
-      .fontSize(20)
+    Button({ type: ButtonType.Circle }) {
+      SymbolGlyph($r('sys.symbol.square_and_pencil'))
+        .fontSize(24)
+        .fontColor(['#08121b'])
+    }
       .width(52)
       .height(52)
-      .borderRadius(26)
       .backgroundColor(this.accentColor)
-      .fontColor('#08121b')
       .shadow({ radius: 14, color: '#40000000', offsetY: 4 })
       .onClick(() => {
         this.openSheet();

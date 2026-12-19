@@ -5,6 +5,7 @@
  */
 import { socket } from '@kit.NetworkKit';
 import { common } from '@kit.AbilityKit';
+import { preferences } from '@kit.ArkData';
 import { gridToLatLng } from './GridLocator';
 import { resolveHost } from './HttpUtil';
 import { I18n } from './I18n';
@@ -45,16 +46,81 @@ export interface AprsStation {
 /** 连接状态 */
 export type AprsStatus = 'disconnected' | 'connecting' | 'connected' | 'error';
 
+/** APRS-IS 配置（持久化到 preferences: aprs_prefs） */
+export interface AprsBeaconPrefs {
+  ssid: string;
+  symbolTable: string;
+  symbolCode: string;
+}
+
+export interface AprsConfig {
+  serverIdx: number;
+  passcode: string;
+  radiusKm: string;
+}
+
 /** 默认 APRS-IS 服务器列表 */
 const APRS_SERVERS: string[] = [
-  'rotate.aprs.net',
-  'china.aprs.net',
-  'japan.aprs.net',
-  'noam.aprs.net'
+  'asia.aprs2.net',
+  'rotate.aprs2.net',
+  'noam.aprs2.net',
+  'euro.aprs2.net'
 ];
 const APRS_PORT: number = 14580;
 
 export class AprsService {
+
+  /** 读取 APRS-IS 配置 */
+  static async loadConfig(ctx: common.UIAbilityContext): Promise<AprsConfig> {
+    try {
+      const p = await preferences.getPreferences(ctx, 'aprs_prefs');
+      const idx = p.getSync('server_idx', 0) as number;
+      const pc = p.getSync('passcode', '') as string;
+      const r = p.getSync('radius_km', '300') as string;
+      return { serverIdx: typeof idx === 'number' ? idx : 0, passcode: pc, radiusKm: r };
+    } catch (_e) {
+      return { serverIdx: 0, passcode: '', radiusKm: '300' };
+    }
+  }
+
+  /** 读取发射信标偏好（SSID + 图标） */
+  static async loadBeaconPrefs(ctx: common.UIAbilityContext): Promise<AprsBeaconPrefs> {
+    try {
+      const p = await preferences.getPreferences(ctx, 'aprs_prefs');
+      const ssid = p.getSync('beacon_ssid', '') as string;
+      const sym = p.getSync('beacon_sym', '/>') as string;
+      const table = sym.length >= 2 ? sym.charAt(0) : '/';
+      const code = sym.length >= 2 ? sym.charAt(1) : '>';
+      return { ssid: ssid, symbolTable: table, symbolCode: code };
+    } catch (_e) {
+      return { ssid: '', symbolTable: '/', symbolCode: '>' };
+    }
+  }
+
+  /** 保存发射信标偏好 */
+  static async saveBeaconPrefs(ctx: common.UIAbilityContext, prefs: AprsBeaconPrefs): Promise<void> {
+    try {
+      const p = await preferences.getPreferences(ctx, 'aprs_prefs');
+      p.putSync('beacon_ssid', prefs.ssid);
+      p.putSync('beacon_sym', prefs.symbolTable + prefs.symbolCode);
+      await p.flush();
+    } catch (_e) {
+      // 保存失败不影响当前会话
+    }
+  }
+
+  /** 保存 APRS-IS 配置 */
+  static async saveConfig(ctx: common.UIAbilityContext, cfg: AprsConfig): Promise<void> {
+    try {
+      const p = await preferences.getPreferences(ctx, 'aprs_prefs');
+      p.putSync('server_idx', cfg.serverIdx);
+      p.putSync('passcode', cfg.passcode);
+      p.putSync('radius_km', cfg.radiusKm);
+      await p.flush();
+    } catch (_e) {
+      // 保存失败不影响当前会话
+    }
+  }
   private socket: socket.TCPSocket | null = null;
   private status: AprsStatus = 'disconnected';
   private callsign: string = '';
@@ -62,6 +128,8 @@ export class AprsService {
   private server: string = APRS_SERVERS[0];
   private filter: string = '';
   private recvBuffer: string = '';
+  /** 服务器最近一条 # 状态/错误提示（用于诊断过滤器是否生效） */
+  private serverNotice: string = '';
 
   /** 状态回调 */
   private onStatusChange: ((s: AprsStatus) => void) | null = null;
@@ -87,6 +155,11 @@ export class AprsService {
   /** 获取状态 */
   getStatus(): AprsStatus {
     return this.status;
+  }
+
+  /** 获取服务器最近状态提示（# 行），便于排查过滤器/登录问题 */
+  getServerNotice(): string {
+    return this.serverNotice;
   }
 
   /** 获取站点列表 */
@@ -255,7 +328,8 @@ export class AprsService {
   private processLine(line: string): void {
     // APRS-IS 数据格式: :source>path:data  或  #status
     if (line.startsWith('#')) {
-      // 服务器状态消息，忽略
+      // 服务器状态消息：记录最近一条用于诊断
+      this.serverNotice = line;
       return;
     }
 
@@ -334,9 +408,7 @@ export class AprsService {
       body = body.substring(1); // 跳过 ! 或 =
     }
 
-    // 位置格式: DDMM.hhN/DDDMM.hhW
-    // 北纬: DDMM.hh (8字符)
-    // 经度: DDDMM.hh (9字符)
+    // 位置格式: DDMM.hhN/DDDMM.hhW（lat 7+方向 1，符号表 1，lon 8+方向 1，符号码 1）
     if (body.length < 19) {
       return null;
     }
@@ -344,9 +416,9 @@ export class AprsService {
     const latStr = body.substring(0, 7);
     const latDir = body.charAt(7);
     const symTable = body.charAt(8);
-    const lonStr = body.substring(9, 18);
-    const lonDir = body.charAt(18);
-    const symCode = body.charAt(19);
+    const lonStr = body.substring(9, 17);
+    const lonDir = body.charAt(17);
+    const symCode = body.charAt(18);
 
     const lat = AprsService.parseLat(latStr, latDir);
     const lon = AprsService.parseLon(lonStr, lonDir);
@@ -355,7 +427,7 @@ export class AprsService {
       return null;
     }
 
-    const comment = body.length > 20 ? body.substring(20) : '';
+    const comment = body.length > 19 ? body.substring(19) : '';
     const symbol = symTable + symCode;
 
     // 解析高度和速度（从comment中）
@@ -560,7 +632,8 @@ export class AprsService {
   }
 
   /** 发送位置信标 */
-  async sendPositionBeacon(lat: number, lon: number, comment: string, symbolTable: string, symbolCode: string): Promise<boolean> {
+  async sendPositionBeacon(lat: number, lon: number, comment: string, symbolTable: string, symbolCode: string,
+    ssid: string = ''): Promise<boolean> {
     if (this.callsign === '' || this.status !== 'connected') {
       return false;
     }
@@ -568,19 +641,21 @@ export class AprsService {
     const latStr = AprsService.formatLat(lat);
     const lonStr = AprsService.formatLon(lon);
     const beacon = '=' + latStr + symbolTable + lonStr + symbolCode + comment;
-    const packet = this.callsign + '>APZHLN,TCPIP*:' + beacon + '\r\n';
+    const beaconCall = ssid !== '' && ssid !== '0' ? this.callsign + '-' + ssid : this.callsign;
+    const packet = beaconCall + '>APZHLN,TCPIP*:' + beacon + '\r\n';
     await this.sendRaw(packet);
     return true;
   }
 
   /** 发送网格信标 */
-  async sendGridBeacon(grid: string, comment: string): Promise<boolean> {
+  async sendGridBeacon(grid: string, comment: string, symbolTable: string = '/', symbolCode: string = '-',
+    ssid: string = ''): Promise<boolean> {
     if (this.callsign === '' || this.status !== 'connected') {
       return false;
     }
     // 从网格推算经纬度
     const ll = gridToLatLng(grid);
-    return this.sendPositionBeacon(ll.lat, ll.lon, comment, '/', '-');
+    return this.sendPositionBeacon(ll.lat, ll.lon, comment, symbolTable, symbolCode, ssid);
   }
 
   /** 发送状态消息 */

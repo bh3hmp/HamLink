@@ -278,6 +278,7 @@ export function BandPlanBuilder() {
   NavDestination() {
     BandPlanPage()
   }
-  .title(I18n.t('title.bandplan'))
+  .title(I18n.t('title.bandplan'), { backgroundColor: Theme.color('page_bg') })
+  .backgroundColor(Theme.color('page_bg'))
   .systemTransition(NavigationSystemTransitionType.FADE)
 }

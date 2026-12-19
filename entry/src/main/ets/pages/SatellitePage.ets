@@ -465,12 +465,11 @@ export struct SatellitePage {
                 .width(45)
 
               // 过境提醒开关
-              Text(this.hasReminder(pass.aosTimestamp.toString()) ? '🔔' : '🔕')
-                .fontSize(16)
-                .fontColor(this.hasReminder(pass.aosTimestamp.toString())
-                  ? Theme.color('accent') : Theme.color('text_disabled'))
+              SymbolGlyph(this.hasReminder(pass.aosTimestamp.toString()) ? $r('sys.symbol.bell') : $r('sys.symbol.bell_slash'))
+                .fontSize(18)
+                .fontColor([this.hasReminder(pass.aosTimestamp.toString())
+                  ? Theme.color('accent') : Theme.color('text_disabled')])
                 .width(26)
-                .textAlign(TextAlign.Center)
                 .stateStyles({ pressed: { .opacity(0.6) } })
                 .responseRegion({ x: -7, y: -12, width: 40, height: 40 })
                 .onClick(() => { this.toggleReminder(pass); })
@@ -549,6 +548,7 @@ export function SatelliteBuilder() {
   NavDestination() {
     SatellitePage()
   }
-  .title(I18n.t('title.satellite'))
+  .title(I18n.t('title.satellite'), { backgroundColor: Theme.color('page_bg') })
+  .backgroundColor(Theme.color('page_bg'))
   .systemTransition(NavigationSystemTransitionType.FADE)
 }

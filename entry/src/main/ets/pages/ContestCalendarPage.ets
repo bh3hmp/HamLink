@@ -231,12 +231,11 @@ export struct ContestCalendarPage {
                   .fontWeight(FontWeight.Bold)
                   .fontColor(Theme.color('text_primary'))
                   .layoutWeight(1)
-                Text(this.hasReminder(c.name) ? '🔔' : '🔕')
-                  .fontSize(15)
-                  .fontColor(this.hasReminder(c.name)
-                    ? Theme.color('accent') : Theme.color('text_disabled'))
+                SymbolGlyph(this.hasReminder(c.name) ? $r('sys.symbol.bell') : $r('sys.symbol.bell_slash'))
+                  .fontSize(17)
+                  .fontColor([this.hasReminder(c.name)
+                    ? Theme.color('accent') : Theme.color('text_disabled')])
                   .width(26)
-                  .textAlign(TextAlign.Center)
                   .stateStyles({ pressed: { .opacity(0.6) } })
                   .responseRegion({ x: -7, y: -10, width: 40, height: 40 })
                   .onClick(() => {
@@ -329,6 +328,7 @@ export function ContestCalendarBuilder() {
   NavDestination() {
     ContestCalendarPage()
   }
-  .title(I18n.t('title.contestcal'))
+  .title(I18n.t('title.contestcal'), { backgroundColor: Theme.color('page_bg') })
+  .backgroundColor(Theme.color('page_bg'))
   .systemTransition(NavigationSystemTransitionType.FADE)
 }

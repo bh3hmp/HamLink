@@ -372,6 +372,7 @@ export function CallsignBuilder() {
   NavDestination() {
     CallsignPage()
   }
-  .title(I18n.t('title.callsign'))
+  .title(I18n.t('title.callsign'), { backgroundColor: Theme.color('page_bg') })
+  .backgroundColor(Theme.color('page_bg'))
   .systemTransition(NavigationSystemTransitionType.FADE)
 }

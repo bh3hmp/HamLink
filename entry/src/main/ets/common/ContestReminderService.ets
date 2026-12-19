@@ -67,7 +67,7 @@ export class ContestReminderService {
     if (!notifEnabled) {
       return 2;
     }
-    const title = '🏁 ' + contestName + I18n.t('notify.contest.title_suffix');
+    const title = contestName + I18n.t('notify.contest.title_suffix');
     const content = I18n.t('notify.contest.content_p1') + LEAD_MINUTES.toString()
       + I18n.t('notify.contest.content_p2') + startDate
       + I18n.t('notify.contest.content_p3') + durationHours.toString()

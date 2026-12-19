@@ -53,7 +53,7 @@ export class SatReminderService {
     if (!notifEnabled) {
       return 2;
     }
-    const title = '🛰️ ' + satName + I18n.t('notify.sat.title_suffix');
+    const title = satName + I18n.t('notify.sat.title_suffix');
     const content = I18n.t('notify.sat.content_p1') + LEAD_MINUTES.toString()
       + I18n.t('notify.sat.content_p2') + maxElevation.toString()
       + I18n.t('notify.sat.content_p3') + Math.round(durationSec / 60).toString()

@@ -148,11 +148,12 @@ export struct AntennaPage {
   }
 
   @Builder
-  antennaCard(icon: string, title: string, formula: string) {
+  antennaCard(icon: Resource, title: string, formula: string) {
     Column({ space: 2 }) {
       Row({ space: 6 }) {
-        Text(icon)
-          .fontSize(16)
+        SymbolGlyph(icon)
+          .fontSize(18)
+          .fontColor([Theme.color('accent')])
         Text(title)
           .fontSize(15)
           .fontWeight(FontWeight.Bold)
@@ -237,7 +238,7 @@ export struct AntennaPage {
         if (this.freq() > 0) {
           // ===== 波长参考 =====
           Column({ space: 2 }) {
-            this.antennaCard('📏', I18n.t('ant.wavelength_ref'), 'λ = 299.79 / f')
+            this.antennaCard($r('sys.symbol.ruler_measure'), I18n.t('ant.wavelength_ref'), 'λ = 299.79 / f')
         this.dimRow({ label: I18n.t('ant.full_wave'), m: this.fullWave() })
         this.dimRow({ label: I18n.t('ant.half_wave'), m: this.fullWave() / 2 })
         this.dimRow({ label: I18n.t('ant.quarter_wave'), m: this.fullWave() / 4 })
@@ -249,7 +250,7 @@ export struct AntennaPage {
 
           // ===== 半波偶极 =====
           Column({ space: 2 }) {
-            this.antennaCard('➖', I18n.t('ant.dipole'), 'L = 143 / f')
+            this.antennaCard($r('sys.symbol.minus'), I18n.t('ant.dipole'), 'L = 143 / f')
         this.dimRow({ label: I18n.t('ant.total_length'), m: this.dipoleTotal() })
         this.dimRow({ label: I18n.t('ant.leg_each'), m: this.dipoleTotal() / 2 })
             Text(I18n.t('ant.dipole_hint'))
@@ -265,7 +266,7 @@ export struct AntennaPage {
 
           // ===== 倒 V =====
           Column({ space: 2 }) {
-            this.antennaCard('🔻', I18n.t('ant.inverted_v'), 'L = 140 / f')
+            this.antennaCard($r('sys.symbol.arrow_down_left'), I18n.t('ant.inverted_v'), 'L = 140 / f')
         this.dimRow({ label: I18n.t('ant.total_length'), m: this.invertedVTotal() })
         this.dimRow({ label: I18n.t('ant.leg_each'), m: this.invertedVTotal() / 2 })
             Text(I18n.t('ant.inverted_v_hint'))
@@ -281,7 +282,7 @@ export struct AntennaPage {
 
           // ===== 1/4 波垂直 GP =====
           Column({ space: 2 }) {
-            this.antennaCard('📡', I18n.t('ant.quarter_gp'), 'L = 71.5 / f')
+            this.antennaCard($r('sys.symbol.beacon_tower_fill'), I18n.t('ant.quarter_gp'), 'L = 71.5 / f')
         this.dimRow({ label: I18n.t('ant.vertical_element'), m: this.quarterVertical() })
         this.dimRow({ label: I18n.t('ant.radial'), m: this.radialLen() })
             Text(I18n.t('ant.quarter_gp_hint'))
@@ -297,7 +298,7 @@ export struct AntennaPage {
 
           // ===== 5/8 波垂直 =====
           Column({ space: 2 }) {
-            this.antennaCard('📶', I18n.t('ant.five_eighth'), 'L = 178 / f')
+            this.antennaCard($r('sys.symbol.signal'), I18n.t('ant.five_eighth'), 'L = 178 / f')
             this.dimRow({ label: I18n.t('ant.element_length'), m: this.fiveEighth() })
             Text(I18n.t('ant.five_eighth_hint'))
               .fontSize(11)
@@ -312,7 +313,7 @@ export struct AntennaPage {
 
           // ===== 2 单元八木 =====
           Column({ space: 2 }) {
-            this.antennaCard('🏹', I18n.t('ant.yagi2'), I18n.t('ant.yagi2_formula'))
+            this.antennaCard($r('sys.symbol.arrow_up_right'), I18n.t('ant.yagi2'), I18n.t('ant.yagi2_formula'))
         this.dimRow({ label: I18n.t('ant.driven_element'), m: this.dipoleTotal() })
         this.dimRow({ label: I18n.t('ant.reflector'), m: this.yagiReflector() })
         this.dimRow({ label: I18n.t('ant.director'), m: this.yagiDirector() })
@@ -361,6 +362,7 @@ export function AntennaBuilder() {
   NavDestination() {
     AntennaPage()
   }
-  .title(I18n.t('title.antenna'))
+  .title(I18n.t('title.antenna'), { backgroundColor: Theme.color('page_bg') })
+  .backgroundColor(Theme.color('page_bg'))
   .systemTransition(NavigationSystemTransitionType.FADE)
 }

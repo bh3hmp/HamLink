@@ -3,13 +3,22 @@ import { Theme } from '../common/Theme';
  * APRS 页（v0.5.0 新增）
  * APRS-IS 连接、位置信标收发、附近站点列表、消息发送
  */
-import { AprsService, AprsPosition, AprsMessage, AprsStation, AprsStatus } from '../common/AprsService';
+import { AprsService, AprsPosition, AprsMessage, AprsStation, AprsStatus, AprsConfig, AprsBeaconPrefs } from '../common/AprsService';
+import { MapComponent, map, mapCommon } from '@kit.MapKit';
+import { AsyncCallback, BusinessError } from '@kit.BasicServicesKit';
 import { LocationService } from '../common/LocationService';
 import { gridToLatLng } from '../common/GridLocator';
-import { common } from '@kit.AbilityKit';
+import { abilityAccessCtrl, common } from '@kit.AbilityKit';
 import { I18n } from '../common/I18n';
 
 const SERVERS: string[] = AprsService.getServers();
+
+/** 信标图标候选 */
+interface BeaconIcon {
+  icon: Resource;
+  table: string;
+  code: string;
+}
 
 @Component
 export struct AprsPage {
@@ -18,7 +27,7 @@ export struct AprsPage {
   @State callsign: string = '';
   @State passcode: string = '';
   @State serverIdx: number = 0;
-  @State filterRange: string = '50';
+  @State filterRange: string = '300';
 
   @State stations: AprsStation[] = [];
   @State positions: AprsPosition[] = [];
@@ -26,9 +35,38 @@ export struct AprsPage {
   @State homeGrid: string = '';
   @State homeLat: number = 39.9042;
   @State homeLon: number = 116.4074;
+  /** 地图中心/过滤器中心：优先定位服务实际位置，其次设置网格 */
+  @State centerLat: number = 39.9042;
+  @State centerLon: number = 116.4074;
+  private centerFromLocate: boolean = false;
+  @State serverNotice: string = '';
+  @State mapAuthFail: boolean = false;
+  private mapCtl: map.MapComponentController | null = null;
+  private mapOptions?: mapCommon.MapOptions;
+  private mapCallback?: AsyncCallback<map.MapComponentController>;
+  /** 信标图标候选（官方 APRS 符号） */
+  private beaconIcons: BeaconIcon[] = [
+    { icon: $r('app.media.aprs_icon_house'), table: '/', code: '-' },
+    { icon: $r('app.media.aprs_icon_car'), table: '/', code: '>' },
+    { icon: $r('app.media.aprs_icon_person'), table: '/', code: '[' },
+    { icon: $r('app.media.aprs_icon_wx'), table: '/', code: '_' },
+    { icon: $r('app.media.aprs_icon_balloon'), table: '/', code: 'O' },
+    { icon: $r('app.media.aprs_icon_boat'), table: '/', code: 'Y' },
+    { icon: $r('app.media.aprs_icon_aircraft'), table: '/', code: '^' },
+    { icon: $r('app.media.aprs_icon_truck'), table: '/', code: 'k' },
+    { icon: $r('app.media.aprs_icon_van'), table: '/', code: 'v' },
+    { icon: $r('app.media.aprs_icon_jeep'), table: '/', code: 'j' },
+    { icon: $r('app.media.aprs_icon_bus'), table: '/', code: 'U' },
+    { icon: $r('app.media.aprs_icon_moto'), table: '/', code: '<' },
+    { icon: $r('app.media.aprs_icon_digi'), table: '/', code: '#' },
+    { icon: $r('app.media.aprs_icon_dot'), table: '/', code: '/' }
+  ];
 
   // 信标发送
   @State beaconComment: string = 'HamLink Mobile';
+  @State beaconSsid: string = '';
+  @State beaconSymTable: string = '/';
+  @State beaconSymCode: string = '>';
   @State statusText: string = 'On the air';
 
   // 消息发送
@@ -41,20 +79,63 @@ export struct AprsPage {
 
   aboutToAppear(): void {
     const ctx = this.getUIContext().getHostContext() as common.UIAbilityContext;
+    // Map Kit 卫星图初始化（鉴权失败自动回退矢量图）
+    this.mapOptions = {
+      mapType: mapCommon.MapType.HYBRID,
+      position: {
+        target: { latitude: this.centerLat, longitude: this.centerLon },
+        zoom: 15
+      },
+      zoomControlsEnabled: false,
+      zoomGesturesEnabled: true,
+      scaleControlsEnabled: true,
+      myLocationControlsEnabled: false
+    };
+    this.mapCallback = (err, ctl) => {
+      if (!err) {
+        this.mapCtl = ctl;
+        this.refreshMapMarkers();
+      } else {
+        this.mapAuthFail = true;
+        this.getUIContext().getPromptAction().showToast({ message: I18n.t('aprs.map_auth_fail') });
+      }
+    };
     LocationService.getHomeGrid(ctx).then((g: string) => {
       this.homeGrid = g;
       if (g !== '' && g.length >= 4) {
         const ll = gridToLatLng(g);
         this.homeLat = ll.lat;
         this.homeLon = ll.lon;
+        if (!this.centerFromLocate) {
+          this.centerLat = ll.lat;
+          this.centerLon = ll.lon;
+        }
         this.updateFilter();
+        this.centerMap();
+        this.refreshMapMarkers();
       }
     });
+    // 地图中心优先使用定位服务实际位置；失败/未授权则保持设置网格
+    this.locateCenter(ctx);
     LocationService.getHomeCallsign(ctx).then((c: string) => {
       this.callsign = c;
-      if (c !== '') {
+      if (c !== '' && this.passcode.trim() === '') {
         this.passcode = AprsService.calculatePasscode(c).toString();
       }
+    });
+    AprsService.loadBeaconPrefs(ctx).then((bp: AprsBeaconPrefs) => {
+      this.beaconSsid = bp.ssid;
+      this.beaconSymTable = bp.symbolTable;
+      this.beaconSymCode = bp.symbolCode;
+    });
+    AprsService.loadConfig(ctx).then((cfg: AprsConfig) => {
+      this.serverIdx = Math.max(0, Math.min(SERVERS.length - 1, cfg.serverIdx));
+      this.filterRange = cfg.radiusKm.trim() === '' ? '300' : cfg.radiusKm;
+      this.passcode = cfg.passcode;
+      if (this.passcode.trim() === '' && this.callsign !== '') {
+        this.passcode = AprsService.calculatePasscode(this.callsign).toString();
+      }
+      this.updateFilter();
     });
 
     // 设置回调
@@ -71,6 +152,7 @@ export struct AprsPage {
           this.positions.pop();
         }
         this.stations = this.svc.getStations();
+        this.refreshMapMarkers();
       },
       (msg: AprsMessage) => {
         this.messages.unshift(msg);
@@ -84,8 +166,153 @@ export struct AprsPage {
     this.timerId = setInterval(() => {
       if (this.status === 'connected') {
         this.stations = this.svc.getStations();
+        this.serverNotice = this.svc.getServerNotice();
+        this.refreshMapMarkers();
       }
     }, 5000);
+  }
+
+  /** SSID 选项列表 */
+  private ssidOptions(): string[] {
+    const out: string[] = [I18n.t('aprs.ssid_none')];
+    for (let i = 1; i <= 15; i++) {
+      out.push('-' + i.toString());
+    }
+    return out;
+  }
+
+  /** 当前 SSID 对应的选项索引 */
+  private ssidIndex(): number {
+    if (this.beaconSsid === '') {
+      return 0;
+    }
+    const n = parseInt(this.beaconSsid, 10);
+    return isNaN(n) || n < 1 || n > 15 ? 0 : n;
+  }
+
+  /** 保存信标 SSID / 图标选择 */
+  private async saveBeaconChoices(): Promise<void> {
+    const ctx = this.getUIContext().getHostContext() as common.UIAbilityContext;
+    const prefs: AprsBeaconPrefs = {
+      ssid: this.beaconSsid,
+      symbolTable: this.beaconSymTable,
+      symbolCode: this.beaconSymCode
+    };
+    await AprsService.saveBeaconPrefs(ctx, prefs);
+  }
+
+  /** 获取定位服务实际位置作为地图/过滤器中心（失败则用设置网格） */
+  private async locateCenter(ctx: common.UIAbilityContext): Promise<void> {
+    try {
+      await new Promise<void>((resolve) => {
+        abilityAccessCtrl.createAtManager().requestPermissionsFromUser(
+          ctx, ['ohos.permission.LOCATION', 'ohos.permission.APPROXIMATELY_LOCATION']
+        ).then(() => { resolve(); }).catch(() => { resolve(); });
+      });
+      const res = await LocationService.getCurrentLocation();
+      this.centerLat = res.lat;
+      this.centerLon = res.lon;
+      this.centerFromLocate = true;
+      if (this.homeGrid === '') {
+        this.homeLat = res.lat;
+        this.homeLon = res.lon;
+      }
+      this.updateFilter();
+      this.centerMap();
+      this.refreshMapMarkers();
+    } catch (_e) {
+      // 定位不可用：保持设置网格位置
+    }
+  }
+
+  /** 相机移动到当前中心 */
+  private centerMap(): void {
+    if (this.mapCtl === null) {
+      return;
+    }
+    const cp: mapCommon.CameraPosition = {
+      target: { latitude: this.centerLat, longitude: this.centerLon },
+      zoom: 15
+    };
+    this.mapCtl.animateCamera(map.newCameraPosition(cp), 300);
+  }
+
+  /** 放大/缩小一级（围绕当前视野中心） */
+  private zoomBy(delta: number): void {
+    if (this.mapCtl === null) {
+      return;
+    }
+    const cam = this.mapCtl.getCameraPosition();
+    const cp: mapCommon.CameraPosition = {
+      target: cam.target,
+      zoom: Math.max(2, Math.min(20, cam.zoom + delta))
+    };
+    this.mapCtl.animateCamera(map.newCameraPosition(cp), 200);
+  }
+
+  /** 刷新 Map Kit 标记（本台 + 所有有位置的 APRS 站点） */
+  private refreshMapMarkers(): void {
+    if (this.mapCtl === null) {
+      return;
+    }
+    const ctl = this.mapCtl;
+    ctl.clear();
+    const homeMk: mapCommon.MarkerOptions = {
+      position: { latitude: this.homeLat, longitude: this.homeLon },
+      icon: $r('app.media.aprs_icon_house'),
+      anchorU: 0.5,
+      anchorV: 0.5,
+      title: I18n.t('clock.home_qth'),
+      clickable: true
+    };
+    ctl.addMarker(homeMk).catch((_e: BusinessError) => {});
+    for (const st of this.stations) {
+      const p = st.position;
+      if (p === null) {
+        continue;
+      }
+      const mk: mapCommon.MarkerOptions = {
+        position: { latitude: p.lat, longitude: p.lon },
+        icon: this.markerIcon(p.symbol),
+        anchorU: 0.5,
+        anchorV: 0.5,
+        title: st.callsign,
+        snippet: p.comment,
+        clickable: true
+      };
+      ctl.addMarker(mk).catch((_e: BusinessError) => {});
+    }
+  }
+
+  /** APRS 符号码 → 标准标记图标 */
+  private markerIcon(symbol: string): Resource {
+    const code = symbol.length >= 2 ? symbol.charAt(1) : '';
+    if (code === '>' || code === 'k' || code === 'v' || code === 'U' || code === 'j' || code === 'J' ||
+      code === 'm' || code === 'u' || code === 'R') {
+      return $r('app.media.aprs_icon_car');
+    }
+    if (code === '[') {
+      return $r('app.media.aprs_icon_person');
+    }
+    if (code === '-') {
+      return $r('app.media.aprs_icon_house');
+    }
+    if (code === '_') {
+      return $r('app.media.aprs_icon_wx');
+    }
+    if (code === '^') {
+      return $r('app.media.aprs_icon_aircraft');
+    }
+    if (code === 'O') {
+      return $r('app.media.aprs_icon_balloon');
+    }
+    if (code === 'Y' || code === 'y') {
+      return $r('app.media.aprs_icon_boat');
+    }
+    if (code === '#' || code === 'n' || code === '&') {
+      return $r('app.media.aprs_icon_digi');
+    }
+    return $r('app.media.aprs_icon_dot');
   }
 
   aboutToDisappear(): void {
@@ -93,12 +320,13 @@ export struct AprsPage {
       clearInterval(this.timerId);
       this.timerId = -1;
     }
+    this.mapCtl = null;
     this.svc.disconnect();
   }
 
   private updateFilter(): void {
-    // APRS-IS 过滤器: r/lat/lon/radius（以本台为中心，半径km）
-    const filter = 'r/' + this.homeLat.toFixed(2) + '/' + this.homeLon.toFixed(2) + '/' + this.filterRange;
+    // APRS-IS 过滤器: r/lat/lon/radius（以地图中心：定位位置或设置网格）
+    const filter = 'r/' + this.centerLat.toFixed(2) + '/' + this.centerLon.toFixed(2) + '/' + this.filterRange;
     this.svc.setFilter(filter);
   }
 
@@ -127,7 +355,7 @@ export struct AprsPage {
       return;
     }
     const ok = await this.svc.sendPositionBeacon(
-      this.homeLat, this.homeLon, this.beaconComment, '/', '>'
+      this.homeLat, this.homeLon, this.beaconComment, this.beaconSymTable, this.beaconSymCode, this.beaconSsid
     );
     this.getUIContext().getPromptAction().showToast({ message: ok ? I18n.t('aprs.beacon_sent') : I18n.t('aprs.send_fail') });
   }
@@ -141,7 +369,7 @@ export struct AprsPage {
       this.getUIContext().getPromptAction().showToast({ message: I18n.t('aprs.grid_required') });
       return;
     }
-    const ok = await this.svc.sendGridBeacon(this.homeGrid, this.beaconComment);
+    const ok = await this.svc.sendGridBeacon(this.homeGrid, this.beaconComment, this.beaconSymTable, this.beaconSymCode, this.beaconSsid);
     this.getUIContext().getPromptAction().showToast({ message: ok ? I18n.t('aprs.grid_beacon_sent') : I18n.t('aprs.send_fail') });
   }
 
@@ -224,71 +452,101 @@ export struct AprsPage {
         .backgroundColor(Theme.color('card_bg'))
         .borderRadius(10)
 
-        // ===== 配置 =====
-        Column({ space: 10 }) {
-          Text(I18n.t('aprs.config_title'))
-            .fontSize(14).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary'))
-
-          Row({ space: 10 }) {
-            Text(I18n.t('log.callsign')).fontSize(12).fontColor(Theme.color('text_secondary')).width(50)
-            TextInput({ text: this.callsign, placeholder: I18n.t('aprs.your_call_ph') })
-              .fontSize(13)
-              .backgroundColor(Theme.color('fill_bg'))
-              .fontColor(Theme.color('text_primary'))
-              .layoutWeight(1)
-              .onChange((v: string) => { this.callsign = v; })
+        // ===== 站点地图 =====
+        Column({ space: 8 }) {
+          Row({ space: 6 }) {
+            SymbolGlyph($r('sys.symbol.map'))
+              .fontSize(16)
+              .fontColor([Theme.color('accent')])
+            Text(I18n.t('aprs.map_title'))
+              .fontSize(13).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary'))
           }
           .width('100%')
 
-          Row({ space: 10 }) {
-            Text('Passcode').fontSize(12).fontColor(Theme.color('text_secondary')).width(50)
-            TextInput({ text: this.passcode, placeholder: I18n.t('aprs.passcode_ph') })
-              .fontSize(13)
-              .backgroundColor(Theme.color('fill_bg'))
-              .fontColor(Theme.color('text_primary'))
-              .layoutWeight(1)
-              .onChange((v: string) => {
-                this.passcode = v;
-                if (this.callsign !== '' && v === '') {
-                  this.passcode = AprsService.calculatePasscode(this.callsign).toString();
-                }
-              })
-          }
-          .width('100%')
+          Stack({ alignContent: Alignment.BottomEnd }) {
+            MapComponent({
+              mapOptions: this.mapOptions,
+              mapCallback: this.mapCallback
+            })
+              .width('100%')
+              .height(420)
+              .borderRadius(10)
 
-          Row({ space: 10 }) {
-            Text(I18n.t('dx.server')).fontSize(12).fontColor(Theme.color('text_secondary')).width(50)
-            Select(SERVERS.map((s: string): SelectOption => { return { value: s }; }))
-              .selected(this.serverIdx)
-              .value(SERVERS[this.serverIdx])
-              .onSelect((idx: number) => { this.serverIdx = idx; })
-              .layoutWeight(1)
-          }
-          .width('100%')
+            // 缩放按钮（右下角）
+            Column({ space: 8 }) {
+              Button({ type: ButtonType.Circle }) {
+                SymbolGlyph($r('sys.symbol.plus'))
+                  .fontSize(17)
+                  .fontColor([Theme.color('text_primary')])
+              }
+              .width(36)
+              .height(36)
+              .backgroundColor(Theme.color('card_bg'))
+              .shadow({ radius: 8, color: '#33000000', offsetY: 2 })
+              .onClick(() => { this.zoomBy(1); })
 
-          Row({ space: 10 }) {
-            Text(I18n.t('aprs.radius_km')).fontSize(12).fontColor(Theme.color('text_secondary')).width(60)
-            TextInput({ text: this.filterRange, placeholder: '50' })
-              .type(InputType.Number)
-              .fontSize(13)
-              .backgroundColor(Theme.color('fill_bg'))
-              .fontColor(Theme.color('text_primary'))
-              .width(80)
-              .onChange((v: string) => {
-                this.filterRange = v;
-                this.updateFilter();
-              })
-            Text(I18n.t('aprs.home_prefix') + this.homeGrid)
-              .fontSize(11).fontColor(Theme.color('text_secondary'))
+              Button({ type: ButtonType.Circle }) {
+                SymbolGlyph($r('sys.symbol.minus'))
+                  .fontSize(17)
+                  .fontColor([Theme.color('text_primary')])
+              }
+              .width(36)
+              .height(36)
+              .backgroundColor(Theme.color('card_bg'))
+              .shadow({ radius: 8, color: '#33000000', offsetY: 2 })
+              .onClick(() => { this.zoomBy(-1); })
+            }
+            .margin({ right: 10, bottom: 10 })
           }
           .width('100%')
+          .height(420)
+          .borderRadius(10)
+          .clip(true)
+
+          if (this.mapAuthFail) {
+            Text(I18n.t('aprs.map_auth_fail'))
+              .fontSize(10).fontColor(Theme.color('warning'))
+              .width('100%')
+          }
+
+          if (this.stations.length === 0) {
+            Text(I18n.t('aprs.nearby_empty'))
+              .fontSize(11).fontColor(Theme.color('text_tertiary'))
+          }
         }
         .width('100%')
-        .padding(14)
-        .borderRadius(12)
+        .padding(12)
         .backgroundColor(Theme.color('card_bg'))
+        .borderRadius(10)
         .alignItems(HorizontalAlign.Start)
 
+        // ===== 连接参数（在「设置 → APRS-IS 配置」中修改） =====
+        Column({ space: 4 }) {
+          Row({ space: 10 }) {
+            Text(I18n.t('aprs.server_prefix') + AprsService.getServers()[this.serverIdx])
+              .fontSize(11).fontColor(Theme.color('text_secondary'))
+            Text(I18n.t('set.aprs_radius') + ': ' + this.filterRange + ' km')
+              .fontSize(11).fontColor(Theme.color('text_secondary'))
+            Blank()
+            Text(this.homeGrid)
+              .fontSize(11).fontColor(Theme.color('text_tertiary'))
+          }
+          .width('100%')
+
+          if (this.serverNotice !== '' && this.status === 'connected') {
+            Text(this.serverNotice)
+              .fontSize(10).fontColor(Theme.color('text_tertiary'))
+              .maxLines(2)
+              .textOverflow({ overflow: TextOverflow.Ellipsis })
+              .fontFamily('monospace')
+              .width('100%')
+          }
+        }
+        .width('100%')
+        .padding(10)
+        .backgroundColor(Theme.color('card_bg'))
+        .borderRadius(10)
+        .alignItems(HorizontalAlign.Start)
         // ===== 信标发送 =====
         Column({ space: 10 }) {
           Text(I18n.t('aprs.beacon_title'))
@@ -299,6 +557,52 @@ export struct AprsPage {
             .backgroundColor(Theme.color('fill_bg'))
             .fontColor(Theme.color('text_primary'))
             .onChange((v: string) => { this.beaconComment = v; })
+
+          Row({ space: 10 }) {
+            Text(I18n.t('aprs.beacon_ssid'))
+              .fontSize(12).fontColor(Theme.color('text_secondary')).width(70)
+            Select(this.ssidOptions().map((s: string): SelectOption => { return { value: s }; }))
+              .selected(this.ssidIndex())
+              .value(this.ssidOptions()[this.ssidIndex()])
+              .onSelect((idx: number) => {
+                this.beaconSsid = idx === 0 ? '' : idx.toString();
+                this.saveBeaconChoices();
+              })
+              .layoutWeight(1)
+          }
+          .width('100%')
+
+          Text(I18n.t('aprs.beacon_icon'))
+            .fontSize(12).fontColor(Theme.color('text_secondary'))
+          Scroll() {
+            Row({ space: 6 }) {
+              ForEach(this.beaconIcons, (it: BeaconIcon) => {
+                Row() {
+                  Image(it.icon)
+                    .width(22).height(22)
+                    .objectFit(ImageFit.Contain)
+                }
+                .padding(4)
+                .borderRadius(8)
+                .backgroundColor(this.beaconSymCode === it.code ? Theme.color('accent_soft') : Theme.color('fill_bg'))
+                .border({
+                  width: this.beaconSymCode === it.code ? 1.5 : 1,
+                  color: this.beaconSymCode === it.code ? Theme.color('accent') : Theme.color('border')
+                })
+                .stateStyles({ pressed: { .opacity(0.75) .scale({ x: 0.96, y: 0.96 }) } })
+                .onClick(() => {
+                  this.beaconSymTable = it.table;
+                  this.beaconSymCode = it.code;
+                  this.saveBeaconChoices();
+                })
+              }, (it: BeaconIcon) => it.code)
+            }
+          }
+          .scrollable(ScrollDirection.Horizontal)
+          .scrollBar(BarState.Off)
+          .edgeEffect(EdgeEffect.Spring)
+          .width('100%')
+          .height(36)
 
           Row({ space: 8 }) {
             Button(I18n.t('aprs.send_position'))
@@ -467,6 +771,7 @@ export function AprsBuilder() {
   NavDestination() {
     AprsPage()
   }
-  .title(I18n.t('title.aprs'))
+  .title(I18n.t('title.aprs'), { backgroundColor: Theme.color('page_bg') })
+  .backgroundColor(Theme.color('page_bg'))
   .systemTransition(NavigationSystemTransitionType.FADE)
 }

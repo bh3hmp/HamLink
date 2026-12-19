@@ -179,9 +179,15 @@ export struct RbnPage {
         // ===== 我的信号统计 =====
         if (this.callsign.trim() !== '') {
           Column({ space: 6 }) {
-            Text('📡 ' + this.callsign + I18n.t('rbn.spotted_last10'))
-              .fontSize(14).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary'))
-              .width('100%')
+            Row({ space: 6 }) {
+              SymbolGlyph($r('sys.symbol.dot_radiowaves_left_and_right'))
+                .fontSize(15)
+                .fontColor([Theme.color('accent')])
+              Text(this.callsign + I18n.t('rbn.spotted_last10'))
+                .fontSize(14).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_primary'))
+                .layoutWeight(1)
+            }
+            .width('100%')
             Row({ space: 10 }) {
               Column() {
                 Text(this.mineCount.toString())
@@ -220,7 +226,7 @@ export struct RbnPage {
 
         // ===== 筛选 =====
         Row({ space: 6 }) {
-          Text(this.onlyMine ? '✅ ' + I18n.t('rbn.only_mine') : I18n.t('rbn.only_mine'))
+          Text(I18n.t('rbn.only_mine'))
             .fontSize(12)
             .fontColor(this.onlyMine ? '#ffffff' : Theme.color('text_secondary'))
             .padding({ left: 10, right: 10, top: 5, bottom: 5 })
@@ -364,6 +370,7 @@ export function RbnBuilder() {
   NavDestination() {
     RbnPage()
   }
-  .title(I18n.t('title.rbn'))
+  .title(I18n.t('title.rbn'), { backgroundColor: Theme.color('page_bg') })
+  .backgroundColor(Theme.color('page_bg'))
   .systemTransition(NavigationSystemTransitionType.FADE)
 }

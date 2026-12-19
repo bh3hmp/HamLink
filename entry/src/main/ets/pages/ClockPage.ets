@@ -356,6 +356,7 @@ export function ClockBuilder() {
   NavDestination() {
     ClockPage()
   }
-  .title(I18n.t('title.clock'))
+  .title(I18n.t('title.clock'), { backgroundColor: Theme.color('page_bg') })
+  .backgroundColor(Theme.color('page_bg'))
   .systemTransition(NavigationSystemTransitionType.FADE)
 }

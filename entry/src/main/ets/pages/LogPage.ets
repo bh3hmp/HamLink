@@ -72,7 +72,7 @@ export struct LogPage {
   /** 呼号 → DXCC 国旗 emoji */
   private flagOf(call: string): string {
     const e = lookupDxcc(call);
-    return e !== null ? e.flag : '🏳️';
+    return e !== null ? e.flag : '';
   }
 
   /** 显示用国家名（记录缺失时按呼号反查） */
@@ -1039,14 +1039,16 @@ export struct LogPage {
                       Text('').width(56)
                     } else {
                       Row({ space: 4 }) {
-                        Button('✎')
-                          .fontSize(12)
-                          .width(26).height(26)
-                          .padding(0)
-                          .backgroundColor(Theme.color('accent_soft'))
-                          .fontColor(Theme.color('accent'))
-                          .responseRegion({ x: 0, y: -7, width: '100%', height: 40 })
-                          .onClick(() => { this.editQso(rec); })
+                        Button({ type: ButtonType.Circle }) {
+                          SymbolGlyph($r('sys.symbol.pencil_line'))
+                            .fontSize(14)
+                            .fontColor([Theme.color('accent')])
+                        }
+                        .width(26).height(26)
+                        .padding(0)
+                        .backgroundColor(Theme.color('accent_soft'))
+                        .responseRegion({ x: 0, y: -7, width: '100%', height: 40 })
+                        .onClick(() => { this.editQso(rec); })
                         Button('×')
                           .fontSize(13)
                           .width(26).height(26)
@@ -1153,13 +1155,14 @@ export struct LogPage {
       .edgeEffect(EdgeEffect.Spring)
 
       // ===== 右下角快速记录浮窗按钮 =====
-      Button('📝')
-        .fontSize(22)
-        .width(56)
-        .height(56)
-        .borderRadius(28)
-        .backgroundColor(Theme.color('accent'))
-        .fontColor('#ffffff')
+      Button({ type: ButtonType.Circle }) {
+        SymbolGlyph($r('sys.symbol.square_and_pencil'))
+          .fontSize(26)
+          .fontColor(['#ffffff'])
+      }
+      .width(56)
+      .height(56)
+      .backgroundColor(Theme.color('accent'))
         .shadow({ radius: 16, color: '#40000000', offsetY: 6 })
         .margin({ right: 20, bottom: 28 })
         .onClick(() => { this.openNewQso(); })
@@ -1184,6 +1187,7 @@ export function LogBuilder() {
   NavDestination() {
     LogPage()
   }
-  .title(I18n.t('title.log'))
+  .title(I18n.t('title.log'), { backgroundColor: Theme.color('page_bg') })
+  .backgroundColor(Theme.color('page_bg'))
   .systemTransition(NavigationSystemTransitionType.FADE)
 }

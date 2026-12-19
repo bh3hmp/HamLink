@@ -307,7 +307,9 @@ export struct QslPage {
       // 卡片列表
       if (this.cards.length === 0 && !this.showCreate) {
         Column({ space: 8 }) {
-          Text('📭').fontSize(48)
+          SymbolGlyph($r('sys.symbol.envelope_open'))
+            .fontSize(48)
+            .fontColor([Theme.color('text_disabled')])
           Text(I18n.t('qsl.empty')).fontSize(16).fontColor(Theme.color('text_secondary'))
           Text(I18n.t('qsl.empty_hint')).fontSize(12).fontColor(Theme.color('text_secondary'))
         }
@@ -381,6 +383,7 @@ export function QslBuilder() {
   NavDestination() {
     QslPage()
   }
-  .title(I18n.t('title.qsl'))
+  .title(I18n.t('title.qsl'), { backgroundColor: Theme.color('page_bg') })
+  .backgroundColor(Theme.color('page_bg'))
   .systemTransition(NavigationSystemTransitionType.FADE)
 }

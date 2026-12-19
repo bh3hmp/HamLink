@@ -52,7 +52,7 @@ export struct MorsePage {
             this.speedWpm = Math.round(v);
             this.unitMs = Math.round(1200 / this.speedWpm);
           })
-        Text(`${this.speedWpm} WPM`).fontSize(14).width(64)
+        Text(`${this.speedWpm} WPM`).fontSize(14).width(64).fontColor(Theme.color('text_primary'))
       }
       .width('100%')
 
@@ -90,6 +90,7 @@ export function MorseBuilder() {
   NavDestination() {
     MorsePage()
   }
-  .title(I18n.t('title.morse'))
+  .title(I18n.t('title.morse'), { backgroundColor: Theme.color('page_bg') })
+  .backgroundColor(Theme.color('page_bg'))
   .systemTransition(NavigationSystemTransitionType.FADE)
 }

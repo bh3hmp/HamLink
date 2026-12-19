@@ -7,6 +7,7 @@ import { PromptAction } from '@kit.ArkUI';
 import { common } from '@kit.AbilityKit';
 import { abilityAccessCtrl, Permissions } from '@kit.AbilityKit';
 import { I18n } from '../../common/I18n';
+import { Theme } from '../../common/Theme';
 
 const SAMPLE_RATE = 44100;
 const FFT_SIZE = 512;    // 频率分辨率 ≈ 86Hz（够区分1100/1200/1300Hz）
@@ -1161,7 +1162,8 @@ export struct spectrum_analyzer {
       .height('100%')
       .backgroundColor($r('sys.color.background_primary'))
     }
-    .title(I18n.t('spectrum.page_title'))
+    .title(I18n.t('spectrum.page_title'), { backgroundColor: Theme.color('page_bg') })
+    .backgroundColor(Theme.color('page_bg'))
     .onBackPressed(() => {
       this.index.pop();
       return true;

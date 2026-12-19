@@ -29,8 +29,9 @@ export struct CategoryPage {
         ForEach(this.groups, (g: FeatureGroup) => {
           Column({ space: 10 }) {
             Row({ space: 6 }) {
-              Text(g.icon)
-                .fontSize(16)
+              SymbolGlyph(g.icon)
+                .fontSize(18)
+                .fontColor([Theme.color('accent')])
               Text(g.title)
                 .fontSize(17)
                 .fontWeight(FontWeight.Bold)
@@ -41,8 +42,9 @@ export struct CategoryPage {
             Flex({ wrap: FlexWrap.Wrap, justifyContent: FlexAlign.SpaceBetween }) {
               ForEach(g.items, (it: FeatureItem) => {
                 Column({ space: 6 }) {
-                  Text(it.icon)
+                  SymbolGlyph(it.icon)
                     .fontSize(30)
+                    .fontColor([Theme.color('accent')])
                   Text(it.name)
                     .fontSize(14)
                     .fontWeight(FontWeight.Medium)

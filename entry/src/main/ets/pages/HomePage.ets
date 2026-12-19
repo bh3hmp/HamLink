@@ -126,7 +126,7 @@ export struct HomePage {
   /** 呼号 → DXCC 国旗 emoji */
   private flagOf(call: string): string {
     const e = lookupDxcc(call);
-    return e !== null ? e.flag : '🏳️';
+    return e !== null ? e.flag : '';
   }
 
   /** 显示用国家名（记录缺失时按呼号反查） */
@@ -207,8 +207,9 @@ export struct HomePage {
         Column({ space: 10 }) {
           Row() {
             Row({ space: 6 }) {
-              Text('🗺️')
-                .fontSize(14)
+              SymbolGlyph($r('sys.symbol.map'))
+                .fontSize(16)
+                .fontColor([Theme.color('accent')])
               Text(I18n.t('home.map_card'))
                 .fontSize(15)
                 .fontWeight(FontWeight.Bold)
@@ -265,8 +266,9 @@ export struct HomePage {
         Flex({ wrap: FlexWrap.Wrap, justifyContent: FlexAlign.SpaceBetween }) {
           ForEach(this.quickItems, (it: FeatureItem) => {
             Column({ space: 6 }) {
-              Text(it.icon)
+              SymbolGlyph(it.icon)
                 .fontSize(26)
+                .fontColor([Theme.color('accent')])
               Text(it.name)
                 .fontSize(13)
                 .fontWeight(FontWeight.Medium)
@@ -296,8 +298,9 @@ export struct HomePage {
         // ===== 传播条件（wavelog 风格窗口） =====
         Column({ space: 8 }) {
           Row({ space: 6 }) {
-            Text('☀️')
-              .fontSize(14)
+            SymbolGlyph($r('sys.symbol.sun_max'))
+              .fontSize(16)
+              .fontColor([Theme.color('warning')])
             Text(I18n.t('home.propagation'))
               .fontSize(15)
               .fontWeight(FontWeight.Bold)
@@ -390,8 +393,9 @@ export struct HomePage {
         // ===== 最近通联（wavelog 风格） =====
         Column({ space: 8 }) {
           Row({ space: 6 }) {
-            Text('📖')
-              .fontSize(14)
+            SymbolGlyph($r('sys.symbol.book'))
+              .fontSize(16)
+              .fontColor([Theme.color('accent')])
             Text(I18n.t('home.recent'))
               .fontSize(15)
               .fontWeight(FontWeight.Bold)

@@ -12,6 +12,7 @@ import { Theme } from '../common/Theme';
 import { QsoFull } from '../common/QsoAnalyzer';
 import { DxSpot } from '../common/DxClusterService';
 import { Satellite, SatelliteService } from '../common/SatelliteService';
+import { AprsStation } from '../common/AprsService';
 import { gridToLatLng, latLngToGrid } from '../common/GridLocator';
 import { WORLD_OUTLINES, SEA_OVERLAYS, CHINA_KEY_ISLANDS, NINE_DASH_LINES } from './WorldOutlineData';
 import { I18n } from '../common/I18n';
@@ -230,7 +231,12 @@ function greatCircleSamples(lat1: number, lon1: number, lat2: number, lon2: numb
 export struct WorldMapCanvas {
   @StorageProp('theme_ver') themeVer: number = 0;
   @Prop @Watch('onDataChanged') qsos: QsoFull[] = [];
-  @Prop @Watch('onDataChanged') dxSpots: DxSpot[] = [];
+    @Prop @Watch('onDataChanged') dxSpots: DxSpot[] = [];
+    /** APRS 站点（展示经纬度标记与呼号） */
+    @Prop @Watch('onDataChanged') aprsStations: AprsStation[] = [];
+    @Prop @Watch('onDataChanged') showAprs: boolean = false;
+    /** 初始缩放倍数（1 = 全球）与以本台为中心的初始视图 */
+    @Prop initialZoom: number = 1;
   @Prop @Watch('onDataChanged') showQso: boolean = true;
   @Prop @Watch('onDataChanged') showDx: boolean = false;
   @Prop @Watch('onDataChanged') showSat: boolean = false;
@@ -333,10 +339,16 @@ export struct WorldMapCanvas {
   }
 
   private resetView(): void {
-    this.zoom = 1;
+    this.zoom = Math.max(1, Math.min(10, this.initialZoom));
     if (this.W > 0) {
-      this.cx = this.W / 2;
-      this.cy = this.H / 2;
+      if (this.homeLat !== 0 || this.homeLon !== 0) {
+        const hp = this.project(this.homeLat, this.homeLon);
+        this.cx = hp.x;
+        this.cy = hp.y;
+      } else {
+        this.cx = this.W / 2;
+        this.cy = this.H / 2;
+      }
     }
     this.redraw();
   }
@@ -556,6 +568,154 @@ export struct WorldMapCanvas {
 
   // ==================== 绘制 ====================
 
+  /** APRS 符号（表+码）→ 图标类别 */
+  private aprsCategory(symbol: string): string {
+    if (symbol.length < 2) {
+      return 'dot';
+    }
+    const code = symbol.charAt(1);
+    if (code === '>' || code === 'k' || code === 'v' || code === 'U' || code === 'j' || code === 'J' ||
+      code === 'm' || code === 'u' || code === 'R') {
+      return 'vehicle';
+    }
+    if (code === '[') {
+      return 'person';
+    }
+    if (code === '-') {
+      return 'house';
+    }
+    if (code === '_') {
+      return 'wx';
+    }
+    if (code === 'O') {
+      return 'balloon';
+    }
+    if (code === '^') {
+      return 'aircraft';
+    }
+    if (code === 'Y' || code === 'y') {
+      return 'boat';
+    }
+    if (code === '#' || code === 'n' || code === '&') {
+      return 'digi';
+    }
+    return 'dot';
+  }
+
+  /** APRS 图标颜色 */
+  private aprsColor(cat: string): string {
+    if (cat === 'vehicle') {
+      return '#0ea5e9';
+    }
+    if (cat === 'person') {
+      return '#a371f7';
+    }
+    if (cat === 'house') {
+      return '#22c55e';
+    }
+    if (cat === 'wx') {
+      return '#f59e0b';
+    }
+    if (cat === 'aircraft') {
+      return '#e11d48';
+    }
+    if (cat === 'balloon') {
+      return '#f97316';
+    }
+    if (cat === 'boat') {
+      return '#14b8a6';
+    }
+    if (cat === 'digi') {
+      return '#8b949e';
+    }
+    return '#0ea5e9';
+  }
+
+  /** 按 APRS 类别绘制简单矢量图标（s 为图标半径 px） */
+  private drawAprsIcon(canvas: CanvasRenderingContext2D, x: number, y: number, s: number, cat: string): void {
+    canvas.fillStyle = this.aprsColor(cat);
+    if (cat === 'vehicle') {
+      canvas.fillRect(x - s, y - s * 0.55, s * 2, s * 1.1);
+      canvas.beginPath();
+      canvas.arc(x - s * 0.55, y + s * 0.65, s * 0.34, 0, 2 * Math.PI);
+      canvas.fill();
+      canvas.beginPath();
+      canvas.arc(x + s * 0.55, y + s * 0.65, s * 0.34, 0, 2 * Math.PI);
+      canvas.fill();
+      return;
+    }
+    if (cat === 'person') {
+      canvas.beginPath();
+      canvas.arc(x, y - s * 0.5, s * 0.42, 0, 2 * Math.PI);
+      canvas.fill();
+      canvas.fillRect(x - s * 0.45, y + s * 0.02, s * 0.9, s * 0.9);
+      canvas.fillRect(x - s * 0.95, y + s * 0.02, s * 0.3, s * 0.7);
+      canvas.fillRect(x + s * 0.65, y + s * 0.02, s * 0.3, s * 0.7);
+      return;
+    }
+    if (cat === 'house') {
+      canvas.fillRect(x - s * 0.75, y - s * 0.05, s * 1.5, s * 1.05);
+      canvas.beginPath();
+      canvas.moveTo(x - s, y - s * 0.05);
+      canvas.lineTo(x, y - s * 1.05);
+      canvas.lineTo(x + s, y - s * 0.05);
+      canvas.closePath();
+      canvas.fill();
+      return;
+    }
+    if (cat === 'wx') {
+      canvas.fillRect(x - s * 0.12, y - s, s * 0.26, s * 2);
+      canvas.beginPath();
+      canvas.moveTo(x + s * 0.16, y - s);
+      canvas.lineTo(x + s * 1.1, y - s * 0.45);
+      canvas.lineTo(x + s * 0.16, y + s * 0.1);
+      canvas.closePath();
+      canvas.fill();
+      return;
+    }
+    if (cat === 'aircraft') {
+      canvas.beginPath();
+      canvas.moveTo(x, y - s * 1.1);
+      canvas.lineTo(x + s * 0.38, y + s * 0.9);
+      canvas.lineTo(x, y + s * 0.45);
+      canvas.lineTo(x - s * 0.38, y + s * 0.9);
+      canvas.closePath();
+      canvas.fill();
+      canvas.fillRect(x - s * 1.1, y - s * 0.1, s * 2.2, s * 0.3);
+      return;
+    }
+    if (cat === 'balloon') {
+      canvas.beginPath();
+      canvas.arc(x, y - s * 0.3, s * 0.68, 0, 2 * Math.PI);
+      canvas.fill();
+      canvas.fillRect(x - s * 0.15, y + s * 0.35, s * 0.3, s * 0.55);
+      return;
+    }
+    if (cat === 'boat') {
+      canvas.beginPath();
+      canvas.moveTo(x - s * 1.05, y + s * 0.45);
+      canvas.lineTo(x + s * 1.05, y + s * 0.45);
+      canvas.lineTo(x + s * 0.5, y + s * 1.0);
+      canvas.lineTo(x - s * 0.5, y + s * 1.0);
+      canvas.closePath();
+      canvas.fill();
+      canvas.fillRect(x - s * 0.1, y - s * 1.0, s * 0.22, s * 1.45);
+      return;
+    }
+    if (cat === 'digi') {
+      canvas.beginPath();
+      canvas.moveTo(x, y - s * 1.05);
+      canvas.lineTo(x + s * 0.92, y + s * 1.0);
+      canvas.lineTo(x - s * 0.92, y + s * 1.0);
+      canvas.closePath();
+      canvas.fill();
+      return;
+    }
+    canvas.beginPath();
+    canvas.arc(x, y, s * 0.62, 0, 2 * Math.PI);
+    canvas.fill();
+  }
+
   private drawMap(canvas: CanvasRenderingContext2D): void {
     const w = canvas.width;
     const h = canvas.height;
@@ -565,8 +725,15 @@ export struct WorldMapCanvas {
     this.W = h * 2 < w ? h * 2 : w;
     this.H = this.W / 2;
     if (!this.viewInit) {
-      this.cx = this.W / 2;
-      this.cy = this.H / 2;
+      this.zoom = Math.max(1, Math.min(10, this.initialZoom));
+      if (this.homeLat !== 0 || this.homeLon !== 0) {
+        const hp = this.project(this.homeLat, this.homeLon);
+        this.cx = hp.x;
+        this.cy = hp.y;
+      } else {
+        this.cx = this.W / 2;
+        this.cy = this.H / 2;
+      }
       this.viewInit = true;
     }
     this.clampView();
@@ -931,6 +1098,27 @@ export struct WorldMapCanvas {
       }
     }
 
+    // ===== APRS 站点（APRS 标准符号图标） =====
+    if (this.showAprs && this.aprsStations.length > 0) {
+      const afs = Math.max(5, Math.max(9, this.W / 100)) / this.zoom;
+      const asz = Math.max(4.5, 7 * u) / this.zoom;
+      for (const st of this.aprsStations) {
+        const ap = st.position;
+        if (ap === null) {
+          continue;
+        }
+        if (ap.lon < vis.lonMin || ap.lon > vis.lonMax || ap.lat < vis.latMin || ap.lat > vis.latMax) {
+          continue;
+        }
+        const apt = this.project(ap.lat, ap.lon);
+        const cat = this.aprsCategory(ap.symbol);
+        this.drawAprsIcon(canvas, apt.x, apt.y, asz, cat);
+        canvas.fillStyle = this.colLabel;
+        canvas.font = afs.toFixed(1) + 'px sans-serif';
+        canvas.fillText(st.callsign, apt.x + asz * 1.7, apt.y + afs * 0.35);
+      }
+    }
+
     // ===== 卫星位置 + 轨迹 =====
     if (this.showSat && this.satellites.length > this.selectedSat) {
       const sat = this.satellites[this.selectedSat];
@@ -996,7 +1184,7 @@ export struct WorldMapCanvas {
       canvas.stroke();
       canvas.fillStyle = '#3fb950';
       canvas.font = sfs.toFixed(1) + 'px sans-serif';
-      canvas.fillText('🛰' + sat.name, satPt.x + 14 * u / this.zoom, satPt.y + 4 * u / this.zoom);
+      canvas.fillText(sat.name, satPt.x + 14 * u / this.zoom, satPt.y + 4 * u / this.zoom);
 
       this.allPoints.push({
         type: 'sat', x: satPt.x, y: satPt.y, lat: curPos.lat, lon: curPos.lon,
@@ -1127,9 +1315,6 @@ export struct WorldMapCanvas {
     canvas.arc(sp.x, sp.y, Math.max(4, 9 * u) / this.zoom, 0, 2 * Math.PI);
     canvas.stroke();
     canvas.globalAlpha = 1.0;
-    const sfs = Math.max(5, Math.max(9, this.W / 100)) / this.zoom;
-    canvas.font = sfs.toFixed(1) + 'px sans-serif';
-    canvas.fillText('☀', sp.x + 6 * u / this.zoom, sp.y + sfs * 0.35);
   }
 
   build() {

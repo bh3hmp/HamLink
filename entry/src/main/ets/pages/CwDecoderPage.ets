@@ -431,6 +431,7 @@ export function CwDecoderBuilder() {
   NavDestination() {
     CwDecoderPage()
   }
-  .title(I18n.t('title.cwdecoder'))
+  .title(I18n.t('title.cwdecoder'), { backgroundColor: Theme.color('page_bg') })
+  .backgroundColor(Theme.color('page_bg'))
   .systemTransition(NavigationSystemTransitionType.FADE)
 }

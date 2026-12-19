@@ -242,6 +242,7 @@ export function MapBuilder() {
   NavDestination() {
     MapPage()
   }
-  .title(I18n.t('title.map'))
+  .title(I18n.t('title.map'), { backgroundColor: Theme.color('page_bg') })
+  .backgroundColor(Theme.color('page_bg'))
   .systemTransition(NavigationSystemTransitionType.FADE)
 }

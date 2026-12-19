@@ -236,9 +236,26 @@ export class Theme {
     AppStorage.setOrCreate('theme_ver', (v !== undefined ? v : 0) + 1);
   }
 
+  /** 同步应用级色彩模式：让系统组件（标题栏、返回键、弹窗、下拉框等）跟随应用主题 */
+  private static applyColorMode(ctx: common.UIAbilityContext | null, id: string): void {
+    try {
+      if (ctx === null) {
+        return;
+      }
+      const mode: ConfigurationConstant.ColorMode =
+        id === 'midnight' ? ConfigurationConstant.ColorMode.COLOR_MODE_DARK :
+          id === 'system' ? ConfigurationConstant.ColorMode.COLOR_MODE_NOT_SET :
+            ConfigurationConstant.ColorMode.COLOR_MODE_LIGHT;
+      ctx.getApplicationContext().setColorMode(mode);
+    } catch (_e) {
+      // 设置失败时仅影响系统组件配色，不影响自定义色板
+    }
+  }
+
   /** 切换主题（同步生效并持久化） */
   static setTheme(id: string, ctx: common.UIAbilityContext | null): void {
     AppStorage.setOrCreate('theme_id', id);
+    Theme.applyColorMode(ctx, id);
     Theme.bump();
     if (ctx !== null) {
       Theme.persist(ctx, id);
@@ -265,6 +282,7 @@ export class Theme {
       const v = p.getSync('theme_id', 'system');
       if (typeof v === 'string' && v !== 'system') {
         AppStorage.setOrCreate('theme_id', v);
+        Theme.applyColorMode(ctx, v);
         Theme.bump();
       }
     }).catch((_e: Error) => {
