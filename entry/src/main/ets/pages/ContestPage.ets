@@ -827,7 +827,7 @@ export struct ContestPage {
                 ? Theme.color('accent_soft')
                 : (q.duplicate ? Theme.color('danger_soft') : Theme.color('page_bg')))
               .borderRadius(6)
-              .stateStyles({ pressed: { .opacity(0.85) } })
+              .stateStyles({ pressed: { .opacity(0.9) .scale({ x: 0.98, y: 0.98 }) } })
               .onClick(() => {
                 if (this.selMode) {
                   this.toggleSelect(q.id);

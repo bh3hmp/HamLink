@@ -87,7 +87,7 @@ export struct BandPlanPage {
                 .padding({ top: 6, bottom: 6, left: 14, right: 14 })
                 .borderRadius(16)
                 .margin({ right: 8 })
-                .stateStyles({ pressed: { .opacity(0.7) } })
+                .stateStyles({ pressed: { .opacity(0.75) .scale({ x: 0.96, y: 0.96 }) } })
                 .responseRegion({ x: 0, y: -4, width: '100%', height: 40 })
                 .onClick(() => {
                   this.selectedCategory = idx;

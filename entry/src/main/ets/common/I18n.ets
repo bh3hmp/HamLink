@@ -1093,6 +1093,7 @@ const STRINGS: Record<string, I18nEntry> = {
   // contestcal.*
   'contestcal.all': { zh: '全部', en: 'All' },
   'contestcal.count_suffix': { zh: ' 场', en: ' events' },
+  'contestcal.empty': { zh: '本月暂无竞赛', en: 'No contests this month' },
   'contestcal.start': { zh: '开始', en: 'Start' },
   'contestcal.duration': { zh: '时长', en: 'Duration' },
   'contestcal.bands': { zh: '频段', en: 'Bands' },

@@ -299,7 +299,7 @@ export struct CwDecoderPage {
               .padding({ left: 10, right: 10, top: 4, bottom: 4 })
               .borderRadius(10)
               .border({ width: 1, color: Theme.color('accent') })
-              .stateStyles({ pressed: { .opacity(0.7) } })
+              .stateStyles({ pressed: { .opacity(0.75) .scale({ x: 0.96, y: 0.96 }) } })
               .responseRegion({ x: 0, y: -8, width: '100%', height: 40 })
               .onClick(() => { this.copyDecoded(); })
             Text(I18n.t('cwd.clear'))
@@ -307,7 +307,7 @@ export struct CwDecoderPage {
               .padding({ left: 10, right: 10, top: 4, bottom: 4 })
               .borderRadius(10)
               .border({ width: 1, color: Theme.color('danger') })
-              .stateStyles({ pressed: { .opacity(0.7) } })
+              .stateStyles({ pressed: { .opacity(0.75) .scale({ x: 0.96, y: 0.96 }) } })
               .responseRegion({ x: 0, y: -8, width: '100%', height: 40 })
               .onClick(() => { this.clearAll(); })
           }

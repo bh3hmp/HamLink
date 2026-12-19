@@ -346,7 +346,7 @@ export struct QslPage {
                   .backgroundColor(QslService.statusColor(card.status))
                   .borderRadius(4)
                   .padding({ left: 6, right: 6, top: 2, bottom: 2 })
-                  .stateStyles({ pressed: { .opacity(0.7) } })
+                  .stateStyles({ pressed: { .opacity(0.75) .scale({ x: 0.96, y: 0.96 }) } })
                   .responseRegion({ x: 0, y: -12, width: '100%', height: 40 })
                   .onClick(() => { this.cycleStatus(card); })
 

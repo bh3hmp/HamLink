@@ -343,7 +343,7 @@ export struct CallsignPage {
               .padding(8)
               .borderRadius(8)
               .backgroundColor(Theme.color('page_bg'))
-              .stateStyles({ pressed: { .opacity(0.8) } })
+              .stateStyles({ pressed: { .opacity(0.85) .scale({ x: 0.98, y: 0.98 }) } })
               .onClick(() => {
                 this.callsign = item.callsign;
                 this.result = item;

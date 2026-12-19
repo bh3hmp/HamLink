@@ -1483,7 +1483,7 @@ export struct FT8TrcvPage {
           .backgroundColor(this.filterMode !== 0 ? '#133040' : C_CARD2)
           .borderRadius(8)
           .padding({ left: 8, right: 8, top: 3, bottom: 3 })
-          .stateStyles({ pressed: { .opacity(0.7) } })
+          .stateStyles({ pressed: { .opacity(0.75) .scale({ x: 0.96, y: 0.96 }) } })
           .responseRegion({ x: 0, y: -9, width: '100%', height: 40 })
           .onClick(() => {
             this.filterMode = (this.filterMode + 1) % 3;
@@ -1492,7 +1492,7 @@ export struct FT8TrcvPage {
         Text(I18n.t('ft8.clear'))
           .fontSize(10).fontColor(C_SUB)
           .padding({ left: 6, right: 6, top: 3, bottom: 3 })
-          .stateStyles({ pressed: { .opacity(0.7) } })
+          .stateStyles({ pressed: { .opacity(0.75) .scale({ x: 0.96, y: 0.96 }) } })
           .responseRegion({ x: 0, y: -9, width: '100%', height: 40 })
           .onClick(() => { this.messages = []; })
       }

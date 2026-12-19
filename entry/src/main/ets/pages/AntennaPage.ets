@@ -213,7 +213,7 @@ export struct AntennaPage {
                   ? Theme.color('accent') : Theme.color('page_bg'))
                 .border({ width: 1, color: Theme.color('border') })
                 .margin({ right: 6, bottom: 6, top: 2 })
-                .stateStyles({ pressed: { .opacity(0.7) } })
+                .stateStyles({ pressed: { .opacity(0.75) .scale({ x: 0.96, y: 0.96 }) } })
                 .responseRegion({ x: 0, y: -7, width: '100%', height: 40 })
                 .onClick(() => {
                   this.freqText = b.freq.toString();

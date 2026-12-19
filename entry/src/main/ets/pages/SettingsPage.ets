@@ -123,7 +123,7 @@ export struct SettingsPage {
                   width: this.activeTheme === opt.id ? 2 : 1,
                   color: this.activeTheme === opt.id ? opt.accent : Theme.color('border')
                 })
-                .stateStyles({ pressed: { .opacity(0.75) } })
+                .stateStyles({ pressed: { .opacity(0.8) .scale({ x: 0.97, y: 0.97 }) } })
                 .onClick(() => { this.pickTheme(opt.id); })
               }, (opt: ThemeOption) => opt.id)
             }

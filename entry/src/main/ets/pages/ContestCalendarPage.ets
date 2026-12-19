@@ -205,7 +205,7 @@ export struct ContestCalendarPage {
                 .backgroundColor(this.selectedMonth === idx ? Theme.color('success_strong') : Theme.color('fill_bg'))
                 .padding({ top: 4, bottom: 4, left: 10, right: 10 })
                 .borderRadius(12)
-                .stateStyles({ pressed: { .opacity(0.7) } })
+                .stateStyles({ pressed: { .opacity(0.75) .scale({ x: 0.96, y: 0.96 }) } })
                 .responseRegion({ x: 0, y: -8, width: '100%', height: 40 })
                 .onClick(() => {
                   this.selectedMonth = idx;
@@ -302,6 +302,14 @@ export struct ContestCalendarPage {
             .borderWidth(1)
             .borderColor(Theme.color('border'))
           }, (c: ContestEvent) => c.name + c.startDate)
+
+          if (this.filteredContests.length === 0) {
+            Text(I18n.t('contestcal.empty'))
+              .fontSize(13).fontColor(Theme.color('text_tertiary'))
+              .width('100%')
+              .textAlign(TextAlign.Center)
+              .padding(24)
+          }
         }
         .padding({ left: 16, right: 16, bottom: 20 })
       }

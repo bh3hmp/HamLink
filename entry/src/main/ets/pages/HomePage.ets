@@ -281,7 +281,7 @@ export struct HomePage {
             .border({ width: 1, color: Theme.color('border') })
             .alignItems(HorizontalAlign.Center)
             .margin({ bottom: 10 })
-            .stateStyles({ pressed: { .opacity(0.8) } })
+            .stateStyles({ pressed: { .opacity(0.85) .scale({ x: 0.98, y: 0.98 }) } })
             .onClick(() => {
               this.stack.pushPathByName(it.route, null);
             })
