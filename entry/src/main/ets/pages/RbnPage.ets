@@ -311,6 +311,7 @@ export struct RbnPage {
                       .fontSize(10)
                       .fontColor(Theme.color('warning'))
                       .maxLines(1)
+                      .textOverflow({ overflow: TextOverflow.Ellipsis })
                   }
                 }
                 .width('100%')

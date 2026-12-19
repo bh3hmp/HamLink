@@ -989,6 +989,7 @@ export struct LogPage {
                       .fontSize(11).fontColor(Theme.color('text_primary'))
                       .fontFamily('monospace')
                       .maxLines(1)
+                      .textOverflow({ overflow: TextOverflow.Ellipsis })
 
                     Column({ space: 2 }) {
                       Text(rec.band)
@@ -997,6 +998,7 @@ export struct LogPage {
                         .backgroundColor(Theme.color('accent_soft'))
                         .borderRadius(4)
                         .maxLines(1)
+                        .textOverflow({ overflow: TextOverflow.Ellipsis })
                       Text(rec.mode)
                         .fontSize(10).fontColor(Theme.color('text_tertiary'))
                         .maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
@@ -1131,6 +1133,7 @@ export struct LogPage {
                       .layoutWeight(2)
                       .fontSize(12).fontColor(Theme.color('warning'))
                       .maxLines(1)
+                      .textOverflow({ overflow: TextOverflow.Ellipsis })
                   }
                   .width('100%')
                   .padding({ left: 14, right: 14, top: 9, bottom: 9 })

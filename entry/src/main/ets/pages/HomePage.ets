@@ -192,6 +192,7 @@ export struct HomePage {
               .borderRadius(10)
               .padding({ left: 8, right: 8, top: 2, bottom: 2 })
               .maxLines(1)
+              .textOverflow({ overflow: TextOverflow.Ellipsis })
               .flexShrink(0)
           }
           .layoutWeight(1)
@@ -434,6 +435,7 @@ export struct HomePage {
                       .fontSize(10)
                       .fontColor(countryColorFor(this.displayCountry(q)))
                       .maxLines(1)
+                      .textOverflow({ overflow: TextOverflow.Ellipsis })
                   }
                 }
                 .width(120)

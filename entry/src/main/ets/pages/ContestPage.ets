@@ -569,6 +569,7 @@ export struct ContestPage {
             .fontColor(Theme.color('accent'))
             .width('100%')
             .maxLines(1)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
         } else if (this.typeSessions().length === 0) {
           Text(I18n.t('contest.no_session_hint'))
             .fontSize(10)
@@ -692,6 +693,7 @@ export struct ContestPage {
             Column({ space: 2 }) {
               Text(I18n.t(this.rule.sentLabel))
                 .fontSize(10).fontColor(Theme.color('text_secondary')).maxLines(1)
+                .textOverflow({ overflow: TextOverflow.Ellipsis })
               TextInput({ text: this.exchangeSent })
                 .width(110).height(32).fontSize(12)
                 .onChange((v: string) => { this.exchangeSent = v; })
@@ -699,6 +701,7 @@ export struct ContestPage {
             Column({ space: 2 }) {
               Text(I18n.t(this.rule.recvLabel))
                 .fontSize(10).fontColor(Theme.color('text_secondary')).maxLines(1)
+                .textOverflow({ overflow: TextOverflow.Ellipsis })
               TextInput({ text: this.exchangeRecv, placeholder: '?' })
                 .width(110).height(32).fontSize(12)
                 .onChange((v: string) => { this.exchangeRecv = v; })
@@ -804,9 +807,11 @@ export struct ContestPage {
                   Text(q.callsign).fontSize(13).fontWeight(FontWeight.Bold)
                     .fontColor(q.duplicate ? Theme.color('danger') : Theme.color('text_primary'))
                     .maxLines(1)
+                    .textOverflow({ overflow: TextOverflow.Ellipsis })
                   Text(this.countryOf(q.callsign)).fontSize(10)
                     .fontColor(countryColorFor(this.countryOf(q.callsign)))
                     .maxLines(1)
+                    .textOverflow({ overflow: TextOverflow.Ellipsis })
                 }
                 .width(92)
                 .alignItems(HorizontalAlign.Start)

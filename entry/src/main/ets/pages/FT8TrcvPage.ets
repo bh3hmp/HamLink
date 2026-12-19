@@ -1525,6 +1525,7 @@ export struct FT8TrcvPage {
                   .fontFamily('monospace')
                   .layoutWeight(1)
                   .maxLines(1)
+                  .textOverflow({ overflow: TextOverflow.Ellipsis })
                 if (m.parsed !== null && (m.parsed.type === 'cq' || m.parsed.type === 'cq_dx')) {
                   Button(I18n.t('ft8.answer'))
                     .fontSize(10).height(22)
@@ -1707,6 +1708,7 @@ export struct FT8TrcvPage {
               Text(this.qsoStateLabel())
                 .fontSize(11).fontColor(C_AMBER)
                 .layoutWeight(1).maxLines(1)
+                .textOverflow({ overflow: TextOverflow.Ellipsis })
               if (this.retryCount > 0) {
                 Text(I18n.t('ft8.retry_pre') + this.retryCount + '/3')
                   .fontSize(10).fontColor(C_RED)
@@ -1736,6 +1738,7 @@ export struct FT8TrcvPage {
               Text(`▸ ${this.pendingTx}`)
                 .fontSize(12).fontColor(C_ACCENT).fontFamily('monospace')
                 .width('100%').maxLines(1)
+                .textOverflow({ overflow: TextOverflow.Ellipsis })
             }
           }
           .width('100%')
@@ -1775,6 +1778,7 @@ export struct FT8TrcvPage {
             Text(this.lastTxMsg)
               .fontSize(11).fontColor(C_TEXT).fontFamily('monospace')
               .layoutWeight(1).maxLines(1)
+              .textOverflow({ overflow: TextOverflow.Ellipsis })
           }
           .width('100%')
         }

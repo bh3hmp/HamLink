@@ -157,6 +157,7 @@ struct Index {
       Text(label)
         .fontSize(10)
         .maxLines(1)
+        .textOverflow({ overflow: TextOverflow.Ellipsis })
         .fontWeight(this.currentTab === idx ? FontWeight.Medium : FontWeight.Normal)
         .fontColor(this.currentTab === idx ? Theme.color('accent') : Theme.color('text_secondary'))
     }

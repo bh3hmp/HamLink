@@ -422,6 +422,7 @@ export struct AprsPage {
                     Text(st.position.comment)
                       .fontSize(10).fontColor(Theme.color('text_tertiary'))
                       .maxLines(1)
+                      .textOverflow({ overflow: TextOverflow.Ellipsis })
                   }
                 }
                 .alignItems(HorizontalAlign.Start)
