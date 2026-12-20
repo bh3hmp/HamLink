@@ -11,8 +11,11 @@
 import { common } from '@kit.AbilityKit';
 import { preferences } from '@kit.ArkData';
 import { DbService } from './DbService';
-import { SyncService, SyncResult } from './SyncService';
-import { QsoAnalyzer } from './QsoAnalyzer';
+import { SyncService, SyncResult, SyncQsoItem, SyncStationInfo } from './SyncService';
+import { QsoAnalyzer, QsoFull } from './QsoAnalyzer';
+import { LocationService } from './LocationService';
+import { lookupDxcc } from './DxccDatabase';
+
 
 export class AutoSyncService {
   private static timerId: number = -1;
@@ -57,6 +60,30 @@ export class AutoSyncService {
     }
   }
 
+  /** 本地 QSO → LoTW 签名上传条目 */
+  private static buildLotwQsos(all: QsoFull[]): SyncQsoItem[] {
+    const qsos: SyncQsoItem[] = [];
+    for (const q of all) {
+      let date = q.qsoDate;
+      if (q.qsoDate.length === 8) {
+        date = q.qsoDate.substring(0, 4) + '-' + q.qsoDate.substring(4, 6) + '-' + q.qsoDate.substring(6, 8);
+      }
+      let time = q.timeOn;
+      if (q.timeOn.length === 6) {
+        time = q.timeOn.substring(0, 2) + ':' + q.timeOn.substring(2, 4) + ':' + q.timeOn.substring(4, 6);
+      }
+      qsos.push({
+        call: q.callsign,
+        band: q.band || 'Other',
+        mode: q.mode,
+        freq: q.freq.toFixed(3),
+        date: date,
+        time: time
+      });
+    }
+    return qsos;
+  }
+
   /** 每分钟检查一次是否到达同步时间 */
   private static async tick(): Promise<void> {
     const c = AutoSyncService.ctx;
@@ -78,7 +105,29 @@ export class AutoSyncService {
       const all = await DbService.loadAllQsos(c);
       if (all.length > 0) {
         const adif = QsoAnalyzer.buildAdifEnhanced(all);
-        const results = await SyncService.syncAll(cfg, adif);
+        // LoTW 有证书时签名上传（与手动同步一致）；否则仅下载确认
+        let qsos: SyncQsoItem[] | undefined = undefined;
+        let station: SyncStationInfo | undefined = undefined;
+        if (cfg.lotwP12 !== '') {
+          try {
+            const homeGrid = await LocationService.getHomeGrid(c);
+            const userCall = cfg.lotwUser.trim().toUpperCase();
+            const callSign = userCall !== '' ? userCall : 'MYCALL';
+            const ent = lookupDxcc(callSign);
+            station = {
+              callsign: callSign,
+              dxcc: ent !== null ? ent.cqZone : 0,
+              grid: homeGrid,
+              ituZone: ent !== null ? ent.ituZone : 0,
+              cqZone: ent !== null ? ent.cqZone : 0
+            };
+            qsos = AutoSyncService.buildLotwQsos(all);
+          } catch (_eQ) {
+            qsos = undefined;
+            station = undefined;
+          }
+        }
+        const results = await SyncService.syncAll(cfg, adif, qsos, station);
         if (results.some((r: SyncResult) => r.success)) {
           await DbService.clearPendingSync(c);
         }

@@ -92,6 +92,9 @@ export class RbnService {
       this.tcp = netSocket.constructTCPSocketInstance();
       this.tcp.on('message', (info: netSocket.SocketMessageInfo) => {
         this.recvBuffer += this.decodeBuffer(info.message);
+        if (this.recvBuffer.length > 65536) {
+          this.recvBuffer = this.recvBuffer.substring(this.recvBuffer.length - 4096);
+        }
         this.processBuffer(callsign);
       });
       this.tcp.on('close', () => {
