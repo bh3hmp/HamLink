@@ -8,9 +8,84 @@ import { Theme } from '../common/Theme';
 import { audio } from '@kit.AudioKit';
 import { abilityAccessCtrl, common, Permissions } from '@kit.AbilityKit';
 import { pasteboard } from '@kit.BasicServicesKit';
-import { CwMultiDecoderEngine, CwChannelInfo } from '../common/CwMultiDecoder';
+import { CwMultiDecoderEngine, CwChannelInfo, CW_SCAN_MIN, CW_SCAN_MAX, CW_SCAN_STEP } from '../common/CwMultiDecoder';
 import { I18n } from '../common/I18n';
 import { QuickQsoSheet } from '../components/QuickQsoSheet';
+
+/** 实时频谱条：频谱峰值中选中的频道高亮显示 */
+@Component
+struct CwSpectrum {
+  @Prop bars: number[] = [];
+  @Prop chFreqs: number[] = [];
+  @Prop running: boolean = false;
+  @StorageProp('theme_ver') themeVer: number = 0;
+
+  private freqAt(idx: number): number {
+    return CW_SCAN_MIN + idx * CW_SCAN_STEP;
+  }
+
+  private isChannelBar(idx: number): boolean {
+    const f = this.freqAt(idx);
+    for (const cf of this.chFreqs) {
+      if (Math.abs(cf - f) <= CW_SCAN_STEP) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private barHeight(v: number): number {
+    return Math.max(2, Math.min(100, v * 3));
+  }
+
+  build() {
+    Column({ space: 4 }) {
+      Row({ space: 8 }) {
+        Text(I18n.t('cwd.spectrum_title'))
+          .fontSize(13).fontWeight(FontWeight.Bold).fontColor(Theme.color('text_secondary'))
+          .layoutWeight(1)
+        Text(CW_SCAN_MIN.toString() + '–' + CW_SCAN_MAX.toString() + ' Hz')
+          .fontSize(10).fontFamily('monospace').fontColor(Theme.color('text_tertiary'))
+      }
+      .width('100%')
+
+      Row({ space: 1 }) {
+        ForEach(this.bars, (v: number, idx: number) => {
+          Stack({ alignContent: Alignment.Bottom }) {
+            Column()
+              .width('100%')
+              .height(`${this.barHeight(v)}%`)
+              .borderRadius(1)
+              .backgroundColor(this.isChannelBar(idx)
+                ? Theme.color('success')
+                : Theme.color('accent_light2'))
+              .opacity(this.isChannelBar(idx) ? 1 : 0.55)
+          }
+          .layoutWeight(1)
+          .height('100%')
+        }, (v: number, idx: number) => idx.toString() + ':' + Math.round(v).toString())
+      }
+      .width('100%')
+      .height(110)
+      .alignItems(VerticalAlign.Bottom)
+      .backgroundColor(Theme.color('fill_bg'))
+      .borderRadius(6)
+      .padding({ left: 3, right: 3, top: 4, bottom: 4 })
+
+      Row() {
+        Text(this.running ? I18n.t('cwd.spectrum_live') : I18n.t('cwd.spectrum_idle'))
+          .fontSize(10).fontColor(Theme.color('text_tertiary'))
+          .layoutWeight(1)
+        if (this.chFreqs.length > 0) {
+          Text(I18n.t('cwd.spectrum_picked') + this.chFreqs.length.toString() + I18n.t('cwd.sig_suf'))
+            .fontSize(10).fontColor(Theme.color('success'))
+        }
+      }
+      .width('100%')
+    }
+    .width('100%')
+  }
+}
 
 @Component
 export struct CwDecoderPage {
@@ -18,6 +93,7 @@ export struct CwDecoderPage {
   @State running: boolean = false;
   @State statusText: string = I18n.t('cwd.status_idle');
   @State channels: CwChannelInfo[] = [];
+  @State spectrum: number[] = [];
   private engine: CwMultiDecoderEngine | null = null;
   private capturer: audio.AudioCapturer | null = null;
   private uiTimer: number = -1;
@@ -58,6 +134,7 @@ export struct CwDecoderPage {
     }
     this.engine = new CwMultiDecoderEngine();
     this.channels = [];
+    this.spectrum = [];
     const opts: audio.AudioCapturerOptions = {
       streamInfo: {
         samplingRate: audio.AudioSamplingRate.SAMPLE_RATE_12000,
@@ -111,6 +188,7 @@ export struct CwDecoderPage {
     this.uiTimer = setInterval(() => {
       if (this.engine !== null) {
         this.channels = this.engine.getChannels();
+        this.spectrum = this.engine.getSpectrum();
         if (this.running && this.channels.length > 0 && this.statusText === I18n.t('cwd.listening')) {
           this.statusText = I18n.t('cwd.listen_mic') + (this.downsample48 ? I18n.t('cwd.tag_48k') : '');
         }
@@ -225,6 +303,7 @@ export struct CwDecoderPage {
     }
     this.engine = null;
     this.channels = [];
+    this.spectrum = [];
     this.downsample48 = false;
     this.heardChunks = 0;
     this.micFallbackDone = false;
@@ -287,6 +366,19 @@ export struct CwDecoderPage {
         .borderRadius(12)
         .backgroundColor(Theme.color('card_bg'))
         .alignItems(HorizontalAlign.Start)
+
+        // ===== 实时频谱 =====
+        Column() {
+          CwSpectrum({
+            bars: this.spectrum,
+            chFreqs: this.channels.map((ch: CwChannelInfo): number => ch.freq),
+            running: this.running
+          })
+        }
+        .width('100%')
+        .padding(14)
+        .borderRadius(12)
+        .backgroundColor(Theme.color('card_bg'))
 
         // ===== 多频道解码 =====
         Column({ space: 8 }) {

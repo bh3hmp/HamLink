@@ -29,6 +29,10 @@ const SCAN_EVERY_BLOCKS = 20;
 const SCAN_MIN = 300;
 const SCAN_MAX = 1300;
 const SCAN_STEP = 25;
+/** UI 频谱条：扫描范围与步进（供页面绘制实时频谱） */
+export const CW_SCAN_MIN = SCAN_MIN;
+export const CW_SCAN_MAX = SCAN_MAX;
+export const CW_SCAN_STEP = SCAN_STEP;
 const MAX_CHANNELS = 4;
 const MERGE_HZ = 45;
 const DROP_MS = 12000;
@@ -224,6 +228,8 @@ export class CwMultiDecoderEngine {
   private scanFreqs: number[] = [];
   private scanCoeffs: number[] = [];
   private hann: Float32Array = new Float32Array(0);
+  /** 最新频谱（各扫描频点相对噪声底的 dB，0~100），供 UI 实时绘制 */
+  private spectrum: number[] = [];
 
   constructor() {
     for (let f = SCAN_MIN; f <= SCAN_MAX; f += SCAN_STEP) {
@@ -301,6 +307,14 @@ export class CwMultiDecoderEngine {
     // 噪声底 = 中值
     const sortedDb = db.slice().sort((a: number, b: number): number => a - b);
     const noise = sortedDb[Math.floor(sortedDb.length / 2)];
+    // 相对噪声底的频谱（dB→0~100），与上一帧平滑避免闪烁
+    const spec: number[] = [];
+    for (let i = 0; i < n; i++) {
+      const v = Math.max(0, Math.min(100, db[i] - noise));
+      const prev = this.spectrum.length === n ? this.spectrum[i] : v;
+      spec.push(prev * 0.55 + v * 0.45);
+    }
+    this.spectrum = spec;
     // 局部峰值候选
     const cand: number[] = [];
     for (let i = 1; i < n - 1; i++) {
@@ -397,5 +411,10 @@ export class CwMultiDecoderEngine {
     for (const ch of this.channels) {
       ch.clearText();
     }
+  }
+
+  /** 最新实时频谱（相对噪声底 0~100，约每 210ms 更新） */
+  getSpectrum(): number[] {
+    return this.spectrum;
   }
 }
