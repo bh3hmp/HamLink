@@ -22,7 +22,13 @@ export interface CwChannelInfo {
 const SAMPLE_RATE = 12000;
 /** 包络/定时块大小 */
 const BLOCK_SIZE = 128;
-const BLOCK_MS = BLOCK_SIZE / SAMPLE_RATE * 1000;
+/** 包络帧（样本数）：16 样本 ≈ 1.33ms，提供更精细的元素定时 */
+const FRAME = 16;
+const FRAME_MS = FRAME / SAMPLE_RATE * 1000;
+/** 正交解调后单极点低通系数：噪声带宽约 36Hz，显著窄于整块 Goertzel */
+const LPF_ALPHA = 0.016;
+/** 预热帧数（≈0.5s），仅估计噪声底/峰值 */
+const WARM_FRAMES = 450;
 /** 频谱扫描窗口（≈85ms，频率分辨率 ~12Hz） */
 const SCAN_WIN = 1024;
 const SCAN_EVERY_BLOCKS = 20;
@@ -38,26 +44,38 @@ const MERGE_HZ = 45;
 const DROP_MS = 12000;
 const HISTORY_CAP = 8;
 
-/** 单频道解码状态（与单频引擎同逻辑） */
+/** 单频道解码状态：正交解调 + 窄带低通 + 帧级定时 */
 class CwChannel {
   id: number = 0;
   freq: number = 700;
   lastSeenMs: number = 0;
-  private coeff: number = 0;
+  /** 当前解调中心频率 */
+  private hz: number = 0;
+  /** 本振（复数旋转器） */
+  private oscC: number = 1;
+  private oscS: number = 0;
+  private rotC: number = 1;
+  private rotS: number = 0;
+  private oscCnt: number = 0;
+  /** I/Q 低通状态 */
+  private iL: number = 0;
+  private qL: number = 0;
+  private frameCnt: number = 0;
   private env: number = 0;
   private noiseFloor: number = 0;
   private peakEnv: number = 0;
   private level: number = 0;
   private keyDown: boolean = false;
-  private onBlocks: number = 0;
-  private offBlocks: number = 0;
-  private unitBlocks: number = 12;
+  private onFrames: number = 0;
+  private offFrames: number = 0;
+  /** 单位长度（帧）默认 96 帧 ≈ 128ms ≈ 9 WPM */
+  private unitFrames: number = 96;
   private elemHistory: number[] = [];
   private symbolBuf: string = '';
   private charEmitted: boolean = false;
   private wordEmitted: boolean = false;
   private textBuf: string = '';
-  private warmBlocks: number = 0;
+  private warmFrames: number = 0;
   private aboveCnt: number = 0;
 
   constructor(id: number, freq: number) {
@@ -67,13 +85,13 @@ class CwChannel {
 
   setFreq(freq: number): void {
     this.freq = freq;
-    const k = Math.round(BLOCK_SIZE * freq / SAMPLE_RATE);
-    const w = 2 * Math.PI * k / BLOCK_SIZE;
-    this.coeff = 2 * Math.cos(w);
-  }
-
-  getCoeff(): number {
-    return this.coeff;
+    if (Math.abs(freq - this.hz) < 0.01) {
+      return;
+    }
+    this.hz = freq;
+    const w = 2 * Math.PI * freq / SAMPLE_RATE;
+    this.rotC = Math.cos(w);
+    this.rotS = Math.sin(w);
   }
 
   getLevel(): number {
@@ -81,7 +99,7 @@ class CwChannel {
   }
 
   getWpm(): number {
-    return Math.round(1200 / (this.unitBlocks * BLOCK_MS));
+    return Math.round(1200 / (this.unitFrames * FRAME_MS));
   }
 
   isKeyDown(): boolean {
@@ -97,24 +115,56 @@ class CwChannel {
     this.symbolBuf = '';
   }
 
-  /** 处理一个 128 样本块的 Goertzel 功率 */
-  processPower(p: number): void {
-    // 快攻慢衰包络
-    this.env = Math.max(p, this.env * 0.9);
+  /** 处理一段原始样本：正交解调 → 窄带低通 → 1.33ms 帧级包络 */
+  processBlock(block: Float32Array): void {
+    for (let i = 0; i < block.length; i++) {
+      const x = block[i];
+      // 混频到基带（正交下变频）
+      const mixI = x * this.oscC;
+      const mixQ = x * this.oscS;
+      this.iL += (mixI - this.iL) * LPF_ALPHA;
+      this.qL += (mixQ - this.qL) * LPF_ALPHA;
+      // 本振旋转
+      const nc = this.oscC * this.rotC - this.oscS * this.rotS;
+      const ns = this.oscS * this.rotC + this.oscC * this.rotS;
+      this.oscC = nc;
+      this.oscS = ns;
+      this.oscCnt++;
+      if (this.oscCnt >= 8192) {
+        this.oscCnt = 0;
+        const mag = Math.sqrt(this.oscC * this.oscC + this.oscS * this.oscS);
+        if (mag > 0) {
+          this.oscC /= mag;
+          this.oscS /= mag;
+        }
+      }
+      this.frameCnt++;
+      if (this.frameCnt >= FRAME) {
+        this.frameCnt = 0;
+        this.processFrame(Math.sqrt(this.iL * this.iL + this.qL * this.qL));
+      }
+    }
+  }
+
+  /** 处理一个包络帧（1.33ms） */
+  private processFrame(p: number): void {
+    // 快攻慢衰包络（帧率 750Hz，时间常数约 20ms）
+    this.env = Math.max(p, this.env * 0.94);
     if (this.env < this.noiseFloor) {
-      this.noiseFloor = this.noiseFloor * 0.7 + this.env * 0.3;
+      this.noiseFloor = this.noiseFloor * 0.97 + this.env * 0.03;
     } else {
-      this.noiseFloor += (this.env - this.noiseFloor) * 0.0005;
+      this.noiseFloor += (this.env - this.noiseFloor) * 0.00008;
     }
     if (this.env > this.peakEnv) {
       this.peakEnv = this.env;
     } else {
-      this.peakEnv += (this.env - this.peakEnv) * 0.005;
+      // 缓慢回落，适应 QSB 衰落
+      this.peakEnv = this.peakEnv * 0.9997 + this.env * 0.0003;
     }
     // 预热：仅估计噪声底/峰值
-    if (this.warmBlocks < 30) {
-      this.warmBlocks++;
-      this.noiseFloor = this.warmBlocks === 1 ? this.env : this.noiseFloor * 0.8 + this.env * 0.2;
+    if (this.warmFrames < WARM_FRAMES) {
+      this.warmFrames++;
+      this.noiseFloor = this.warmFrames === 1 ? this.env : this.noiseFloor * 0.995 + this.env * 0.005;
       this.peakEnv = Math.max(this.peakEnv, this.env);
       return;
     }
@@ -128,51 +178,52 @@ class CwChannel {
     this.level = Math.round(Math.max(0, Math.min(100, (this.env - this.noiseFloor) / snr * 100)));
 
     if (!this.keyDown) {
-      this.offBlocks++;
+      this.offFrames++;
       if (this.env > onTh && this.env > gate) {
         this.aboveCnt++;
       } else {
         this.aboveCnt = 0;
       }
+      // 2 帧确认（≈2.7ms）抑制脉冲噪声
       if (this.aboveCnt >= 2) {
         this.aboveCnt = 0;
         this.keyDown = true;
-        this.onBlocks = 1;
+        this.onFrames = 1;
         this.charEmitted = false;
         this.wordEmitted = false;
       } else {
-        if (!this.charEmitted && this.symbolBuf !== '' && this.offBlocks >= this.unitBlocks * 2.6) {
+        if (!this.charEmitted && this.symbolBuf !== '' && this.offFrames >= this.unitFrames * 2.6) {
           this.emitChar();
           this.charEmitted = true;
         }
-        if (!this.wordEmitted && this.offBlocks >= this.unitBlocks * 7.0) {
+        if (!this.wordEmitted && this.offFrames >= this.unitFrames * 7.0) {
           this.pushText(' ');
           this.wordEmitted = true;
         }
-        if (this.offBlocks > 100000) {
-          this.offBlocks = 100000;
+        if (this.offFrames > 100000) {
+          this.offFrames = 100000;
         }
       }
     } else {
-      this.onBlocks++;
+      this.onFrames++;
       if (this.env < offTh) {
         this.keyDown = false;
-        this.offBlocks = 1;
+        this.offFrames = 1;
         this.charEmitted = false;
         this.wordEmitted = false;
-        this.recordElement(this.onBlocks);
+        this.recordElement(this.onFrames);
       }
     }
   }
 
   private recordElement(dur: number): void {
-    const minDur = Math.max(2, this.unitBlocks * 0.35);
-    const maxDur = this.unitBlocks * 5.2;
+    const minDur = Math.max(2, this.unitFrames * 0.35);
+    const maxDur = this.unitFrames * 5.2;
     if (dur < minDur || dur > maxDur) {
       return;
     }
-    const isDit = dur < this.unitBlocks * 2;
-    const ratio = dur / this.unitBlocks;
+    const isDit = dur < this.unitFrames * 2;
+    const ratio = dur / this.unitFrames;
     if (isDit) {
       if (ratio < 0.55 || ratio > 1.7) {
         return;
@@ -199,7 +250,7 @@ class CwChannel {
     } else {
       unit = sorted[mid];
     }
-    this.unitBlocks = Math.max(2, Math.min(35, unit));
+    this.unitFrames = Math.max(6, Math.min(260, unit));
   }
 
   private emitChar(): void {
@@ -275,7 +326,7 @@ export class CwMultiDecoderEngine {
   private processBlock(block: Float32Array): void {
     const now = Date.now();
     for (const ch of this.channels) {
-      ch.processPower(this.goertzelPower(block, ch.getCoeff()));
+      ch.processBlock(block);
     }
     this.blockCount++;
     if (this.blockCount % SCAN_EVERY_BLOCKS === 1) {
@@ -315,20 +366,35 @@ export class CwMultiDecoderEngine {
       spec.push(prev * 0.55 + v * 0.45);
     }
     this.spectrum = spec;
-    // 局部峰值候选
+    // 局部峰值候选（阈值放宽到噪声底 +6dB，提升弱信号发现能力）
     const cand: number[] = [];
     for (let i = 1; i < n - 1; i++) {
-      if (db[i] > db[i - 1] && db[i] >= db[i + 1] && db[i] > noise + 9) {
+      if (db[i] > db[i - 1] && db[i] >= db[i + 1] && db[i] > noise + 6) {
         cand.push(i);
       }
     }
-    cand.sort((a: number, b: number): number => db[b] - db[a]);
+    // 按 ±1 频点能量和排序：真实音调比单点毛刺更"胖"
+    const energy = new Map<number, number>();
+    for (const i of cand) {
+      const l = i > 0 ? db[i - 1] : db[i];
+      const r = i < n - 1 ? db[i + 1] : db[i];
+      energy.set(i, db[i] + (l + r) * 0.5);
+    }
+    cand.sort((a: number, b: number): number => (energy.get(b) ?? 0) - (energy.get(a) ?? 0));
     const picked: number[] = [];
     for (const idx of cand) {
       if (picked.length >= MAX_CHANNELS) {
         break;
       }
-      const f = this.scanFreqs[idx];
+      // 抛物线插值细化峰值频率（±半步以内）
+      const dl = db[idx - 1];
+      const dr = db[idx + 1];
+      const den = dl - 2 * db[idx] + dr;
+      let delta = 0;
+      if (Math.abs(den) > 1e-6) {
+        delta = Math.max(-0.5, Math.min(0.5, 0.5 * (dl - dr) / den));
+      }
+      const f = Math.round(this.scanFreqs[idx] + delta * SCAN_STEP);
       let ok = true;
       for (const pf of picked) {
         if (Math.abs(pf - f) < 100) {
@@ -350,7 +416,8 @@ export class CwMultiDecoderEngine {
         }
       }
       if (hit !== null) {
-        hit.setFreq(f);
+        // 平滑跟踪，避免 25Hz 步进抖动
+        hit.setFreq(Math.round(hit.freq * 0.5 + f * 0.5));
         hit.lastSeenMs = now;
       } else if (this.channels.length < MAX_CHANNELS) {
         const ch = new CwChannel(this.nextId, f);
@@ -375,17 +442,6 @@ export class CwMultiDecoderEngine {
     this.channels = this.channels.filter((ch: CwChannel): boolean => {
       return now - ch.lastSeenMs <= DROP_MS;
     });
-  }
-
-  private goertzelPower(block: Float32Array, coeff: number): number {
-    let s1 = 0;
-    let s2 = 0;
-    for (let i = 0; i < block.length; i++) {
-      const s0 = block[i] + coeff * s1 - s2;
-      s2 = s1;
-      s1 = s0;
-    }
-    return s1 * s1 + s2 * s2 - coeff * s1 * s2;
   }
 
   /** 当前各频道（按频率升序） */
