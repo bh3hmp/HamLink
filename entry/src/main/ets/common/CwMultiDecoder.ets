@@ -53,6 +53,8 @@ class CwChannel {
   private charEmitted: boolean = false;
   private wordEmitted: boolean = false;
   private textBuf: string = '';
+  private warmBlocks: number = 0;
+  private aboveCnt: number = 0;
 
   constructor(id: number, freq: number) {
     this.id = id;
@@ -105,27 +107,41 @@ class CwChannel {
     } else {
       this.peakEnv += (this.env - this.peakEnv) * 0.005;
     }
+    // 预热：仅估计噪声底/峰值
+    if (this.warmBlocks < 30) {
+      this.warmBlocks++;
+      this.noiseFloor = this.warmBlocks === 1 ? this.env : this.noiseFloor * 0.8 + this.env * 0.2;
+      this.peakEnv = Math.max(this.peakEnv, this.env);
+      return;
+    }
     const snr = this.peakEnv - this.noiseFloor;
     if (snr <= 0) {
       return;
     }
     const onTh = this.noiseFloor + snr * 0.55;
     const offTh = this.noiseFloor + snr * 0.30;
+    const gate = this.noiseFloor * 2.2 + 0.0005;
     this.level = Math.round(Math.max(0, Math.min(100, (this.env - this.noiseFloor) / snr * 100)));
 
     if (!this.keyDown) {
       this.offBlocks++;
-      if (this.env > onTh) {
+      if (this.env > onTh && this.env > gate) {
+        this.aboveCnt++;
+      } else {
+        this.aboveCnt = 0;
+      }
+      if (this.aboveCnt >= 2) {
+        this.aboveCnt = 0;
         this.keyDown = true;
         this.onBlocks = 1;
         this.charEmitted = false;
         this.wordEmitted = false;
       } else {
-        if (!this.charEmitted && this.symbolBuf !== '' && this.offBlocks >= this.unitBlocks * 2.2) {
+        if (!this.charEmitted && this.symbolBuf !== '' && this.offBlocks >= this.unitBlocks * 2.6) {
           this.emitChar();
           this.charEmitted = true;
         }
-        if (!this.wordEmitted && this.offBlocks >= this.unitBlocks * 6.5) {
+        if (!this.wordEmitted && this.offBlocks >= this.unitBlocks * 7.0) {
           this.pushText(' ');
           this.wordEmitted = true;
         }
@@ -146,11 +162,26 @@ class CwChannel {
   }
 
   private recordElement(dur: number): void {
-    if (dur < Math.max(2, this.unitBlocks * 0.3)) {
+    const minDur = Math.max(2, this.unitBlocks * 0.35);
+    const maxDur = this.unitBlocks * 5.2;
+    if (dur < minDur || dur > maxDur) {
       return;
     }
     const isDit = dur < this.unitBlocks * 2;
+    const ratio = dur / this.unitBlocks;
+    if (isDit) {
+      if (ratio < 0.55 || ratio > 1.7) {
+        return;
+      }
+    } else {
+      if (ratio < 2.3 || ratio > 4.6) {
+        return;
+      }
+    }
     this.symbolBuf += isDit ? '.' : '-';
+    if (this.symbolBuf.length > 12) {
+      this.emitChar();
+    }
     const estUnit = isDit ? dur : dur / 3;
     this.elemHistory.push(estUnit);
     if (this.elemHistory.length > HISTORY_CAP) {
@@ -215,13 +246,17 @@ export class CwMultiDecoderEngine {
       this.carry.push(v);
       this.scanBuf.push(v);
     }
-    while (this.carry.length >= BLOCK_SIZE) {
+    let off = 0;
+    while (this.carry.length - off >= BLOCK_SIZE) {
       const block = new Float32Array(BLOCK_SIZE);
       for (let i = 0; i < BLOCK_SIZE; i++) {
-        block[i] = this.carry[i];
+        block[i] = this.carry[off + i];
       }
-      this.carry.splice(0, BLOCK_SIZE);
+      off += BLOCK_SIZE;
       this.processBlock(block);
+    }
+    if (off > 0) {
+      this.carry = this.carry.slice(off);
     }
     if (this.scanBuf.length > SCAN_WIN * 2) {
       this.scanBuf.splice(0, this.scanBuf.length - SCAN_WIN);
@@ -235,7 +270,6 @@ export class CwMultiDecoderEngine {
     const now = Date.now();
     for (const ch of this.channels) {
       ch.processPower(this.goertzelPower(block, ch.getCoeff()));
-      ch.lastSeenMs = now;
     }
     this.blockCount++;
     if (this.blockCount % SCAN_EVERY_BLOCKS === 1) {
@@ -309,6 +343,18 @@ export class CwMultiDecoderEngine {
         ch.lastSeenMs = now;
         this.nextId++;
         this.channels.push(ch);
+      } else {
+        // 频道已满：替换最久未出现的频道
+        let oldest: CwChannel | null = null;
+        for (const ch of this.channels) {
+          if (oldest === null || ch.lastSeenMs < oldest.lastSeenMs) {
+            oldest = ch;
+          }
+        }
+        if (oldest !== null && now - oldest.lastSeenMs > 3000) {
+          oldest.setFreq(f);
+          oldest.lastSeenMs = now;
+        }
       }
     }
     // 移除长时间无信号频道（文本随频道一起释放）

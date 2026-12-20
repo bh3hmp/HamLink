@@ -81,6 +81,10 @@ export class CwDecoderEngine {
   /** 文本缓冲（回调前暂存） */
   private textBuf: string = '';
   private textCb: CwTextCallback | null = null;
+  /** 预热块计数（噪声底/峰值初始化） */
+  private warmBlocks: number = 0;
+  /** 连续超阈块计数（去抖） */
+  private aboveCnt: number = 0;
 
   constructor(targetFreq: number) {
     this.setFreq(targetFreq);
@@ -124,17 +128,21 @@ export class CwDecoderEngine {
     for (let i = 0; i < int16.length; i++) {
       this.carry.push(int16[i] / 32768);
     }
-    while (this.carry.length >= BLOCK_SIZE) {
+    let off = 0;
+    while (this.carry.length - off >= BLOCK_SIZE) {
       const block = new Float32Array(BLOCK_SIZE);
       for (let i = 0; i < BLOCK_SIZE; i++) {
-        block[i] = this.carry[i];
+        block[i] = this.carry[off + i];
       }
-      this.carry.splice(0, BLOCK_SIZE);
+      off += BLOCK_SIZE;
       this.processBlock(block);
+    }
+    if (off > 0) {
+      this.carry = this.carry.slice(off);
     }
     // 防止异常超长积压
     if (this.carry.length > BLOCK_SIZE * 32) {
-      this.carry.splice(0, this.carry.length - BLOCK_SIZE);
+      this.carry = this.carry.slice(this.carry.length - BLOCK_SIZE);
     }
   }
 
@@ -155,17 +163,33 @@ export class CwDecoderEngine {
     } else {
       this.peakEnv += (this.env - this.peakEnv) * 0.005;
     }
+    // 预热：前 ~300ms 仅估计噪声底/峰值，避免静默段误触发
+    if (this.warmBlocks < 30) {
+      this.warmBlocks++;
+      this.noiseFloor = this.warmBlocks === 1 ? this.env : this.noiseFloor * 0.8 + this.env * 0.2;
+      this.peakEnv = Math.max(this.peakEnv, this.env);
+      return;
+    }
     const snr = this.peakEnv - this.noiseFloor;
     if (snr <= 0) {
       return;
     }
     const onTh = this.noiseFloor + snr * 0.55;
     const offTh = this.noiseFloor + snr * 0.30;
+    // 绝对门限：避免纯噪声底上的微小波动被判为按键
+    const gate = this.noiseFloor * 2.2 + 0.0005;
     this.level = Math.round(Math.max(0, Math.min(100, (this.env - this.noiseFloor) / snr * 100)));
 
     if (!this.keyDown) {
       this.offBlocks++;
-      if (this.env > onTh) {
+      // 去抖：连续 2 块超阈才判定按键开始
+      if (this.env > onTh && this.env > gate) {
+        this.aboveCnt++;
+      } else {
+        this.aboveCnt = 0;
+      }
+      if (this.aboveCnt >= 2) {
+        this.aboveCnt = 0;
         // 开始按键
         this.keyDown = true;
         this.onBlocks = 1;
@@ -173,11 +197,11 @@ export class CwDecoderEngine {
         this.wordEmitted = false;
       } else {
         // 静默中：实时检测字符结束（> 2.2 单位）与词间隔（> 6.5 单位）
-        if (!this.charEmitted && this.symbolBuf !== '' && this.offBlocks >= this.unitBlocks * 2.2) {
+        if (!this.charEmitted && this.symbolBuf !== '' && this.offBlocks >= this.unitBlocks * 2.6) {
           this.emitChar();
           this.charEmitted = true;
         }
-        if (!this.wordEmitted && this.offBlocks >= this.unitBlocks * 6.5) {
+        if (!this.wordEmitted && this.offBlocks >= this.unitBlocks * 7.0) {
           this.pushText(' ');
           this.wordEmitted = true;
         }
@@ -212,12 +236,27 @@ export class CwDecoderEngine {
 
   /** 记录一个点/划元素并自适应单位长度 */
   private recordElement(dur: number): void {
-    // 过滤毛刺
-    if (dur < Math.max(2, this.unitBlocks * 0.3)) {
+    const minDur = Math.max(2, this.unitBlocks * 0.35);
+    const maxDur = this.unitBlocks * 5.2;
+    if (dur < minDur || dur > maxDur) {
       return;
     }
     const isDit = dur < this.unitBlocks * 2;
+    // 元素时长合理性校验：点 ∈ [0.55,1.7] 单位，划 ∈ [2.3,4.6] 单位
+    const ratio = dur / this.unitBlocks;
+    if (isDit) {
+      if (ratio < 0.55 || ratio > 1.7) {
+        return;
+      }
+    } else {
+      if (ratio < 2.3 || ratio > 4.6) {
+        return;
+      }
+    }
     this.symbolBuf += isDit ? '.' : '-';
+    if (this.symbolBuf.length > 12) {
+      this.emitChar();
+    }
     const estUnit = isDit ? dur : dur / 3;
     this.elemHistory.push(estUnit);
     if (this.elemHistory.length > HISTORY_CAP) {

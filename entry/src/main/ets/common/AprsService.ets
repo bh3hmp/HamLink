@@ -4,6 +4,7 @@
  * 解析标准 APRS 数据包格式
  */
 import { socket } from '@kit.NetworkKit';
+import { BusinessError } from '@kit.BasicServicesKit';
 import { common } from '@kit.AbilityKit';
 import { preferences } from '@kit.ArkData';
 import { gridToLatLng } from './GridLocator';
@@ -67,6 +68,8 @@ const APRS_SERVERS: string[] = [
   'euro.aprs2.net'
 ];
 const APRS_PORT: number = 14580;
+/** 站点缓存上限（长时间运行防止内存持续增长） */
+const MAX_STATIONS: number = 500;
 
 export class AprsService {
 
@@ -224,6 +227,23 @@ export class AprsService {
       this.socket.on('message', (data: socket.SocketMessageInfo) => {
         this.onDataReceived(data);
       });
+      // 连接被动断开/出错时更新状态，避免 UI 永远显示“已连接”
+      this.socket.on('close', () => {
+        this.socket = null;
+        if (this.status === 'connected' || this.status === 'connecting') {
+          this.status = 'disconnected';
+          if (this.onStatusChange !== null) {
+            this.onStatusChange('disconnected');
+          }
+        }
+      });
+      this.socket.on('error', (_e: BusinessError) => {
+        this.socket = null;
+        this.status = 'error';
+        if (this.onStatusChange !== null) {
+          this.onStatusChange('error');
+        }
+      });
 
       return true;
     } catch (e) {
@@ -240,6 +260,8 @@ export class AprsService {
     if (this.socket !== null) {
       try {
         this.socket.off('message');
+        this.socket.off('close');
+        this.socket.off('error');
         await this.socket.close();
       } catch (e) {
         // 忽略关闭错误
@@ -561,11 +583,30 @@ export class AprsService {
         path: path
       };
       this.stations.set(call, st);
+      this.pruneStations();
     } else {
       st.lastHeard = Date.now();
       st.packets++;
       st.isDirect = this.isDirectPath(path);
       st.path = path;
+    }
+  }
+
+  /** 站点缓存超限时移除最久未出现的站点 */
+  private pruneStations(): void {
+    if (this.stations.size <= MAX_STATIONS) {
+      return;
+    }
+    let oldestCall = '';
+    let oldestMs = Number.MAX_VALUE;
+    this.stations.forEach((s: AprsStation, key: string) => {
+      if (s.lastHeard < oldestMs) {
+        oldestMs = s.lastHeard;
+        oldestCall = key;
+      }
+    });
+    if (oldestCall !== '') {
+      this.stations.delete(oldestCall);
     }
   }
 
@@ -582,6 +623,7 @@ export class AprsService {
         path: ''
       };
       this.stations.set(call, st);
+      this.pruneStations();
     } else {
       st.position = pos;
       st.lastHeard = Date.now();
@@ -601,6 +643,7 @@ export class AprsService {
         path: ''
       };
       this.stations.set(call, st);
+      this.pruneStations();
     }
     if (st.position === null) {
       st.position = {

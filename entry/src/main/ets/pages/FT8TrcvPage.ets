@@ -120,6 +120,7 @@ export struct FT8TrcvPage {
   @State messages: RxMessage[] = [];
   @State savedIds: Set<string> = new Set();
   @State audioLevel: number = -60;
+  private lastLevelUiMs: number = 0;
   @State peakLevel: number = -60;
   @State bandIdx: number = 4;
   @State txTone: number = 800;
@@ -518,16 +519,31 @@ export struct FT8TrcvPage {
     }
     const now = Date.now();
     const remain = this.nextSlotMs - now;
-    this.countdown = Math.max(0, Math.ceil(remain / 1000));
-    this.slotProgress = Math.max(0, Math.min(1, 1 - remain / SLOT_MS));
+    const cd = Math.max(0, Math.ceil(remain / 1000));
+    if (cd !== this.countdown) {
+      this.countdown = cd;
+    }
+    const sp = Math.max(0, Math.min(1, 1 - remain / SLOT_MS));
+    if (Math.abs(sp - this.slotProgress) >= 0.02) {
+      this.slotProgress = sp;
+    }
     const d = new Date();
-    this.utcText = pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes()) + ':' + pad2(d.getUTCSeconds());
+    const utc = pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes()) + ':' + pad2(d.getUTCSeconds());
+    if (utc !== this.utcText) {
+      this.utcText = utc;
+    }
     // 时隙奇偶 + 距下次我方发射时隙
     const curSlotIdx = Math.floor(now / SLOT_MS);
-    this.slotEven = curSlotIdx % 2 === 0;
+    const se = curSlotIdx % 2 === 0;
+    if (se !== this.slotEven) {
+      this.slotEven = se;
+    }
     const nextB = (curSlotIdx + 1) * SLOT_MS;
     const txAt = ((curSlotIdx + 1) % 2 === this.txParity) ? nextB : nextB + SLOT_MS;
-    this.txInSec = Math.max(0, Math.ceil((txAt - now) / 1000));
+    const txs = Math.max(0, Math.ceil((txAt - now) / 1000));
+    if (txs !== this.txInSec) {
+      this.txInSec = txs;
+    }
     if (!this.feedReady) {
       this.statusText = I18n.t('ft8.align_pre') + this.countdown + 's';
     }
@@ -621,8 +637,14 @@ export struct FT8TrcvPage {
       // 只标记脏位，重绘由 250ms tick 节流完成（避免每块音频都全量重绘）
       this.wfDirty = true;
     }
-    if (Date.now() >= this.nextSlotMs) {
-      this.onSlotBoundary();
+    const nowMs = Date.now();
+    if (nowMs >= this.nextSlotMs) {
+      if (nowMs - this.nextSlotMs > SLOT_MS) {
+        // 大幅滞后（切后台/卡顿）：直接对齐到下一个时隙，避免连续解码挤在同一时刻
+        this.nextSlotMs = Math.floor(nowMs / SLOT_MS) * SLOT_MS + SLOT_MS;
+      } else {
+        this.onSlotBoundary();
+      }
     }
   }
 
@@ -643,13 +665,22 @@ export struct FT8TrcvPage {
     }
     try {
       const arr: RxMessage[] = JSON.parse(json) as RxMessage[];
+      const seen = new Set<string>();
+      for (const m of this.messages) {
+        seen.add(m.time + '|' + m.msg);
+      }
       for (const m of arr) {
+        const key = m.time + '|' + m.msg;
+        if (seen.has(key)) {
+          continue;
+        }
+        seen.add(key);
         m.parsed = Ft8MessageParser.parse(m.msg);
         out.push(m);
         this.messages.unshift(m);
       }
-      if (this.messages.length > 120) {
-        this.messages = this.messages.slice(0, 120);
+      if (this.messages.length > 150) {
+        this.messages = this.messages.slice(0, 150);
       }
     } catch (e) {
       // JSON 异常忽略
@@ -1016,6 +1047,10 @@ export struct FT8TrcvPage {
       const ctx = this.getUIContext().getHostContext() as common.UIAbilityContext;
       await DbService.insertQso(ctx, input);
       this.savedIds = new Set(this.savedIds).add(m.time + m.msg);
+    if (this.savedIds.size > 300) {
+      const arr = Array.from(this.savedIds);
+      this.savedIds = new Set(arr.slice(arr.length - 300));
+    }
       this.toast(I18n.t('ft8.saved_log') + p.myCall);
     } catch (e) {
       this.toast(I18n.t('ft8.save_fail') + (e as Error).message);
@@ -1047,7 +1082,12 @@ export struct FT8TrcvPage {
         db = 0;
       }
     }
-    this.audioLevel = db;
+    // 仅每 ~200ms 刷新一次电平 UI（避免每音频块触发整页重建）
+    const lvNow = Date.now();
+    if (lvNow - this.lastLevelUiMs >= 200) {
+      this.lastLevelUiMs = lvNow;
+      this.audioLevel = db;
+    }
     if (db > this.peakLevel) {
       this.peakLevel = db;
       this.peakDecay = 0;
@@ -1495,7 +1535,10 @@ export struct FT8TrcvPage {
           .padding({ left: 6, right: 6, top: 3, bottom: 3 })
           .stateStyles({ pressed: { .opacity(0.75) .scale({ x: 0.96, y: 0.96 }) } })
           .responseRegion({ x: 0, y: -9, width: '100%', height: 40 })
-          .onClick(() => { this.messages = []; })
+          .onClick(() => {
+            this.messages = [];
+            this.savedIds = new Set();
+          })
       }
       .width('100%')
       .padding({ left: 12, right: 12, top: 10, bottom: 6 })
@@ -1589,7 +1632,7 @@ export struct FT8TrcvPage {
               }
             })
           }
-        }, (m: RxMessage, idx: number) => m.time + '|' + m.msg + '|' + idx.toString())
+        }, (m: RxMessage) => m.time + '|' + m.msg)
       }
       .layoutWeight(1)
       .width('100%')
