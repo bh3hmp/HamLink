@@ -22,6 +22,8 @@ export struct StatsPage {
     this.init();
   }
 
+  private firstShow: boolean = true;
+
   private async init(): Promise<void> {
     const ctx = this.getUIContext().getHostContext() as common.UIAbilityContext;
     this.homeGrid = await LocationService.getHomeGrid(ctx);
@@ -29,6 +31,11 @@ export struct StatsPage {
   }
 
   onPageShow(): void {
+    // 首次进入时 init 已加载统计，避免重复全量分析
+    if (this.firstShow) {
+      this.firstShow = false;
+      return;
+    }
     this.loadStats();
   }
 

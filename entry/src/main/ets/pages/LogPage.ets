@@ -189,6 +189,13 @@ export struct LogPage {
     this.init();
   }
 
+  aboutToDisappear(): void {
+    if (this.searchTimer >= 0) {
+      clearTimeout(this.searchTimer);
+      this.searchTimer = -1;
+    }
+  }
+
   private async init(): Promise<void> {
     const ctx = this.getUIContext().getHostContext() as common.UIAbilityContext;
     try {
@@ -226,7 +233,9 @@ export struct LogPage {
     }
   }
 
-  /** 应用搜索和筛选 */
+  private searchTimer: number = -1;
+
+  /** 应用搜索和筛选（输入 250ms 防抖） */
   private applyFilter(): void {
     if (this.selecting) {
       this.exitSelect();
@@ -249,7 +258,13 @@ export struct LogPage {
 
   private onSearchInput(v: string): void {
     this.searchText = v;
-    this.applyFilter();
+    if (this.searchTimer >= 0) {
+      clearTimeout(this.searchTimer);
+    }
+    this.searchTimer = setTimeout(() => {
+      this.searchTimer = -1;
+      this.applyFilter();
+    }, 250);
   }
 
   private onCallInput(v: string): void {
