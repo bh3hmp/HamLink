@@ -42,7 +42,6 @@ export const CW_SCAN_STEP = SCAN_STEP;
 const MAX_CHANNELS = 4;
 const MERGE_HZ = 45;
 const DROP_MS = 12000;
-const HISTORY_CAP = 8;
 
 /** 单频道解码状态：正交解调 + 窄带低通 + 帧级定时 */
 class CwChannel {
@@ -70,6 +69,7 @@ class CwChannel {
   private offFrames: number = 0;
   /** 单位长度（帧）默认 96 帧 ≈ 128ms ≈ 9 WPM */
   private unitFrames: number = 96;
+  private unitValid: boolean = false;
   private elemHistory: number[] = [];
   private symbolBuf: string = '';
   private charEmitted: boolean = false;
@@ -149,7 +149,7 @@ class CwChannel {
   /** 处理一个包络帧（1.33ms） */
   private processFrame(p: number): void {
     // 快攻慢衰包络（帧率 750Hz，时间常数约 20ms）
-    this.env = Math.max(p, this.env * 0.94);
+    this.env = Math.max(p, this.env * 0.87);
     if (this.env < this.noiseFloor) {
       this.noiseFloor = this.noiseFloor * 0.97 + this.env * 0.03;
     } else {
@@ -192,11 +192,11 @@ class CwChannel {
         this.charEmitted = false;
         this.wordEmitted = false;
       } else {
-        if (!this.charEmitted && this.symbolBuf !== '' && this.offFrames >= this.unitFrames * 2.6) {
+        if (!this.charEmitted && this.symbolBuf !== '' && this.offFrames >= this.unitFrames * 2.2) {
           this.emitChar();
           this.charEmitted = true;
         }
-        if (!this.wordEmitted && this.offFrames >= this.unitFrames * 7.0) {
+        if (!this.wordEmitted && this.offFrames >= this.unitFrames * 5.5) {
           this.pushText(' ');
           this.wordEmitted = true;
         }
@@ -217,19 +217,37 @@ class CwChannel {
   }
 
   private recordElement(dur: number): void {
-    const minDur = Math.max(2, this.unitFrames * 0.35);
-    const maxDur = this.unitFrames * 5.2;
-    if (dur < minDur || dur > maxDur) {
+    // 粗过滤：4ms 以下脉冲/超过 930ms 的异常
+    if (dur < 3 || dur > 700) {
       return;
     }
-    const isDit = dur < this.unitFrames * 2;
+    this.elemHistory.push(dur);
+    if (this.elemHistory.length > 12) {
+      this.elemHistory.shift();
+    }
+    // 自举：先用最近 4 个元素中最短簇确定单位长度（跳过此段，避免单位未收敛时误判）
+    if (this.elemHistory.length < 4) {
+      return;
+    }
+    const sorted = this.elemHistory.slice().sort((a: number, b: number): number => a - b);
+    const k = Math.min(3, sorted.length);
+    const shortMed = sorted[Math.floor((k - 1) / 2)];
+    if (!this.unitValid) {
+      this.unitFrames = shortMed;
+      this.unitValid = true;
+    } else {
+      this.unitFrames = this.unitFrames * 0.7 + shortMed * 0.3;
+    }
+    this.unitFrames = Math.max(8, Math.min(240, this.unitFrames));
+    // 判定点划（点 = 1 单位，划 = 3 单位，宽窗口抗噪声）
     const ratio = dur / this.unitFrames;
+    const isDit = ratio < 1.95;
     if (isDit) {
-      if (ratio < 0.55 || ratio > 1.7) {
+      if (ratio < 0.35 || ratio > 1.85) {
         return;
       }
     } else {
-      if (ratio < 2.3 || ratio > 4.6) {
+      if (ratio < 2.2 || ratio > 4.6) {
         return;
       }
     }
@@ -237,20 +255,6 @@ class CwChannel {
     if (this.symbolBuf.length > 12) {
       this.emitChar();
     }
-    const estUnit = isDit ? dur : dur / 3;
-    this.elemHistory.push(estUnit);
-    if (this.elemHistory.length > HISTORY_CAP) {
-      this.elemHistory.shift();
-    }
-    const sorted = this.elemHistory.slice().sort((a: number, b: number): number => a - b);
-    const mid = Math.floor(sorted.length / 2);
-    let unit: number;
-    if (sorted.length % 2 === 0) {
-      unit = (sorted[mid - 1] + sorted[mid]) / 2;
-    } else {
-      unit = sorted[mid];
-    }
-    this.unitFrames = Math.max(6, Math.min(260, unit));
   }
 
   private emitChar(): void {
